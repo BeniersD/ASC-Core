@@ -32,5 +32,5 @@ jobs:
           git config --global user.name "METIS Release Controller"
           git config --global user.email "metis-bot@://github.com"
           git add src/ provenance/
-          git commit -m "METIS Verified Release: task_001 [audit logged]" || echo "Geen wijzigingen"
+          git commit -m "METIS Verified Release [audit logged]" || echo "Geen wijzigingen"
           git push
