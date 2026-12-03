@@ -20,7 +20,8 @@ jobs:
           python-version: '3.11'
 
       - name: Installeer AI SDK's
-        run: pip install groq google-genai anthropic openrouter
+        run: pip install z3-solver groq google-genai anthropic openrouter
+
 
       - name: Analyseer en herstel foutieve specs (v1.0 -> v1.1)
         env:
