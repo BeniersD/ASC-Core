@@ -1,12 +1,13 @@
 name: METIS Stage 1 - Architect Agent (Issue naar Spec)
 
 on:
+  workflow_dispatch:
   issues:
     types: [opened, reopened]
 
 jobs:
   create-spec-from-issue:
-    if: "!startsWith(github.event.issue.title, '[Epic #')"
+    if: ${{ !startsWith(github.event.issue.title, '[Epic #') }}
     runs-on: ubuntu-latest
     steps:
       - name: Haal repository op
@@ -30,8 +31,8 @@ jobs:
           ISSUE_TITLE: ${{ github.event.issue.title }}
           ISSUE_BODY: ${{ github.event.issue.body }}
         run: |
-          if [[ "$ISSUE_TITLE" == *"[EPIC]"* ]]; then
-            echo "EPIC gedetecteerd! Hoofd-Architect splitst project op..."
+          if [[ "$ISSUE_TITLE" == *"[EPIC]"* || "$GITHUB_EVENT_NAME" == "workflow_dispatch" ]]; then
+            echo "Hoofd-Architect zoekt openstaande Epic of deeltaken..."
             python factory/epic_splitter.py
           else
             echo "Enkele taak gedetecteerd! Domein-Architect bevriest spec..."
@@ -41,7 +42,7 @@ jobs:
       - name: Commit bevroren specs (triggert de 20-parallelle verificatie-loop)
         run: |
           git config --global user.name "METIS Architect Agent"
-          git config --global user.email "metis-architect@://github.com"
+          git config --global user.email "metis-architect@users.noreply.github.com"
           git add specs/
-          git commit -m "METIS Specs Frozen from Issue #${{ github.event.issue.number }}" || echo "Geen nieuwe specs"
+          git commit -m "METIS Specs Frozen" || echo "Geen nieuwe specs"
           git push
