@@ -19,14 +19,18 @@ Een code-kandidaat werd afgewezen door de verificatie-gate met deze foutmelding:
 Hier is de huidige specificatie:
 {json.dumps(spec, indent=2)}
 
-Controleer streng of de fout in de specificatie zelf zit (bijvoorbeeld een rekenfout in 'verification_assertions', een onmogelijke eis, of een kapot 'z3_python_script').
-- Geef de gecorrigeerde, volledige JSON-specificatie terug (met version opgehoogd naar "1.1").
-- Geef UITSLUITEND geldig JSON terug (geen markdown, geen uitleg).
+Analyseer waarom de code faalde:
+1. Als er een rekenfout of tegenstrijdigheid in 'verification_assertions' zit: corrigeer die dan.
+2. Als de tests wél kloppen, maar de AI-codegenerator een subtiele domeinregel miste (zoals bij een Belgisch rijksregisternummer dat de formule `97 - (getal % 97)` gebruikt in plaats van `98`, of het strippen van punten/streepjes): voeg dan een duidelijke, ondubbelzinnige technische hint toe in een nieuw veld `"implementation_hint"` én in `"constraints"`.
+
+Geef de bijgewerkte, volledige JSON-specificatie terug (met `"version"` op `"1.1"`).
+Geef UITSLUITEND geldig JSON terug (geen markdown, geen uitleg).
 """
     raw, model_id = vraag_ai_met_failover(prompt, voorkeur_shufflen=True)
     raw = re.sub(r"^```json\s*|\s*```$", "", raw, flags=re.MULTILINE).strip()
-    print(f"Specificatie gecontroleerd/hersteld door: {model_id}")
+    print(f"Specificatie verrijkt/hersteld door: {model_id}")
     return json.loads(raw)
+
 
 def main():
     hersteld = 0
