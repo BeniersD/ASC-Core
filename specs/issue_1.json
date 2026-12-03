@@ -1,0 +1,19 @@
+{
+  "task_id": "issue_1",
+  "version": "1.0",
+  "function_name": "bereken_btw",
+  "goal": "Bereken het BTW-bedrag op basis van een gegeven bedrag en percentage (standaard 21.0) en rond het resultaat af op 2 decimalen. Retourneer 0.0 als het bedrag kleiner of gelijk is aan 0.",
+  "constraints": [
+    "De functie moet de signatuur bereken_btw(bedrag: float, percentage: float = 21.0) -> float hebben.",
+    "Als bedrag <= 0, moet de functie exact 0.0 retourneren.",
+    "Het resultaat moet afgerond worden op 2 decimalen.",
+    "De berekening is: (bedrag * percentage) / 100."
+  ],
+  "verification_assertions": [
+    "assert bereken_btw(100.0) == 21.0",
+    "assert bereken_btw(100.0, 6.0) == 6.0",
+    "assert bereken_btw(0.0) == 0.0",
+    "assert bereken_btw(-50.0) == 0.0",
+    "assert bereken_btw(10.01, 21.0) == 2.1"
+  ]
+}
