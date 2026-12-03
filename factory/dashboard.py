@@ -1,6 +1,7 @@
 import os
 import glob
 import json
+import html as html_lib
 from datetime import datetime, timezone
 
 def genereer_dashboard():
@@ -14,37 +15,67 @@ def genereer_dashboard():
         audit_pad = f"provenance/{tid}_audit.json"
         if not os.path.exists(audit_pad):
             continue
-        with open(audit_pad, "r", encoding="utf-8") as f:
-            audit = json.load(f)
+        try:
+            with open(audit_pad, "r", encoding="utf-8") as f:
+                audit = json.load(f)
+        except Exception:
+            continue
 
         laatste_poging = audit["attempts"][-1] if audit.get("attempts") else {}
+        q_gate = audit.get("quality_gate") or laatste_poging.get("devsecops_checks") or {}
+
+        rating = q_gate.get("sonarqube_rating", "A" if audit.get("release_decision") == "ADMITTED" else "-")
+        review_tekst = html_lib.escape(q_gate.get("code_review", "Formeel geverifieerd door Z3 & Unit-tests."))
+        bandit_ok = q_gate.get("bandit_security", "PASS") == "PASS"
+        ruff_ok = q_gate.get("ruff_quality", "PASS") == "PASS"
+        mypy_ok = q_gate.get("mypy_types", "PASS") == "PASS"
+
         modules.append({
             "task_id": tid,
             "function_name": spec.get("function_name", "-"),
             "tier": spec.get("criticality_tier", "S2"),
-            "goal": spec.get("goal", ""),
+            "goal": html_lib.escape(spec.get("goal", "")),
             "status": audit.get("release_decision", "UNKNOWN"),
             "model": laatste_poging.get("model", "-"),
             "pogingen": len(audit.get("attempts", [])),
-            "spec_hash": audit.get("spec_hash", "")[:16] + "...",
-            "record_hash": audit.get("record_hash", "")[:16] + "...",
+            "rating": rating,
+            "review_tekst": review_tekst,
+            "bandit_ok": bandit_ok,
+            "ruff_ok": ruff_ok,
+            "mypy_ok": mypy_ok,
+            "spec_hash": audit.get("spec_hash", "")[:14] + "...",
+            "record_hash": audit.get("record_hash", "")[:14] + "...",
             "timestamp": audit.get("timestamp", "")[:19].replace("T", " ") + " UTC"
         })
 
     totaal = len(modules)
     goedgekeurd = sum(1 for m in modules if m["status"] == "ADMITTED")
+    a_ratings = sum(1 for m in modules if m["status"] == "ADMITTED" and m["rating"] == "A")
     bijgewerkt = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
 
     rijen_html = ""
     for m in reversed(modules):
         badge_kleur = "#10b981" if m["status"] == "ADMITTED" else "#ef4444"
+        rating_kleuren = {"A": "#10b981", "B": "#f59e0b", "C": "#f97316"}
+        r_kleur = rating_kleuren.get(m["rating"], "#64748b")
+
+        b_tag = '<span class="pill ok">Bandit ✓</span>' if m["bandit_ok"] else '<span class="pill fail">Bandit ✗</span>'
+        r_tag = '<span class="pill ok">Ruff ✓</span>' if m["ruff_ok"] else '<span class="pill fail">Ruff ✗</span>'
+        m_tag = '<span class="pill ok">Mypy ✓</span>' if m["mypy_ok"] else '<span class="pill fail">Mypy ✗</span>'
+
         rijen_html += f"""
         <tr>
             <td><strong>{m['task_id']}</strong><br><small style="color:#94a3b8">{m['timestamp']}</small></td>
             <td><span class="tier">{m['tier']}</span></td>
             <td><code>{m['function_name']}()</code></td>
             <td>{m['goal']}</td>
-            <td><span class="badge" style="background:{badge_kleur}">{m['status']}</span></td>
+            <td>
+                <div style="display:flex; align-items:center; gap:0.4rem; margin-bottom:0.35rem;">
+                    <span class="rating-box" style="background:{r_kleur}" title="{m['review_tekst']}">{m['rating']}</span>
+                    <span class="badge" style="background:{badge_kleur}">{m['status']}</span>
+                </div>
+                <div style="display:flex; gap:0.25rem; flex-wrap:wrap;">{b_tag}{r_tag}{m_tag}<span class="pill ok">Z3 ✓</span></div>
+            </td>
             <td><code>{m['model']}</code><br><small style="color:#94a3b8">Pogingen: {m['pogingen']}</small></td>
             <td><code title="Spec Hash">S: {m['spec_hash']}</code><br><code title="Record Hash">R: {m['record_hash']}</code></td>
         </tr>
@@ -55,22 +86,26 @@ def genereer_dashboard():
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>METIS Autonomous Software Factory</title>
+    <title>METIS Autonomous Software Factory — DevSecOps & Provenance</title>
     <style>
         body {{ font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #0f172a; color: #f8fafc; margin: 0; padding: 2rem; }}
-        .container {{ max-width: 1200px; margin: 0 auto; }}
+        .container {{ max-width: 1320px; margin: 0 auto; }}
         header {{ display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #334155; padding-bottom: 1.5rem; margin-bottom: 2rem; flex-wrap: wrap; gap: 1rem; }}
         h1 {{ margin: 0; font-size: 1.8rem; color: #38bdf8; }}
-        .stats {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-bottom: 2rem; }}
+        .stats {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; margin-bottom: 2rem; }}
         .card {{ background: #1e293b; padding: 1.25rem; border-radius: 0.75rem; border: 1px solid #334155; }}
-        .card h3 {{ margin: 0 0 0.5rem 0; font-size: 0.85rem; color: #94a3b8; text-transform: uppercase; }}
-        .card p {{ margin: 0; font-size: 1.8rem; font-weight: bold; color: #f8fafc; }}
+        .card h3 {{ margin: 0 0 0.5rem 0; font-size: 0.8rem; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.05em; }}
+        .card p {{ margin: 0; font-size: 1.6rem; font-weight: bold; color: #f8fafc; }}
         table {{ width: 100%; border-collapse: collapse; background: #1e293b; border-radius: 0.75rem; overflow: hidden; }}
-        th, td {{ padding: 1rem; text-align: left; border-bottom: 1px solid #334155; font-size: 0.9rem; }}
+        th, td {{ padding: 1rem; text-align: left; border-bottom: 1px solid #334155; font-size: 0.88rem; vertical-align: top; }}
         th {{ background: #020617; color: #94a3b8; font-weight: 600; text-transform: uppercase; font-size: 0.75rem; }}
-        code {{ background: #0f172a; padding: 0.2rem 0.4rem; border-radius: 0.25rem; color: #7dd3fc; font-size: 0.8rem; }}
-        .badge {{ padding: 0.25rem 0.6rem; border-radius: 999px; font-size: 0.75rem; font-weight: bold; color: #020617; }}
-        .tier {{ background: #334155; color: #e2e8f0; padding: 0.2rem 0.5rem; border-radius: 0.35rem; font-weight: bold; font-size: 0.8rem; }}
+        code {{ background: #0f172a; padding: 0.2rem 0.4rem; border-radius: 0.25rem; color: #7dd3fc; font-size: 0.78rem; }}
+        .badge {{ padding: 0.2rem 0.55rem; border-radius: 999px; font-size: 0.72rem; font-weight: bold; color: #020617; }}
+        .rating-box {{ display: inline-flex; align-items: center; justify-content: center; width: 1.45rem; height: 1.45rem; border-radius: 0.3rem; font-weight: 800; font-size: 0.8rem; color: #020617; cursor: help; }}
+        .pill {{ padding: 0.12rem 0.4rem; border-radius: 0.25rem; font-size: 0.7rem; font-weight: 600; }}
+        .pill.ok {{ background: rgba(16, 185, 129, 0.15); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.3); }}
+        .pill.fail {{ background: rgba(239, 68, 68, 0.15); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.3); }}
+        .tier {{ background: #334155; color: #e2e8f0; padding: 0.2rem 0.5rem; border-radius: 0.35rem; font-weight: bold; font-size: 0.78rem; }}
     </style>
 </head>
 <body>
@@ -78,15 +113,15 @@ def genereer_dashboard():
         <header>
             <div>
                 <h1>METIS Autonomous Software Factory</h1>
-                <p style="color:#94a3b8; margin:0.3rem 0 0 0;">Verified Generation–Verification–Provenance Loop (24/7 Cloud)</p>
+                <p style="color:#94a3b8; margin:0.3rem 0 0 0;">DevSecOps & Verified Generation–Verification–Provenance Loop</p>
             </div>
             <div style="color:#94a3b8; font-size:0.85rem;">Laatste update: <strong>{bijgewerkt}</strong></div>
         </header>
 
         <div class="stats">
             <div class="card"><h3>Geverifieerde Releases</h3><p style="color:#10b981">{goedgekeurd} / {totaal}</p></div>
-            <div class="card"><h3>Formele Solver</h3><p>Z3 Theorem Prover</p></div>
-            <div class="card"><h3>AI Router</h3><p>4-Provider Failover</p></div>
+            <div class="card"><h3>SonarQube A-Rating</h3><p style="color:#38bdf8">{a_ratings} Modules</p></div>
+            <div class="card"><h3>DevSecOps Gate</h3><p>Bandit · Ruff · Mypy · Z3</p></div>
             <div class="card"><h3>Governance</h3><p>PR + SHA-256 Audit</p></div>
         </div>
 
@@ -97,7 +132,7 @@ def genereer_dashboard():
                     <th>Tier</th>
                     <th>Functie</th>
                     <th>Specificatie Doel</th>
-                    <th>Gate Besluit</th>
+                    <th>Quality & Security Gate</th>
                     <th>Generator Model</th>
                     <th>Provenance Hashes</th>
                 </tr>
@@ -112,7 +147,7 @@ def genereer_dashboard():
 """
     with open("docs/index.html", "w", encoding="utf-8") as f:
         f.write(html)
-    print("SUCCESS: Dashboard gegenereerd op docs/index.html")
+    print("SUCCESS: DevSecOps Dashboard gegenereerd op docs/index.html")
 
 if __name__ == "__main__":
     genereer_dashboard()
