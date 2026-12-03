@@ -1,16 +1,22 @@
 import os
 import json
 import hashlib
-import urllib.request
+import requests
 from datetime import datetime, timezone
 import z3
 
 def bereken_hash(tekst: str) -> str:
     return hashlib.sha256(tekst.encode("utf-8")).hexdigest()
 
+def schoon_code_op(code: str) -> str:
+    code = code.strip()
+    if code.startswith("```"):
+        lines = code.splitlines()
+        code = "\n".join(lines[1:-1] if lines[-1].startswith("```") else lines[1:])
+    return code.strip()
+
 def vraag_ai_kandidaat(spec: dict, foutmelding: str = "") -> tuple[str, str]:
-    """Stap 2 van METIS: Perifere LLM doet een code-voorstel zonder autoriteit."""
-    api_key = os.environ.get("GROQ_API_KEY")
+    """Stap 2 van METIS: Perifere LLM doet een code-voorstel (Groq met automatische Gemini back-up)."""
     prompt = (
         f"Je bent een perifere code-generator zonder systeemrechten. "
         f"Genereer UITSLUITEND geldige Python-code (geen markdown, geen uitleg) voor deze specificatie:\n"
@@ -19,29 +25,48 @@ def vraag_ai_kandidaat(spec: dict, foutmelding: str = "") -> tuple[str, str]:
     if foutmelding:
         prompt += f"\nJe vorige poging faalde bij verificatie met deze fout:\n{foutmelding}\nHerstel de code."
 
-    data = json.dumps({
-        "model": "llama-3.3-70b-versatile",
-        "messages": [{"role": "user", "content": prompt}],
-        "temperature": 0.1
-    }).encode("utf-8")
+    # Poging A: Groq API
+    groq_key = os.environ.get("GROQ_API_KEY", "").strip()
+    if groq_key:
+        try:
+            resp = requests.post(
+                "https://groq.com",
+                headers={
+                    "Authorization": f"Bearer {groq_key}",
+                    "Content-Type": "application/json",
+                    "User-Agent": "Mozilla/5.0"
+                },
+                json={
+                    "model": "llama-3.3-70b-versatile",
+                    "messages": [{"role": "user", "content": prompt}],
+                    "temperature": 0.1
+                },
+                timeout=30
+            )
+            if resp.status_code == 200:
+                code = resp.json()["choices"][0]["message"]["content"]
+                return schoon_code_op(code), "groq/llama-3.3-70b-versatile"
+            else:
+                print(f"Groq melding ({resp.status_code}): {resp.text[:150]} -> Schakel over naar Gemini...")
+        except Exception as e:
+            print(f"Groq verbindingsfout: {e} -> Schakel over naar Gemini...")
 
-    req = urllib.request.Request(
-        "https://groq.com",
-        data=data,
-        headers={
-            "Authorization": f"Bearer {api_key}",
-            "Content-Type": "application/json",
-            "User-Agent": "METIS-Factory/1.0"
-        }
-    )
-    with urllib.request.urlopen(req) as resp:
-        result = json.loads(resp.read().decode("utf-8"))
-        code = result["choices"][0]["message"]["content"].strip()
-        # Verwijder eventuele markdown backticks als de AI die toch meestuurt
-        if code.startswith("```"):
-            lines = code.splitlines()
-            code = "\n".join(lines[1:-1] if lines[-1].startswith("```") else lines[1:])
-        return code, "groq/llama-3.3-70b-versatile"
+    # Poging B: Google Gemini API (Automatische fail-over)
+    gemini_key = os.environ.get("GEMINI_API_KEY", "").strip()
+    if gemini_key:
+        resp = requests.post(
+            f"https://googleapis.com{gemini_key}",
+            headers={"Content-Type": "application/json"},
+            json={"contents": [{"parts": [{"text": prompt}]}]},
+            timeout=30
+        )
+        if resp.status_code == 200:
+            code = resp.json()["candidates"][0]["content"]["parts"][0]["text"]
+            return schoon_code_op(code), "google/gemini-2.5-flash"
+        else:
+            raise RuntimeError(f"Ook Gemini gaf fout ({resp.status_code}): {resp.text}")
+
+    raise RuntimeError("Geen geldige GROQ_API_KEY of GEMINI_API_KEY gevonden in GitHub Secrets.")
 
 def verifieer_code(code: str) -> tuple[bool, str]:
     """Stap 4 van METIS: Onafhankelijke verificatie met tests én Z3 formele solver."""
@@ -68,7 +93,6 @@ def verifieer_code(code: str) -> tuple[bool, str]:
     # 2. Formele wiskundige verificatie met Z3 (Invariant 4.19)
     solver = z3.Solver()
     a, b = z3.Reals("a b")
-    # Bewijs dat als b != 0, (a / b) * b == a altijd geldt zonder deling-door-nul
     solver.add(b != 0)
     solver.add((a / b) * b != a)
     if solver.check() != z3.unsat:
