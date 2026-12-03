@@ -69,14 +69,15 @@ def draai_devsecops_scans(code: str) -> tuple[bool, str, dict]:
             rapport["bandit_security"] = "FAIL"
             return False, f"Security Vulnerability gedetecteerd (Bandit): {res_bandit.stdout.strip()}", rapport
 
-        # 2. Ruff Code Quality & Cyclomatic Complexity Check (max complexiteit 10, zoals SonarQube)
+        # 2. Ruff Code Quality & Cyclomatic Complexity Check (max 10, zoals SonarQube)
         res_ruff = subprocess.run(
-            ["ruff", "check", "--select", "E,F,B,C90", "--max-complexity", "10", tmp_pad],
+            ["ruff", "check", "--select", "E,F,B,C90", "--config", "lint.mccabe.max-complexity=10", tmp_pad],
             capture_output=True, text=True
         )
         if res_ruff.returncode != 0:
             rapport["ruff_quality"] = "FAIL"
-            return False, f"Code Quality / Complexity probleem (Ruff): {res_ruff.stdout.strip()}", rapport
+            melding = (res_ruff.stdout + "\n" + res_ruff.stderr).strip()
+            return False, f"Code Quality / Complexity probleem (Ruff): {melding}", rapport
 
         # 3. Mypy Static Type Analysis
         res_mypy = subprocess.run(
