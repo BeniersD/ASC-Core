@@ -1,0 +1,25 @@
+{
+  "timestamp": "2026-12-03T21:45:16.528501+00:00",
+  "task_id": "issue_15",
+  "criticality_tier": "S2",
+  "spec_file": "specs/issue_15.json",
+  "spec_hash": "a870048db77476cc560cc08b2d1bdad5d22345889eebcb5288a57086310c32b3",
+  "release_decision": "ADMITTED",
+  "attempts": [
+    {
+      "poging": 1,
+      "model": "openrouter/nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
+      "code_hash": "0f99c59b6b4b3f82d64c85480fecd8bd9f8117f388ac5c0f9f0d34fe465ef03c",
+      "verificatie_status": "fail",
+      "details": "Runtime crash tijdens 'assert bereken_maaltijdcheques(10, 2.0, 7.0) == {'werknemer_totaal': 20.0, 'werkgever_totaal': 70.0}': sum of contributions exceeds maximum cheque value"
+    },
+    {
+      "poging": 2,
+      "model": "google/gemini-3.5-flash-lite",
+      "code_hash": "18fa58785f7c4fa56df67cfb9a12a75539f5bcda8bfab3acf3e8b0164439e815",
+      "verificatie_status": "pass",
+      "details": "Tier S2 verificatie geslaagd: 5 assertions + Z3 formeel bewijs."
+    }
+  ],
+  "record_hash": "2935da10a41692c3a4e6ce348d4ca4ae5909ff777d4f1e85ea450135c5ea43b7"
+}

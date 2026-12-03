@@ -1,0 +1,32 @@
+{
+  "timestamp": "2026-12-03T21:44:49.573269+00:00",
+  "task_id": "issue_13",
+  "criticality_tier": "S2",
+  "spec_file": "specs/issue_13.json",
+  "spec_hash": "47bb43074895c38b2a027b04c7a097a88c6b70530ca2f42368912904ba8e3189",
+  "release_decision": "REJECTED",
+  "attempts": [
+    {
+      "poging": 1,
+      "model": "google/gemini-3.5-flash-lite",
+      "code_hash": "cc2b931b6abee2e5d630b1056e6a958315a0617b5f3e3a3ceb4e01374d04eed4",
+      "verificatie_status": "fail",
+      "details": "Verificatie-eis gefaald: assert bereken_vakantiegeld(12000.0, False, 30) == 200.02"
+    },
+    {
+      "poging": 2,
+      "model": "google/gemini-3.5-flash-lite",
+      "code_hash": "5c3863804da1ce02a5afa71e2fed96a4285b88a17d965f2ecdaf5559f1ce2cfe",
+      "verificatie_status": "fail",
+      "details": "Verificatie-eis gefaald: assert bereken_vakantiegeld(12000.0, False, 30) == 200.02"
+    },
+    {
+      "poging": 3,
+      "model": "groq/qwen/qwen3.8-27b",
+      "code_hash": "faf4cfba50d4e66d145b4c4542ed2cc84fd113291a21d2d854e9e34fe51487a5",
+      "verificatie_status": "fail",
+      "details": "Verificatie-eis gefaald: assert bereken_vakantiegeld(12000.0, False, 30) == 200.02"
+    }
+  ],
+  "record_hash": "9041a601ca9a3a85209a4f4f630f60f518b6a3df902a5d5cf62832a92a8c6af1"
+}

@@ -1,0 +1,32 @@
+{
+  "timestamp": "2026-12-03T21:44:20.969061+00:00",
+  "task_id": "issue_17",
+  "criticality_tier": "S2",
+  "spec_file": "specs/issue_17.json",
+  "spec_hash": "dd753aa1c14cf664cc5bf142247de008be2669c27f66ffdfa50d850f6807e76d",
+  "release_decision": "REJECTED",
+  "attempts": [
+    {
+      "poging": 1,
+      "model": "groq/qwen/qwen3.8-27b",
+      "code_hash": "d4f52f59655c8ca57172a27efa5a61a651307a728a3965195cd96e487768fecd",
+      "verificatie_status": "fail",
+      "details": "Verificatie-eis gefaald: assert valideer_rijksregisternummer('12345678904') == True"
+    },
+    {
+      "poging": 2,
+      "model": "google/gemini-3.5-flash-lite",
+      "code_hash": "181d0d8fb6a71d2fb3ad725b3eb0fa5a9c0bf8c4a4715bad22e13e0bd6a8657c",
+      "verificatie_status": "fail",
+      "details": "Verificatie-eis gefaald: assert valideer_rijksregisternummer('12345678904') == True"
+    },
+    {
+      "poging": 3,
+      "model": "groq/qwen/qwen3.8-27b",
+      "code_hash": "43361b0dd52dc87fc6126488369af73b74705df8a278ce92a6c63884b33b4012",
+      "verificatie_status": "fail",
+      "details": "Verificatie-eis gefaald: assert valideer_rijksregisternummer('12345678904') == True"
+    }
+  ],
+  "record_hash": "36f978af8d9f8a9a41a15a3ed0b8e7bf83ba571d1c3525002b4f43ad1f009982"
+}
