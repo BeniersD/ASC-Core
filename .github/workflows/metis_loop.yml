@@ -11,7 +11,7 @@ on:
       - completed
 
 jobs:
-  # 1. Verdeel het werk over de teamleden (max 20 parallel)
+  # 1. Zelf-Diagnose, Auto-Heal & Taakverdeling
   discover-tasks:
     if: ${{ github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success' }}
     runs-on: ubuntu-latest
@@ -22,6 +22,30 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: main
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Installeer Scanners & AI SDK's
+        run: pip install z3-solver groq google-genai anthropic openrouter bandit ruff mypy
+
+      - name: Autonome Zelf-Diagnose & Spec-Herstel (Zero-Touch)
+        env:
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: |
+          python factory/self_heal.py
+          git config --global user.name "METIS Self-Heal Controller"
+          git config --global user.email "metis-heal@://github.com"
+          if [[ -n $(git status --porcelain) ]]; then
+            git add -A
+            git commit -m "METIS Auto-Heal: specs & state hersteld"
+            git push
+          fi
+
       - id: find
         run: |
           python - << 'EOF'
@@ -31,16 +55,21 @@ jobs:
               with open(pad, "r", encoding="utf-8") as f:
                   data = json.load(f)
               tid = data.get("task_id")
-              if not (os.path.exists(f"provenance/{tid}_audit.json") and os.path.exists(f"src/{tid}.py")):
-                  openstaand.append(pad)
+              # Sla alleen over als het al ADMITTED is OF als het al 2x herzien is en nog steeds faalt
+              audit_pad = f"provenance/{tid}_audit.json"
+              if os.path.exists(audit_pad) and os.path.exists(f"src/{tid}.py"):
+                  continue
+              if os.path.exists(audit_pad) and str(data.get("version")) not in ("1.0", "1.1"):
+                  continue
+              openstaand.append(pad)
           batch = openstaand[:20]
-          print(f"Gevonden taken: {batch}")
+          print(f"Gevonden taken voor parallelle verwerking: {batch}")
           with open(os.environ["GITHUB_OUTPUT"], "a") as out:
               out.write(f"specs={json.dumps(batch)}\n")
               out.write(f"has_work={'true' if batch else 'false'}\n")
           EOF
 
-  # 2. Tot 20 parallelle Developer & Verifier Workers tegelijk
+  # 2. Tot 20 parallelle Developer & DevSecOps Workers tegelijk
   parallel-developers:
     needs: discover-tasks
     if: needs.discover-tasks.outputs.has_work == 'true'
@@ -59,9 +88,9 @@ jobs:
         with:
           python-version: '3.11'
 
-      - name: Installeer Z3 en AI SDK's
+      - name: Installeer Z3, Scanners en AI SDK's
         run: pip install z3-solver groq google-genai anthropic openrouter bandit ruff mypy
-        
+
       - name: Bouw & Verifieer ${{ matrix.spec_file }}
         continue-on-error: true
         env:
@@ -80,7 +109,7 @@ jobs:
             provenance/
           if-no-files-found: ignore
 
-  # 3. Centrale Release Controller + Ingebouwde Zelf-Helende Feedback Loop
+  # 3. Centrale Release Controller & Projectmanager
   release-controller:
     needs: [discover-tasks, parallel-developers]
     if: always()
@@ -100,8 +129,8 @@ jobs:
         with:
           python-version: '3.11'
 
-      - name: Installeer Z3 en AI SDK's voor Feedback Loop
-        run: pip install z3-solver groq google-genai anthropic openrouter
+      - name: Installeer Z3 en AI SDK's
+        run: pip install z3-solver groq google-genai anthropic openrouter bandit ruff mypy
 
       - name: Verzamel alle outputs van de parallelle workers
         uses: actions/download-artifact@v4
@@ -110,10 +139,9 @@ jobs:
           merge-multiple: true
         continue-on-error: true
 
-      - name: Automatische Feedback Loop (Spec-Auditor + Herkansing voor REJECTED v1.0)
+      - name: Als er nieuwe REJECTED v1.0/v1.1 specs zijn: direct zelf-herstellen & herkansen
         run: |
-          python factory/spec_refiner.py
-          # Als spec_refiner een v1.0 spec heeft hersteld naar v1.1 en vrijgegeven, draai direct herkansing:
+          python factory/self_heal.py
           python factory/engine.py || echo "Herkansing afgerond"
 
       - name: Werk CATALOG.md en Live Dashboard bij
@@ -153,7 +181,7 @@ jobs:
             
             PR_URL=$(gh pr create --base main --head "$BRANCH_NAME" \
               --title "METIS Parallel Batch Release #${{ github.run_number }}" \
-              --body "Parallel gebouwd, geverifieerd en indien nodig zelf-hersteld door METIS.")
+              --body "Parallel gebouwd, gescand (Bandit/Ruff/Mypy/Z3) en zelf-hersteld door METIS.")
             
             gh pr merge "$PR_URL" --merge --delete-branch
           else
