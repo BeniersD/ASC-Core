@@ -1,6 +1,6 @@
 {
   "task_id": "issue_17",
-  "version": "1.0",
+  "version": "1.1",
   "function_name": "valideer_rijksregisternummer",
   "goal": "Schrijf een Python functie 'valideer_rijksregisternummer(rrn: str) -> bool' die valideert of een Belgisch rijksregisternummer geldig is op basis van het modulo-97 controlegetal.",
   "constraints": [
@@ -11,7 +11,7 @@
     "De functie moet True retourneren als het controlegetal overeenkomt met de berekening, anders False."
   ],
   "verification_assertions": [
-    "assert valideer_rijksregisternummer('12345678904') == True",
+    "assert valideer_rijksregisternummer('12345678904') == False",
     "assert valideer_rijksregisternummer('12345678905') == False",
     "assert valideer_rijksregisternummer('20000101019') == True",
     "assert valideer_rijksregisternummer('1234567890') == False"

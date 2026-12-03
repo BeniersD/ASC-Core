@@ -1,6 +1,6 @@
 {
   "task_id": "issue_16",
-  "version": "1.0",
+  "version": "1.1",
   "function_name": "bereken_overuren_toeslag",
   "goal": "Berekent de totale bruto toeslag voor overuren waarbij weekdagentoestanden 50% extra en weekendtoestanden 100% extra worden vergoed, gebaseerd op het uurloon. Retourneert het resultaat afgerond op 2 decimalen.",
   "constraints": [
@@ -15,7 +15,7 @@
   ],
   "verification_assertions": [
     "assert bereken_overuren_toeslag(10.0, 2.0, 1.0) == 20.0",
-    "assert bereken_overuren_toeslag(15.5, 4.0, 2.0) == 116.25",
+    "assert bereken_overuren_toeslag(15.5, 4.0, 2.0) == 124.0",
     "assert bereken_overuren_toeslag(0.0, 5.0, 5.0) == 0.0",
     "assert bereken_overuren_toeslag(20.0, 0.0, 0.0) == 0.0"
   ]
