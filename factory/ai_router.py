@@ -6,12 +6,14 @@ from google import genai
 from openrouter import OpenRouter
 import anthropic
 
-# Houdt tijdens een run bij welke aanbieders zonder krediet/limiet zitten (Circuit Breaker)
 UITGESCHAKELDE_AANBIEDERS = set()
 
-def is_krediet_of_limiet_fout(fout_tekst: str) -> bool:
+def is_definitieve_krediet_fout(fout_tekst: str) -> bool:
     t = fout_tekst.lower()
-    indicatoren = ["401", "402", "403", "429", "quota", "credit", "balance", "rate limit", "exceeded", "insufficient", "invalid"]
+    # Let op: 'request too large' is modelspecifiek, geen lege sleutel!
+    if "request too large" in t or "tokens per minute" in t:
+        return False
+    indicatoren = ["401", "402", "403", "quota", "credit", "balance", "exceeded", "insufficient", "invalid"]
     return any(woord in t for woord in indicatoren)
 
 def _roep_groq(prompt: str) -> tuple[str, str]:
@@ -21,16 +23,25 @@ def _roep_groq(prompt: str) -> tuple[str, str]:
     client = Groq(api_key=key)
     modellen = [
         m.id for m in client.models.list().data
-        if "whisper" not in m.id and "guard" not in m.id and "tts" not in m.id
+        if "whisper" not in m.id and "guard" not in m.id and "tts" not in m.id and "vision" not in m.id
     ]
-    kandidaten = [m for m in modellen if "70b" in m or "qwen" in m or "llama" in m] or modellen
-    gekozen = random.choice(kandidaten)
-    resp = client.chat.completions.create(
-        model=gekozen,
-        messages=[{"role": "user", "content": prompt}],
-        temperature=0.1
-    )
-    return resp.choices[0].message.content, f"groq/{gekozen}"
+    # Geef voorkeur aan modellen met ruime limieten
+    kandidaten = [m for m in modellen if "llama-3.3" in m or "llama-3.1" in m or "gpt-oss" in m] or modellen
+    random.shuffle(kandidaten)
+
+    laatste_err = ""
+    for gekozen in kandidaten[:2]:
+        try:
+            resp = client.chat.completions.create(
+                model=gekozen,
+                messages=[{"role": "user", "content": prompt}],
+                temperature=0.1
+            )
+            return resp.choices[0].message.content, f"groq/{gekozen}"
+        except Exception as e:
+            laatste_err = str(e)
+            continue
+    raise RuntimeError(laatste_err)
 
 def _roep_openrouter(prompt: str) -> tuple[str, str]:
     key = os.environ.get("OPENROUTER_API_KEY", "").strip()
@@ -68,11 +79,6 @@ def _roep_claude(prompt: str) -> tuple[str, str]:
     return resp.content[0].text, "anthropic/claude-sonnet-4-6"
 
 def vraag_ai_met_failover(prompt: str, voorkeur_shufflen: bool = True) -> tuple[str, str]:
-    """
-    Centrale METIS AI-Router met automatische Circuit Breaker:
-    Als een API-krediet op is of een rate-limit optreedt, wordt die aanbieder
-    direct overgeslagen en geschakeld naar de volgende werkende aanbieder.
-    """
     aanbieders = [
         ("groq", _roep_groq),
         ("openrouter", _roep_openrouter),
@@ -82,7 +88,6 @@ def vraag_ai_met_failover(prompt: str, voorkeur_shufflen: bool = True) -> tuple[
 
     actieve = [(naam, fn) for naam, fn in aanbieders if naam not in UITGESCHAKELDE_AANBIEDERS]
     if not actieve:
-        # Reset zekeringen eenmalig als alles tijdelijk geblokkeerd was
         UITGESCHAKELDE_AANBIEDERS.clear()
         actieve = aanbieders
 
@@ -98,11 +103,11 @@ def vraag_ai_met_failover(prompt: str, voorkeur_shufflen: bool = True) -> tuple[
         except Exception as e:
             fout_str = str(e)
             laatste_fout = fout_str
-            if is_krediet_of_limiet_fout(fout_str):
-                print(f"[Circuit Breaker] Aanbieder '{naam}' uitgeschakeld (krediet/limiet op): {fout_str[:120]}")
+            if is_definitieve_krediet_fout(fout_str):
+                print(f"[Circuit Breaker] Aanbieder '{naam}' definitief uitgeschakeld: {fout_str[:120]}")
                 UITGESCHAKELDE_AANBIEDERS.add(naam)
             else:
-                print(f"[Failover] Aanbieder '{naam}' gaf tijdelijke fout: {fout_str[:120]}")
+                print(f"[Failover] Aanbieder '{naam}' tijdelijk overgeslagen: {fout_str[:120]}")
             time.sleep(random.uniform(0.5, 2.0))
 
     raise RuntimeError(f"Alle geconfigureerde AI-aanbieders zijn uitgeput of onbereikbaar. Laatste fout: {laatste_fout}")
