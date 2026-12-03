@@ -16,12 +16,15 @@ jobs:
           python-version: '3.11'
 
       - name: Installeer AI SDK's
-        run: pip install anthropic google-genai openrouter
+        run: pip install groq google-genai anthropic openrouter
 
       - name: Analyseer en herstel foutieve specs (v1.0 -> v1.1)
         env:
-          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+
         run: python factory/spec_refiner.py
 
       - name: Sla gecorrigeerde specs op
