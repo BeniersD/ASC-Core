@@ -114,7 +114,6 @@ def werk_catalogus_bij():
         "| Module | Tier | Functie | Beschrijving | Audit Bewijs |",
         "| :--- | :---: | :--- | :--- | :--- |"
     ]
-    init_regels = ["# Automatisch gegenereerd door METIS Release Controller\n"]
 
     for pad in sorted(glob.glob("specs/*.json")):
         with open(pad, "r", encoding="utf-8") as f:
@@ -128,12 +127,11 @@ def werk_catalogus_bij():
             and os.path.exists(f"provenance/{tid}_audit.json")
         ):
             regels.append(f"| `src/{tid}.py` | `{tier}` | `{fn}` | {s.get('goal')} | `provenance/{tid}_audit.json` |")
-            init_regels.append(f"from .{tid} import {fn}")
 
     with open("CATALOG.md", "w", encoding="utf-8") as f:
         f.write("\n".join(regels) + "\n")
     with open("src/__init__.py", "w", encoding="utf-8") as f:
-        f.write("\n".join(init_regels) + "\n")
+        f.write("# METIS Verified Package\n")
 
 def verwerk_spec(spec_pad: str) -> bool:
     print(f"\n--- METIS verwerkt specificatie: {spec_pad} ---")
