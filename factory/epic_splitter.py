@@ -34,7 +34,6 @@ Zorg dat elke deeltaak één heldere, op zichzelf staande Python-functie beschri
             resp = client.messages.create(
                 model="claude-sonnet-4-6",
                 max_tokens=4096,
-                temperature=0.2,
                 messages=[{"role": "user", "content": prompt}]
             )
             raw = resp.content[0].text.strip()
