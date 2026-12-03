@@ -1,32 +1,48 @@
 {
-  "timestamp": "2026-12-03T23:03:05.331412+00:00",
+  "timestamp": "2026-12-03T23:15:00.373074+00:00",
   "task_id": "issue_13",
   "criticality_tier": "S2",
   "spec_file": "specs/issue_13.json",
   "spec_hash": "f8e1f10c6c0e78ccfd695d7561d8da11ec50f1ccdd5b13a9305c95904138e646",
   "release_decision": "REJECTED",
+  "quality_gate": {},
   "attempts": [
     {
       "poging": 1,
-      "model": "openrouter/nvidia/nemotron-3.5-super-vl:free",
-      "code_hash": "1d1a5dbb8b92cd6ba216e9fe370636af8ac36d5d7a5faa0344b3290d605ccf8f",
+      "model": "google/gemini-3.5-flash-lite",
+      "code_hash": "57056ba7d04b185a15e46e566b4607b309478c5ae3e89056daea5f519f017c20",
       "verificatie_status": "fail",
-      "details": "Verificatie-eis gefaald: assert bereken_vakantiegeld(12000.0, False, 30) == 199.33"
+      "devsecops_checks": {
+        "bandit_security": "PASS",
+        "ruff_quality": "FAIL",
+        "mypy_types": "PASS"
+      },
+      "details": "Code Quality / Complexity probleem (Ruff): "
     },
     {
       "poging": 2,
-      "model": "google/gemini-3.5-flash-lite",
-      "code_hash": "ca504cc3dd9c2446713705809fbadbcc968828516f1dc29dc3268dc02194287a",
+      "model": "groq/openai/gpt-oss-120b",
+      "code_hash": "34a41af8f9d9409229c59ca9f7dc76dec7f6e7f2ac5295b13a76097ea2abb2c0",
       "verificatie_status": "fail",
-      "details": "Verificatie-eis gefaald: assert bereken_vakantiegeld(12000.0, False, 30) == 199.33"
+      "devsecops_checks": {
+        "bandit_security": "PASS",
+        "ruff_quality": "FAIL",
+        "mypy_types": "PASS"
+      },
+      "details": "Code Quality / Complexity probleem (Ruff): "
     },
     {
       "poging": 3,
-      "model": "groq/openai/gpt-oss-120b",
-      "code_hash": "fe3ebbb65071551acae2d01f708e57afda16d04dcd34494391229ede7c04279e",
+      "model": "google/gemini-3.5-flash-lite",
+      "code_hash": "a37470690d8dbe4da5f8ed484794b732ca041934e5965ab40cfcf6720f8e934c",
       "verificatie_status": "fail",
-      "details": "Verificatie-eis gefaald: assert bereken_vakantiegeld(12000.0, False, 30) == 199.33"
+      "devsecops_checks": {
+        "bandit_security": "PASS",
+        "ruff_quality": "FAIL",
+        "mypy_types": "PASS"
+      },
+      "details": "Code Quality / Complexity probleem (Ruff): "
     }
   ],
-  "record_hash": "d20095bd396eb618903329554a5353f21e33fe4b8ae64b7e485fe48a940deea6"
+  "record_hash": "10d951f14dac23e68c605102828d19995511852776d0561dbb330aa15061175b"
 }

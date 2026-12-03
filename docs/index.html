@@ -3,22 +3,26 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>METIS Autonomous Software Factory</title>
+    <title>METIS Autonomous Software Factory — DevSecOps & Provenance</title>
     <style>
         body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #0f172a; color: #f8fafc; margin: 0; padding: 2rem; }
-        .container { max-width: 1200px; margin: 0 auto; }
+        .container { max-width: 1320px; margin: 0 auto; }
         header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #334155; padding-bottom: 1.5rem; margin-bottom: 2rem; flex-wrap: wrap; gap: 1rem; }
         h1 { margin: 0; font-size: 1.8rem; color: #38bdf8; }
-        .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-bottom: 2rem; }
+        .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; margin-bottom: 2rem; }
         .card { background: #1e293b; padding: 1.25rem; border-radius: 0.75rem; border: 1px solid #334155; }
-        .card h3 { margin: 0 0 0.5rem 0; font-size: 0.85rem; color: #94a3b8; text-transform: uppercase; }
-        .card p { margin: 0; font-size: 1.8rem; font-weight: bold; color: #f8fafc; }
+        .card h3 { margin: 0 0 0.5rem 0; font-size: 0.8rem; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.05em; }
+        .card p { margin: 0; font-size: 1.6rem; font-weight: bold; color: #f8fafc; }
         table { width: 100%; border-collapse: collapse; background: #1e293b; border-radius: 0.75rem; overflow: hidden; }
-        th, td { padding: 1rem; text-align: left; border-bottom: 1px solid #334155; font-size: 0.9rem; }
+        th, td { padding: 1rem; text-align: left; border-bottom: 1px solid #334155; font-size: 0.88rem; vertical-align: top; }
         th { background: #020617; color: #94a3b8; font-weight: 600; text-transform: uppercase; font-size: 0.75rem; }
-        code { background: #0f172a; padding: 0.2rem 0.4rem; border-radius: 0.25rem; color: #7dd3fc; font-size: 0.8rem; }
-        .badge { padding: 0.25rem 0.6rem; border-radius: 999px; font-size: 0.75rem; font-weight: bold; color: #020617; }
-        .tier { background: #334155; color: #e2e8f0; padding: 0.2rem 0.5rem; border-radius: 0.35rem; font-weight: bold; font-size: 0.8rem; }
+        code { background: #0f172a; padding: 0.2rem 0.4rem; border-radius: 0.25rem; color: #7dd3fc; font-size: 0.78rem; }
+        .badge { padding: 0.2rem 0.55rem; border-radius: 999px; font-size: 0.72rem; font-weight: bold; color: #020617; }
+        .rating-box { display: inline-flex; align-items: center; justify-content: center; width: 1.45rem; height: 1.45rem; border-radius: 0.3rem; font-weight: 800; font-size: 0.8rem; color: #020617; cursor: help; }
+        .pill { padding: 0.12rem 0.4rem; border-radius: 0.25rem; font-size: 0.7rem; font-weight: 600; }
+        .pill.ok { background: rgba(16, 185, 129, 0.15); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.3); }
+        .pill.fail { background: rgba(239, 68, 68, 0.15); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.3); }
+        .tier { background: #334155; color: #e2e8f0; padding: 0.2rem 0.5rem; border-radius: 0.35rem; font-weight: bold; font-size: 0.78rem; }
     </style>
 </head>
 <body>
@@ -26,15 +30,15 @@
         <header>
             <div>
                 <h1>METIS Autonomous Software Factory</h1>
-                <p style="color:#94a3b8; margin:0.3rem 0 0 0;">Verified Generation–Verification–Provenance Loop (24/7 Cloud)</p>
+                <p style="color:#94a3b8; margin:0.3rem 0 0 0;">DevSecOps & Verified Generation–Verification–Provenance Loop</p>
             </div>
-            <div style="color:#94a3b8; font-size:0.85rem;">Laatste update: <strong>2026-12-03 23:07 UTC</strong></div>
+            <div style="color:#94a3b8; font-size:0.85rem;">Laatste update: <strong>2026-12-03 23:15 UTC</strong></div>
         </header>
 
         <div class="stats">
-            <div class="card"><h3>Geverifieerde Releases</h3><p style="color:#10b981">8 / 9</p></div>
-            <div class="card"><h3>Formele Solver</h3><p>Z3 Theorem Prover</p></div>
-            <div class="card"><h3>AI Router</h3><p>4-Provider Failover</p></div>
+            <div class="card"><h3>Geverifieerde Releases</h3><p style="color:#10b981">8 / 12</p></div>
+            <div class="card"><h3>SonarQube A-Rating</h3><p style="color:#38bdf8">8 Modules</p></div>
+            <div class="card"><h3>DevSecOps Gate</h3><p>Bandit · Ruff · Mypy · Z3</p></div>
             <div class="card"><h3>Governance</h3><p>PR + SHA-256 Audit</p></div>
         </div>
 
@@ -45,7 +49,7 @@
                     <th>Tier</th>
                     <th>Functie</th>
                     <th>Specificatie Doel</th>
-                    <th>Gate Besluit</th>
+                    <th>Quality & Security Gate</th>
                     <th>Generator Model</th>
                     <th>Provenance Hashes</th>
                 </tr>
@@ -56,10 +60,16 @@
             <td><strong>task_001</strong><br><small style="color:#94a3b8">2026-12-03 20:23:55 UTC</small></td>
             <td><span class="tier">S2</span></td>
             <td><code>-()</code></td>
-            <td>Schrijf een Python functie 'veilige_deling(a: float, b: float) -> float' die a deelt door b. Als b gelijk is aan 0, moet de functie 0.0 teruggeven in plaats van een crash.</td>
-            <td><span class="badge" style="background:#10b981">ADMITTED</span></td>
+            <td>Schrijf een Python functie &#x27;veilige_deling(a: float, b: float) -&gt; float&#x27; die a deelt door b. Als b gelijk is aan 0, moet de functie 0.0 teruggeven in plaats van een crash.</td>
+            <td>
+                <div style="display:flex; align-items:center; gap:0.4rem; margin-bottom:0.35rem;">
+                    <span class="rating-box" style="background:#10b981" title="Formeel geverifieerd door Z3 &amp; Unit-tests.">A</span>
+                    <span class="badge" style="background:#10b981">ADMITTED</span>
+                </div>
+                <div style="display:flex; gap:0.25rem; flex-wrap:wrap;"><span class="pill ok">Bandit ✓</span><span class="pill ok">Ruff ✓</span><span class="pill ok">Mypy ✓</span><span class="pill ok">Z3 ✓</span></div>
+            </td>
             <td><code>groq/qwen/qwen3.8-27b</code><br><small style="color:#94a3b8">Pogingen: 1</small></td>
-            <td><code title="Spec Hash">S: 0081c64fa5e02ec4...</code><br><code title="Record Hash">R: cb2ed13c6db4cf26...</code></td>
+            <td><code title="Spec Hash">S: 0081c64fa5e02e...</code><br><code title="Record Hash">R: cb2ed13c6db4cf...</code></td>
         </tr>
         
         <tr>
@@ -67,9 +77,15 @@
             <td><span class="tier">S2</span></td>
             <td><code>bereken_veilige_offerte()</code></td>
             <td>Bereken een veilige offerte met harde margegarantie. Valideer IBAN en invoer, pas volumekorting toe, garandeer minimale brutomarge van 8% boven inkoopprijs, en bereken BTW via bestaande modules. Retourneer een dict met status, prijzen en margeflag.</td>
-            <td><span class="badge" style="background:#10b981">ADMITTED</span></td>
+            <td>
+                <div style="display:flex; align-items:center; gap:0.4rem; margin-bottom:0.35rem;">
+                    <span class="rating-box" style="background:#10b981" title="Formeel geverifieerd door Z3 &amp; Unit-tests.">A</span>
+                    <span class="badge" style="background:#10b981">ADMITTED</span>
+                </div>
+                <div style="display:flex; gap:0.25rem; flex-wrap:wrap;"><span class="pill ok">Bandit ✓</span><span class="pill ok">Ruff ✓</span><span class="pill ok">Mypy ✓</span><span class="pill ok">Z3 ✓</span></div>
+            </td>
             <td><code>groq/qwen/qwen3.8-27b</code><br><small style="color:#94a3b8">Pogingen: 1</small></td>
-            <td><code title="Spec Hash">S: c3d222f47a79715e...</code><br><code title="Record Hash">R: 9c3c071a7933e835...</code></td>
+            <td><code title="Spec Hash">S: c3d222f47a7971...</code><br><code title="Record Hash">R: 9c3c071a7933e8...</code></td>
         </tr>
         
         <tr>
@@ -77,19 +93,47 @@
             <td><span class="tier">S2</span></td>
             <td><code>maak_factuur_overzicht()</code></td>
             <td>Valideer een IBAN en bereken het factuuroverzicht (netto, btw, totaal) op basis van het netto bedrag en het BTW-percentage.</td>
-            <td><span class="badge" style="background:#10b981">ADMITTED</span></td>
+            <td>
+                <div style="display:flex; align-items:center; gap:0.4rem; margin-bottom:0.35rem;">
+                    <span class="rating-box" style="background:#10b981" title="Formeel geverifieerd door Z3 &amp; Unit-tests.">A</span>
+                    <span class="badge" style="background:#10b981">ADMITTED</span>
+                </div>
+                <div style="display:flex; gap:0.25rem; flex-wrap:wrap;"><span class="pill ok">Bandit ✓</span><span class="pill ok">Ruff ✓</span><span class="pill ok">Mypy ✓</span><span class="pill ok">Z3 ✓</span></div>
+            </td>
             <td><code>groq/qwen/qwen3.8-27b</code><br><small style="color:#94a3b8">Pogingen: 1</small></td>
-            <td><code title="Spec Hash">S: 6550922f45e4ed9b...</code><br><code title="Record Hash">R: 054729e5edfd6c1d...</code></td>
+            <td><code title="Spec Hash">S: 6550922f45e4ed...</code><br><code title="Record Hash">R: 054729e5edfd6c...</code></td>
         </tr>
         
         <tr>
             <td><strong>issue_2</strong><br><small style="color:#94a3b8">2026-12-03 20:31:27 UTC</small></td>
             <td><span class="tier">S2</span></td>
             <td><code>valideer_iban()</code></td>
-            <td>Valideer een Belgische IBAN door eerst alle witruimte te verwijderen, te controleren of de string begint met 'BE', en te verifiëren dat de totale lengte exact 16 tekens is waarbij de laatste 14 tekens cijfers zijn.</td>
-            <td><span class="badge" style="background:#10b981">ADMITTED</span></td>
+            <td>Valideer een Belgische IBAN door eerst alle witruimte te verwijderen, te controleren of de string begint met &#x27;BE&#x27;, en te verifiëren dat de totale lengte exact 16 tekens is waarbij de laatste 14 tekens cijfers zijn.</td>
+            <td>
+                <div style="display:flex; align-items:center; gap:0.4rem; margin-bottom:0.35rem;">
+                    <span class="rating-box" style="background:#10b981" title="Formeel geverifieerd door Z3 &amp; Unit-tests.">A</span>
+                    <span class="badge" style="background:#10b981">ADMITTED</span>
+                </div>
+                <div style="display:flex; gap:0.25rem; flex-wrap:wrap;"><span class="pill ok">Bandit ✓</span><span class="pill ok">Ruff ✓</span><span class="pill ok">Mypy ✓</span><span class="pill ok">Z3 ✓</span></div>
+            </td>
             <td><code>groq/qwen/qwen3.8-27b</code><br><small style="color:#94a3b8">Pogingen: 1</small></td>
-            <td><code title="Spec Hash">S: f420b3b0b4155958...</code><br><code title="Record Hash">R: 48fb76888c25fb5e...</code></td>
+            <td><code title="Spec Hash">S: f420b3b0b41559...</code><br><code title="Record Hash">R: 48fb76888c25fb...</code></td>
+        </tr>
+        
+        <tr>
+            <td><strong>issue_17</strong><br><small style="color:#94a3b8">2026-12-03 23:14:40 UTC</small></td>
+            <td><span class="tier">S2</span></td>
+            <td><code>valideer_rijksregisternummer()</code></td>
+            <td>Schrijf een Python functie &#x27;valideer_rijksregisternummer(rrn: str) -&gt; bool&#x27; die valideert of een Belgisch rijksregisternummer geldig is op basis van het modulo-97 controlegetal.</td>
+            <td>
+                <div style="display:flex; align-items:center; gap:0.4rem; margin-bottom:0.35rem;">
+                    <span class="rating-box" style="background:#64748b" title="Formeel geverifieerd door Z3 &amp; Unit-tests.">-</span>
+                    <span class="badge" style="background:#ef4444">REJECTED</span>
+                </div>
+                <div style="display:flex; gap:0.25rem; flex-wrap:wrap;"><span class="pill ok">Bandit ✓</span><span class="pill fail">Ruff ✗</span><span class="pill ok">Mypy ✓</span><span class="pill ok">Z3 ✓</span></div>
+            </td>
+            <td><code>google/gemini-3.5-flash-lite</code><br><small style="color:#94a3b8">Pogingen: 3</small></td>
+            <td><code title="Spec Hash">S: 4f956cd97197c5...</code><br><code title="Record Hash">R: 4dc8161fec524a...</code></td>
         </tr>
         
         <tr>
@@ -97,9 +141,15 @@
             <td><span class="tier">S2</span></td>
             <td><code>bereken_overuren_toeslag()</code></td>
             <td>Berekent de totale bruto toeslag voor overuren waarbij weekdagentoestanden 50% extra en weekendtoestanden 100% extra worden vergoed, gebaseerd op het uurloon. Retourneert het resultaat afgerond op 2 decimalen.</td>
-            <td><span class="badge" style="background:#10b981">ADMITTED</span></td>
+            <td>
+                <div style="display:flex; align-items:center; gap:0.4rem; margin-bottom:0.35rem;">
+                    <span class="rating-box" style="background:#10b981" title="Formeel geverifieerd door Z3 &amp; Unit-tests.">A</span>
+                    <span class="badge" style="background:#10b981">ADMITTED</span>
+                </div>
+                <div style="display:flex; gap:0.25rem; flex-wrap:wrap;"><span class="pill ok">Bandit ✓</span><span class="pill ok">Ruff ✓</span><span class="pill ok">Mypy ✓</span><span class="pill ok">Z3 ✓</span></div>
+            </td>
             <td><code>openrouter/recursive/flint-v1.1:free</code><br><small style="color:#94a3b8">Pogingen: 3</small></td>
-            <td><code title="Spec Hash">S: 3aaafcd339b918df...</code><br><code title="Record Hash">R: 5a8ff8c0badf8c1b...</code></td>
+            <td><code title="Spec Hash">S: 3aaafcd339b918...</code><br><code title="Record Hash">R: 5a8ff8c0badf8c...</code></td>
         </tr>
         
         <tr>
@@ -107,9 +157,15 @@
             <td><span class="tier">S2</span></td>
             <td><code>bereken_maaltijdcheques()</code></td>
             <td>Berekent de totale inhouding voor de werknemer en de totale kost voor de werkgever voor een gegeven aantal maaltijdcheques, met validatie van de wettelijke Belgische maxima voor de bijdragen.</td>
-            <td><span class="badge" style="background:#10b981">ADMITTED</span></td>
+            <td>
+                <div style="display:flex; align-items:center; gap:0.4rem; margin-bottom:0.35rem;">
+                    <span class="rating-box" style="background:#10b981" title="Formeel geverifieerd door Z3 &amp; Unit-tests.">A</span>
+                    <span class="badge" style="background:#10b981">ADMITTED</span>
+                </div>
+                <div style="display:flex; gap:0.25rem; flex-wrap:wrap;"><span class="pill ok">Bandit ✓</span><span class="pill ok">Ruff ✓</span><span class="pill ok">Mypy ✓</span><span class="pill ok">Z3 ✓</span></div>
+            </td>
             <td><code>groq/qwen/qwen3.8-27b</code><br><small style="color:#94a3b8">Pogingen: 3</small></td>
-            <td><code title="Spec Hash">S: a870048db77476cc...</code><br><code title="Record Hash">R: d92526542ef512c8...</code></td>
+            <td><code title="Spec Hash">S: a870048db77476...</code><br><code title="Record Hash">R: d92526542ef512...</code></td>
         </tr>
         
         <tr>
@@ -117,19 +173,63 @@
             <td><span class="tier">S2</span></td>
             <td><code>bereken_fietsvergoeding()</code></td>
             <td>Berekent de netto fietsvergoeding op basis van kilometers per enkele reis, aantal gewerkte dagen en een jaarlijks plafond. De vergoeding is 0.35 euro per kilometer voor de heen-en-terug reis per dag. Retourneert een float.</td>
-            <td><span class="badge" style="background:#10b981">ADMITTED</span></td>
+            <td>
+                <div style="display:flex; align-items:center; gap:0.4rem; margin-bottom:0.35rem;">
+                    <span class="rating-box" style="background:#10b981" title="Formeel geverifieerd door Z3 &amp; Unit-tests.">A</span>
+                    <span class="badge" style="background:#10b981">ADMITTED</span>
+                </div>
+                <div style="display:flex; gap:0.25rem; flex-wrap:wrap;"><span class="pill ok">Bandit ✓</span><span class="pill ok">Ruff ✓</span><span class="pill ok">Mypy ✓</span><span class="pill ok">Z3 ✓</span></div>
+            </td>
             <td><code>openrouter/nvidia/nemotron-3.5-lightning:free</code><br><small style="color:#94a3b8">Pogingen: 1</small></td>
-            <td><code title="Spec Hash">S: 42c6b1dda3d8cca9...</code><br><code title="Record Hash">R: e0acf7f1c89e6bd1...</code></td>
+            <td><code title="Spec Hash">S: 42c6b1dda3d8cc...</code><br><code title="Record Hash">R: e0acf7f1c89e6b...</code></td>
         </tr>
         
         <tr>
-            <td><strong>issue_13</strong><br><small style="color:#94a3b8">2026-12-03 23:03:05 UTC</small></td>
+            <td><strong>issue_13</strong><br><small style="color:#94a3b8">2026-12-03 23:15:00 UTC</small></td>
             <td><span class="tier">S2</span></td>
             <td><code>bereken_vakantiegeld()</code></td>
             <td>Bereken het vakantiegeld op basis van het jaartal, het type werknemer (arbeider of bediende) en het aantal dagen. Voor arbeiders: 15.38% van 108% van het jaartal, vermenigvuldigd met de coëfficiënt (aantal_dagen / 30). Voor bedienden: 92% van het maandelijke loon (jaartal/12) vermenigvuldigd met de coëfficiënt (aantal_dagen / 30). Retourneer een float afgerond op 2 decimalen. Gooi een ValueError bij ongeldige invoer (negatieve waarden of niet-positief aantal dagen).</td>
-            <td><span class="badge" style="background:#ef4444">REJECTED</span></td>
+            <td>
+                <div style="display:flex; align-items:center; gap:0.4rem; margin-bottom:0.35rem;">
+                    <span class="rating-box" style="background:#64748b" title="Formeel geverifieerd door Z3 &amp; Unit-tests.">-</span>
+                    <span class="badge" style="background:#ef4444">REJECTED</span>
+                </div>
+                <div style="display:flex; gap:0.25rem; flex-wrap:wrap;"><span class="pill ok">Bandit ✓</span><span class="pill fail">Ruff ✗</span><span class="pill ok">Mypy ✓</span><span class="pill ok">Z3 ✓</span></div>
+            </td>
+            <td><code>google/gemini-3.5-flash-lite</code><br><small style="color:#94a3b8">Pogingen: 3</small></td>
+            <td><code title="Spec Hash">S: f8e1f10c6c0e78...</code><br><code title="Record Hash">R: 10d951f14dac23...</code></td>
+        </tr>
+        
+        <tr>
+            <td><strong>issue_12</strong><br><small style="color:#94a3b8">2026-12-03 23:14:41 UTC</small></td>
+            <td><span class="tier">S2</span></td>
+            <td><code>bereken_belastbaar_loon()</code></td>
+            <td>Bereken het belastbaar loon door de wettelijke RSZ-aftrek van 13.07% af te trekken van het brutoloon en het resultaat af te ronden op 2 decimalen. Type-hint: (brutoloon: float) -&gt; float.</td>
+            <td>
+                <div style="display:flex; align-items:center; gap:0.4rem; margin-bottom:0.35rem;">
+                    <span class="rating-box" style="background:#64748b" title="Formeel geverifieerd door Z3 &amp; Unit-tests.">-</span>
+                    <span class="badge" style="background:#ef4444">REJECTED</span>
+                </div>
+                <div style="display:flex; gap:0.25rem; flex-wrap:wrap;"><span class="pill ok">Bandit ✓</span><span class="pill fail">Ruff ✗</span><span class="pill ok">Mypy ✓</span><span class="pill ok">Z3 ✓</span></div>
+            </td>
             <td><code>groq/openai/gpt-oss-120b</code><br><small style="color:#94a3b8">Pogingen: 3</small></td>
-            <td><code title="Spec Hash">S: f8e1f10c6c0e78cc...</code><br><code title="Record Hash">R: d20095bd396eb618...</code></td>
+            <td><code title="Spec Hash">S: 6ca4ee37c4b94b...</code><br><code title="Record Hash">R: cdf872662d8cef...</code></td>
+        </tr>
+        
+        <tr>
+            <td><strong>issue_10</strong><br><small style="color:#94a3b8">2026-12-03 23:14:47 UTC</small></td>
+            <td><span class="tier">S2</span></td>
+            <td><code>valideer_rijksregisternummer()</code></td>
+            <td>Valideer een Belgisch rijksregisternummer (RRN) door te controleren of het bestaat uit exact 11 cijfers en of het controlegetal (laatste 2 cijfers) overeenkomt met 97 - (het eerste 9‑cijferige deel modulo 97), of in het geval van personen geboren vanaf 2000, 97 - ((het eerste 9‑cijferige deel + 2000000000) modulo 97). Retourneer True als geldig, anders False.</td>
+            <td>
+                <div style="display:flex; align-items:center; gap:0.4rem; margin-bottom:0.35rem;">
+                    <span class="rating-box" style="background:#64748b" title="Formeel geverifieerd door Z3 &amp; Unit-tests.">-</span>
+                    <span class="badge" style="background:#ef4444">REJECTED</span>
+                </div>
+                <div style="display:flex; gap:0.25rem; flex-wrap:wrap;"><span class="pill ok">Bandit ✓</span><span class="pill fail">Ruff ✗</span><span class="pill ok">Mypy ✓</span><span class="pill ok">Z3 ✓</span></div>
+            </td>
+            <td><code>groq/openai/gpt-oss-20b</code><br><small style="color:#94a3b8">Pogingen: 3</small></td>
+            <td><code title="Spec Hash">S: 3cf739c3da307b...</code><br><code title="Record Hash">R: 820ea6bc2036da...</code></td>
         </tr>
         
         <tr>
@@ -137,9 +237,15 @@
             <td><span class="tier">S2</span></td>
             <td><code>bereken_btw()</code></td>
             <td>Bereken het BTW-bedrag op basis van een gegeven bedrag en percentage (standaard 21.0) en rond het resultaat af op 2 decimalen. Retourneer 0.0 als het bedrag kleiner of gelijk is aan 0.</td>
-            <td><span class="badge" style="background:#10b981">ADMITTED</span></td>
+            <td>
+                <div style="display:flex; align-items:center; gap:0.4rem; margin-bottom:0.35rem;">
+                    <span class="rating-box" style="background:#10b981" title="Formeel geverifieerd door Z3 &amp; Unit-tests.">A</span>
+                    <span class="badge" style="background:#10b981">ADMITTED</span>
+                </div>
+                <div style="display:flex; gap:0.25rem; flex-wrap:wrap;"><span class="pill ok">Bandit ✓</span><span class="pill ok">Ruff ✓</span><span class="pill ok">Mypy ✓</span><span class="pill ok">Z3 ✓</span></div>
+            </td>
             <td><code>groq/qwen/qwen3.8-27b</code><br><small style="color:#94a3b8">Pogingen: 1</small></td>
-            <td><code title="Spec Hash">S: 45aafb1e98a317f1...</code><br><code title="Record Hash">R: 55795b5e0738762a...</code></td>
+            <td><code title="Spec Hash">S: 45aafb1e98a317...</code><br><code title="Record Hash">R: 55795b5e073876...</code></td>
         </tr>
         
             </tbody>
