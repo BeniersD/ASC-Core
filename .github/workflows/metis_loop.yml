@@ -60,8 +60,8 @@ jobs:
           python-version: '3.11'
 
       - name: Installeer Z3 en AI SDK's
-        run: pip install z3-solver groq google-genai anthropic openrouter
-
+        run: pip install z3-solver groq google-genai anthropic openrouter bandit ruff mypy
+        
       - name: Bouw & Verifieer ${{ matrix.spec_file }}
         continue-on-error: true
         env:
