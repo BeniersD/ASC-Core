@@ -1,19 +1,20 @@
 {
   "task_id": "issue_10",
-  "version": "1.1",
+  "version": "1.2",
   "function_name": "valideer_rijksregisternummer",
-  "goal": "Valideer een Belgisch rijksregisternummer (RRN) door te controleren of het bestaat uit exact 11 cijfers en of het controlegetal (laatste 2 cijfers) overeenkomt met 97 - (het eerste 9-cijferige deel modulo 97), of in het geval van personen geboren vanaf 2000, 97 - ((2 + het eerste 9-cijferige deel) modulo 97). Voor deze specificatie wordt de basismethode 97 - (int(rrn[:9]) % 97) gehanteerd. Retourneer True als geldig, anders False.",
+  "goal": "Valideer een Belgisch rijksregisternummer (RRN) door te controleren of het bestaat uit exact 11 cijfers en of het controlegetal (laatste 2 cijfers) overeenkomt met 97 - (het eerste 9\u2011cijferige deel modulo 97), of in het geval van personen geboren vanaf 2000, 97 - ((het eerste 9\u2011cijferige deel + 2000000000) modulo 97). Retourneer True als geldig, anders False.",
   "constraints": [
     "De invoer moet een string zijn van exact 11 cijfers.",
     "Als de invoer niet 11 cijfers bevat, moet de functie False retourneren.",
     "Het controlegetal wordt berekend als 97 - (int(rrn[:9]) % 97).",
-    "De laatste twee cijfers van de invoer moeten overeenkomen met het berekende controlegetal, eventueel rekening houdend met de 2-prefix voor personen geboren vanaf 2000 als de modulusmethode faalt.",
+    "Indien dit niet overeenkomt, wordt een alternatieve berekening toegepast voor personen geboren vanaf 2000: 97 - ((int(rrn[:9]) + 2000000000) % 97).",
     "Geen externe afhankelijkheden behalve standaard Python."
   ],
   "verification_assertions": [
-    "assert valideer_rijksregisternummer('85073103526') == True",
-    "assert valideer_rijksregisternummer('85073103527') == False",
+    "assert valideer_rijksregisternummer('85073103593') == True",
+    "assert valideer_rijksregisternummer('85073103594') == False",
     "assert valideer_rijksregisternummer('12345678901') == False",
     "assert valideer_rijksregisternummer('1234567890') == False"
-  ]
+  ],
+  "implementation_hint": "Gebruik int(rrn[:9]) om het eerste deel te krijgen en int(rrn[9:]) voor het controlegetal. Bereken eerst de standaard controlewaarde; als die niet overeenkomt, voeg 2000000000 toe aan het eerste deel en bereken opnieuw. Vergeet niet de speciale case waarin de modulus 0 oplevert (dan is het controlegetal 97)."
 }
