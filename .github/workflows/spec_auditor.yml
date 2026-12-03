@@ -1,0 +1,33 @@
+name: METIS Spec-Auditor (Zelf-Helende Specificaties)
+
+on:
+  workflow_dispatch:
+
+jobs:
+  audit-and-heal-specs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Installeer AI SDK's
+        run: pip install anthropic google-genai
+
+      - name: Analyseer en herstel foutieve specs (v1.0 -> v1.1)
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: python factory/spec_refiner.py
+
+      - name: Sla gecorrigeerde specs op
+        run: |
+          git config --global user.name "METIS Spec Auditor"
+          git config --global user.email "metis-auditor@://github.com"
+          git add specs/ provenance/
+          git commit -m "METIS Spec Adequacy Audit: specs herzien naar v1.1" || echo "Niets te herstellen"
+          git push
