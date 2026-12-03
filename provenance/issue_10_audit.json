@@ -1,0 +1,32 @@
+{
+  "timestamp": "2026-12-03T21:44:36.143285+00:00",
+  "task_id": "issue_10",
+  "criticality_tier": "S2",
+  "spec_file": "specs/issue_10.json",
+  "spec_hash": "432db0bc34b3822a07269a14feb564a8d9e7a9d86255a5e39180ba1b7a115200",
+  "release_decision": "REJECTED",
+  "attempts": [
+    {
+      "poging": 1,
+      "model": "groq/qwen/qwen3.8-27b",
+      "code_hash": "9b8966dcff609674f52f4d62890bc0a4246bd15803194f2323e171cab1a86e50",
+      "verificatie_status": "fail",
+      "details": "Verificatie-eis gefaald: assert valideer_rijksregisternummer('85073103526') == True"
+    },
+    {
+      "poging": 2,
+      "model": "groq/qwen/qwen3.8-27b",
+      "code_hash": "cb1d9cf009a5ea978e8acb519341ae5d6a0d0a6a38aeb1069a433a8edb4810fa",
+      "verificatie_status": "fail",
+      "details": "Verificatie-eis gefaald: assert valideer_rijksregisternummer('85073103526') == True"
+    },
+    {
+      "poging": 3,
+      "model": "openrouter/recursive/flint-v1.1:free",
+      "code_hash": "65b5ba77297d27a84cb88210b35ab4423fa4160ed4fa6e4edd5691fe2954f48e",
+      "verificatie_status": "fail",
+      "details": "Verificatie-eis gefaald: assert valideer_rijksregisternummer('85073103526') == True"
+    }
+  ],
+  "record_hash": "426f56a681a54f8d4d18f3c0c5946eba20d341b3235db611fb3bf97d77c4aa97"
+}

@@ -1,0 +1,32 @@
+{
+  "timestamp": "2026-12-03T21:44:46.050389+00:00",
+  "task_id": "issue_16",
+  "criticality_tier": "S2",
+  "spec_file": "specs/issue_16.json",
+  "spec_hash": "44841c1c1d79558f011a8aa21418465869bb50641f3a97ec7d8731798cdc2341",
+  "release_decision": "REJECTED",
+  "attempts": [
+    {
+      "poging": 1,
+      "model": "openrouter/nvidia/nemotron-3.5-super-vl:free",
+      "code_hash": "1271e4678f869674907dc5111dd5250489bd09b8030eee572db3ef758d59658a",
+      "verificatie_status": "fail",
+      "details": "Verificatie-eis gefaald: assert bereken_overuren_toeslag(15.5, 4.0, 2.0) == 116.25"
+    },
+    {
+      "poging": 2,
+      "model": "groq/qwen/qwen3.8-27b",
+      "code_hash": "1271e4678f869674907dc5111dd5250489bd09b8030eee572db3ef758d59658a",
+      "verificatie_status": "fail",
+      "details": "Verificatie-eis gefaald: assert bereken_overuren_toeslag(15.5, 4.0, 2.0) == 116.25"
+    },
+    {
+      "poging": 3,
+      "model": "groq/qwen/qwen3.8-27b",
+      "code_hash": "1271e4678f869674907dc5111dd5250489bd09b8030eee572db3ef758d59658a",
+      "verificatie_status": "fail",
+      "details": "Verificatie-eis gefaald: assert bereken_overuren_toeslag(15.5, 4.0, 2.0) == 116.25"
+    }
+  ],
+  "record_hash": "fd210ff26f7d342a1fb8760f4ae9b932a032673bb7dd133e17b209901b79d2e6"
+}
