@@ -19,7 +19,7 @@ jobs:
           python-version: '3.11'
 
       - name: Installeer Z3 solver
-        run: pip install z3-solver
+        run: pip install z3-solver requests
 
       - name: Draai METIS Loop (Generator -> Sandbox Verifier -> Provenance)
         env:
