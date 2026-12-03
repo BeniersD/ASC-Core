@@ -1,9 +1,11 @@
 import os
+import sys
 import glob
 import json
 import re
-from groq import Groq
-from google import genai
+
+sys.path.insert(0, os.path.dirname(__file__))
+from ai_router import vraag_ai_met_failover
 
 def haal_bestaande_modules_op() -> str:
     overzicht = []
@@ -19,7 +21,7 @@ def vraag_ai_spec(issue_nummer: str, titel: str, beschrijving: str) -> dict:
     bestaande = haal_bestaande_modules_op()
     prompt = f"""
 Je bent de METIS Specification Architect (Stage 1).
-Vertaal de gebruikerswens naar een strikte JSON-specificatie voor een Python-module.
+Vertaal de gebruikerswens naar een strikte, formeel verifieerbare JSON-specificatie voor een Python-module.
 
 Bestaande geverifieerde modules in dit bedrijf (mogen geïmporteerd en hergebruikt worden!):
 {bestaande}
@@ -31,6 +33,7 @@ Geef UITSLUITEND geldig JSON terug (geen markdown, geen uitleg) met exact deze s
 {{
   "task_id": "issue_{issue_nummer}",
   "version": "1.0",
+  "criticality_tier": "S2",
   "function_name": "korte_snake_case_functienaam",
   "goal": "heldere beschrijving van wat de functie doet inclusief type-hints",
   "constraints": [
@@ -40,42 +43,18 @@ Geef UITSLUITEND geldig JSON terug (geen markdown, geen uitleg) met exact deze s
   "verification_assertions": [
     "assert functie_naam(input1) == verwacht1",
     "assert functie_naam(input2) == verwacht2"
-  ]
+  ],
+  "z3_formal_check": {{
+    "description": "Korte uitleg van de wiskundige/logische invariant die Z3 moet bewijzen",
+    "z3_python_script": "solver = z3.Solver()\\nx = z3.Real('x')\\nsolver.add(x > 0, x < 0)\\nassert solver.check() == z3.unsat"
+  }}
 }}
-Zorg dat 'verification_assertions' 3 tot 5 concrete Python assert-regels bevatten die de functie exact aanroepen met 'function_name'.
+Zorg dat 'verification_assertions' 4 tot 6 concrete Python assert-regels bevatten (inclusief randgevallen).
 """
-    groq_key = os.environ.get("GROQ_API_KEY", "").strip()
-    if groq_key:
-        try:
-            client = Groq(api_key=groq_key)
-            modellen = [
-                m.id for m in client.models.list().data
-                if "whisper" not in m.id and "guard" not in m.id and "tts" not in m.id
-            ]
-            gekozen = next((m for m in modellen if "70b" in m or "qwen" in m or "llama" in m), modellen[0])
-            resp = client.chat.completions.create(
-                model=gekozen,
-                messages=[{"role": "user", "content": prompt}],
-                temperature=0.1
-            )
-            raw = resp.choices[0].message.content.strip()
-            raw = re.sub(r"^```json\s*|\s*```$", "", raw, flags=re.MULTILINE).strip()
-            return json.loads(raw)
-        except Exception as e:
-            print(f"Groq architect melding: {e} -> Schakel over naar Gemini...")
-
-    gemini_key = os.environ.get("GEMINI_API_KEY", "").strip()
-    if gemini_key:
-        client = genai.Client(api_key=gemini_key)
-        resp = client.models.generate_content(
-            model="gemini-3.5-flash-lite",
-            contents=prompt
-        )
-        raw = resp.text.strip()
-        raw = re.sub(r"^```json\s*|\s*```$", "", raw, flags=re.MULTILINE).strip()
-        return json.loads(raw)
-
-    raise RuntimeError("Geen werkende AI-sleutel voor Architect.")
+    raw, model_id = vraag_ai_met_failover(prompt, voorkeur_shufflen=True)
+    raw = re.sub(r"^```json\s*|\s*```$", "", raw, flags=re.MULTILINE).strip()
+    print(f"Specificatie opgesteld door: {model_id}")
+    return json.loads(raw)
 
 def main():
     issue_num = os.environ.get("ISSUE_NUMBER", "0")
@@ -87,7 +66,7 @@ def main():
     pad = f"specs/issue_{issue_num}.json"
     with open(pad, "w", encoding="utf-8") as f:
         json.dump(spec, f, indent=2)
-    print(f"SUCCESS: Specificatie bevroren op {pad}")
+    print(f"SUCCESS: Specificatie (Tier {spec.get('criticality_tier', 'S2')}) bevroren op {pad}")
 
 if __name__ == "__main__":
     main()
