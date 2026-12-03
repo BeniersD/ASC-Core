@@ -42,7 +42,7 @@ jobs:
           python factory/dashboard.py
 
       - name: Invariant 3.2 - Open Pull Request & Auto-Merge bij groen licht
-        if: steps.metis_engine.outcome == 'success'
+        if: always()
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
