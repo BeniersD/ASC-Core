@@ -1,0 +1,17 @@
+{
+  "timestamp": "2026-12-03T20:31:27.288690+00:00",
+  "task_id": "issue_2",
+  "spec_file": "specs/issue_2.json",
+  "spec_hash": "f420b3b0b41559583c676b66b990dacda2d293e18adb6fd602b2a7805f12baba",
+  "release_decision": "ADMITTED",
+  "attempts": [
+    {
+      "poging": 1,
+      "model": "groq/qwen/qwen3.8-27b",
+      "code_hash": "5a8677809a4a9137c1e6cae5857a41ad1d0eec09dd4cf77b000bb2423dcb1fbf",
+      "verificatie_status": "pass",
+      "details": "Alle 5 spec-assertions en Z3 checks geslaagd (100% pass)."
+    }
+  ],
+  "record_hash": "48fb76888c25fb5ef80f05b07d1c849b6052dc868588ebc3b4545bba0e29e8bb"
+}
