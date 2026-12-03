@@ -47,7 +47,7 @@ jobs:
           if [[ -n $(git status --porcelain src/ provenance/ CATALOG.md) ]]; then
             BRANCH_NAME="metis/release-${{ github.run_number }}"
             git checkout -b "$BRANCH_NAME"
-            git add src/ provenance/
+            git add src/ provenance/ CATALOG.md
             git commit -m "METIS Verified Release #${{ github.run_number }} [audit logged]"
             git push -u origin "$BRANCH_NAME"
             
