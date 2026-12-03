@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-03T22:35:33.425634+00:00",
+  "timestamp": "2026-12-03T23:03:05.331412+00:00",
   "task_id": "issue_13",
   "criticality_tier": "S2",
   "spec_file": "specs/issue_13.json",
@@ -8,25 +8,25 @@
   "attempts": [
     {
       "poging": 1,
-      "model": "google/gemini-3.5-flash-lite",
-      "code_hash": "d1effc30cf60d437f781eaa8f4a5169ceedcae0ea703e6b06ba3642edddfe3e0",
+      "model": "openrouter/nvidia/nemotron-3.5-super-vl:free",
+      "code_hash": "1d1a5dbb8b92cd6ba216e9fe370636af8ac36d5d7a5faa0344b3290d605ccf8f",
       "verificatie_status": "fail",
       "details": "Verificatie-eis gefaald: assert bereken_vakantiegeld(12000.0, False, 30) == 199.33"
     },
     {
       "poging": 2,
       "model": "google/gemini-3.5-flash-lite",
-      "code_hash": "cbc2949c2e0be8a98f301efb4c13739f1e208d47050514733ba68243b331803d",
+      "code_hash": "ca504cc3dd9c2446713705809fbadbcc968828516f1dc29dc3268dc02194287a",
       "verificatie_status": "fail",
       "details": "Verificatie-eis gefaald: assert bereken_vakantiegeld(12000.0, False, 30) == 199.33"
     },
     {
       "poging": 3,
-      "model": "google/gemini-3.5-flash-lite",
-      "code_hash": "24a667e81215e366bf1479b9a3cf0036ee93a16c1cb3f7372c7192c2b01b978d",
+      "model": "groq/openai/gpt-oss-120b",
+      "code_hash": "fe3ebbb65071551acae2d01f708e57afda16d04dcd34494391229ede7c04279e",
       "verificatie_status": "fail",
       "details": "Verificatie-eis gefaald: assert bereken_vakantiegeld(12000.0, False, 30) == 199.33"
     }
   ],
-  "record_hash": "b82a2dce462de8e8b064837518c469052f512be2b7c176017634bc86159fe3a6"
+  "record_hash": "d20095bd396eb618903329554a5353f21e33fe4b8ae64b7e485fe48a940deea6"
 }

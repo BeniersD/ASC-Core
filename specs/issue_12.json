@@ -1,6 +1,6 @@
 {
   "task_id": "issue_12",
-  "version": "1.1",
+  "version": "1.2",
   "function_name": "bereken_belastbaar_loon",
   "goal": "Bereken het belastbaar loon door de wettelijke RSZ-aftrek van 13.07% af te trekken van het brutoloon en het resultaat af te ronden op 2 decimalen. Type-hint: (brutoloon: float) -> float.",
   "constraints": [
@@ -13,6 +13,7 @@
     "assert bereken_belastbaar_loon(1000.0) == 869.30",
     "assert bereken_belastbaar_loon(500.0) == 434.65",
     "assert bereken_belastbaar_loon(0.0) == 0.0",
-    "import pytest\nwith pytest.raises(ValueError):\n    bereken_belastbaar_loon(-10.0)"
-  ]
+    "try:\n    bereken_belastbaar_loon(-10.0)\n    assert False, \"Expected ValueError\"\nexcept ValueError:\n    pass"
+  ],
+  "implementation_hint": "Gebruik de ingebouwde round() functie; geen externe modules nodig."
 }
