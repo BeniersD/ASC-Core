@@ -1,9 +1,10 @@
 import os
 import json
 import hashlib
-import requests
 from datetime import datetime, timezone
 import z3
+from groq import Groq
+from google import genai
 
 def bereken_hash(tekst: str) -> str:
     return hashlib.sha256(tekst.encode("utf-8")).hexdigest()
@@ -16,7 +17,7 @@ def schoon_code_op(code: str) -> str:
     return code.strip()
 
 def vraag_ai_kandidaat(spec: dict, foutmelding: str = "") -> tuple[str, str]:
-    """Stap 2 van METIS: Perifere LLM doet een code-voorstel (Groq met automatische Gemini back-up)."""
+    """Stap 2 van METIS: Perifere LLM doet een code-voorstel via officiële SDK's."""
     prompt = (
         f"Je bent een perifere code-generator zonder systeemrechten. "
         f"Genereer UITSLUITEND geldige Python-code (geen markdown, geen uitleg) voor deze specificatie:\n"
@@ -25,49 +26,32 @@ def vraag_ai_kandidaat(spec: dict, foutmelding: str = "") -> tuple[str, str]:
     if foutmelding:
         prompt += f"\nJe vorige poging faalde bij verificatie met deze fout:\n{foutmelding}\nHerstel de code."
 
-    # Poging A: Groq API
+    # Poging A: Officiële Groq SDK
     groq_key = os.environ.get("GROQ_API_KEY", "").strip()
     if groq_key:
         try:
-            resp = requests.post(
-                "https://groq.com",
-                headers={
-                    "Authorization": f"Bearer {groq_key}",
-                    "Content-Type": "application/json"
-                },
-                json={
-                    "model": "llama-3.3-70b-versatile",
-                    "messages": [{"role": "user", "content": prompt}],
-                    "temperature": 0.1
-                },
-                timeout=30
+            client = Groq(api_key=groq_key)
+            resp = client.chat.completions.create(
+                model="llama-3.3-70b-versatile",
+                messages=[{"role": "user", "content": prompt}],
+                temperature=0.1
             )
-            if resp.status_code == 200:
-                code = resp.json()["choices"][0]["message"]["content"]
-                return schoon_code_op(code), "groq/llama-3.3-70b-versatile"
-            else:
-                print(f"Groq melding ({resp.status_code}): {resp.text[:200]} -> Schakel over naar Gemini...")
+            code = resp.choices[0].message.content
+            return schoon_code_op(code), "groq/llama-3.3-70b-versatile"
         except Exception as e:
-            print(f"Groq verbindingsfout: {e} -> Schakel over naar Gemini...")
+            print(f"Groq melding: {e} -> Schakel over naar Gemini...")
 
-    # Poging B: Google Gemini API (Automatische fail-over)
+    # Poging B: Officiële Google GenAI SDK (Automatische fail-over)
     gemini_key = os.environ.get("GEMINI_API_KEY", "").strip()
     if gemini_key:
-        gemini_url = "https://googleapis.com"
-        resp = requests.post(
-            gemini_url,
-            params={"key": gemini_key},
-            headers={"Content-Type": "application/json"},
-            json={"contents": [{"parts": [{"text": prompt}]}]},
-            timeout=30
+        client = genai.Client(api_key=gemini_key)
+        resp = client.models.generate_content(
+            model="gemini-2.5-flash",
+            contents=prompt
         )
-        if resp.status_code == 200:
-            code = resp.json()["candidates"][0]["content"]["parts"][0]["text"]
-            return schoon_code_op(code), "google/gemini-2.5-flash"
-        else:
-            raise RuntimeError(f"Ook Gemini gaf fout ({resp.status_code}): {resp.text}")
+        return schoon_code_op(resp.text), "google/gemini-2.5-flash"
 
-    raise RuntimeError("Geen geldige GROQ_API_KEY of GEMINI_API_KEY gevonden in GitHub Secrets.")
+    raise RuntimeError("Geen geldige GROQ_API_KEY of GEMINI_API_KEY gevonden.")
 
 def verifieer_code(code: str) -> tuple[bool, str]:
     """Stap 4 van METIS: Onafhankelijke verificatie met tests én Z3 formele solver."""
