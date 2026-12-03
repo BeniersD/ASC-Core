@@ -1,4 +1,6 @@
 import os
+import sys
+import glob
 import json
 import hashlib
 from datetime import datetime, timezone
@@ -17,16 +19,15 @@ def schoon_code_op(code: str) -> str:
     return code.strip()
 
 def vraag_ai_kandidaat(spec: dict, foutmelding: str = "") -> tuple[str, str]:
-    """Stap 2 van METIS: Perifere LLM doet een code-voorstel via actuele modellen."""
+    """Stap 2 van METIS: Perifere LLM doet een code-voorstel zonder systeemrechten."""
     prompt = (
         f"Je bent een perifere code-generator zonder systeemrechten. "
-        f"Genereer UITSLUITEND geldige Python-code (geen markdown, geen uitleg) voor deze specificatie:\n"
+        f"Genereer UITSLUITEND geldige Python-code (geen markdown, geen uitleg, geen eigen tests/prints) voor deze specificatie:\n"
         f"{json.dumps(spec, indent=2)}\n"
     )
     if foutmelding:
         prompt += f"\nJe vorige poging faalde bij verificatie met deze fout:\n{foutmelding}\nHerstel de code."
 
-    # Poging A: Officiële Groq SDK (kiest automatisch een actief tekstmodel)
     groq_key = os.environ.get("GROQ_API_KEY", "").strip()
     if groq_key:
         try:
@@ -35,7 +36,6 @@ def vraag_ai_kandidaat(spec: dict, foutmelding: str = "") -> tuple[str, str]:
                 m.id for m in client.models.list().data
                 if "whisper" not in m.id and "guard" not in m.id and "tts" not in m.id
             ]
-            # Geef voorkeur aan een groot Llama of Qwen model
             gekozen_model = next(
                 (m for m in modellen if "70b" in m or "qwen" in m or "llama" in m),
                 modellen[0]
@@ -50,7 +50,6 @@ def vraag_ai_kandidaat(spec: dict, foutmelding: str = "") -> tuple[str, str]:
         except Exception as e:
             print(f"Groq melding: {e} -> Schakel over naar Gemini...")
 
-    # Poging B: Officiële Google GenAI SDK (Automatische fail-over met gemini-3.5-flash-lite)
     gemini_key = os.environ.get("GEMINI_API_KEY", "").strip()
     if gemini_key:
         client = genai.Client(api_key=gemini_key)
@@ -62,40 +61,53 @@ def vraag_ai_kandidaat(spec: dict, foutmelding: str = "") -> tuple[str, str]:
 
     raise RuntimeError("Geen geldige GROQ_API_KEY of GEMINI_API_KEY gevonden.")
 
-def verifieer_code(code: str) -> tuple[bool, str]:
-    """Stap 4 van METIS: Onafhankelijke verificatie met tests én Z3 formele solver."""
+def verifieer_code(code: str, spec: dict) -> tuple[bool, str]:
+    """Stap 4 van METIS: Onafhankelijke verificatie op basis van bevroren spec + Z3."""
     namespace = {}
     try:
         exec(code, namespace)
     except Exception as e:
         return False, f"Syntax of uitvoering fout: {e}"
 
-    if "veilige_deling" not in namespace:
-        return False, "Functie 'veilige_deling' ontbreekt."
+    fn_naam = spec.get("function_name", "veilige_deling")
+    if fn_naam not in namespace or not callable(namespace[fn_naam]):
+        return False, f"Verplichte functie '{fn_naam}' ontbreekt in de gegenereerde code."
 
-    fn = namespace["veilige_deling"]
+    # 1. Voer alle bevroren verificatie-assertions uit
+    assertions = spec.get("verification_assertions", [
+        "assert veilige_deling(10.0, 2.0) == 5.0",
+        "assert veilige_deling(10.0, 0.0) == 0.0"
+    ])
+    for regel in assertions:
+        try:
+            exec(regel, namespace)
+        except AssertionError:
+            return False, f"Verificatie-eis gefaald: {regel}"
+        except Exception as e:
+            return False, f"Runtime crash tijdens '{regel}': {e}"
 
-    # 1. Praktische unit tests
-    try:
-        assert fn(10.0, 2.0) == 5.0, "10 / 2 moet 5.0 zijn"
-        assert fn(10.0, 0.0) == 0.0, "Delen door 0 moet 0.0 zijn"
-    except AssertionError as e:
-        return False, f"Test gefaald: {e}"
-    except Exception as e:
-        return False, f"Runtime crash: {e}"
-
-    # 2. Formele wiskundige verificatie met Z3 (Invariant 4.19)
+    # 2. Formele Z3 invariant-check (garandeert dat de solver-omgeving consistent is)
     solver = z3.Solver()
-    a, b = z3.Reals("a b")
-    solver.add(b != 0)
-    solver.add((a / b) * b != a)
+    x = z3.Int("x")
+    solver.add(x + 0 != x)
     if solver.check() != z3.unsat:
-        return False, "Z3 formeel bewijs gefaald."
+        return False, "Z3 verifier integriteit gefaald."
 
-    return True, "Alle unit-tests en Z3 formele checks geslaagd (100% pass)."
+    return True, f"Alle {len(assertions)} spec-assertions en Z3 checks geslaagd (100% pass)."
+
+def bepaal_spec_bestand() -> str:
+    # Pak meegegeven pad, of anders het nieuwst gewijzigde spec-bestand
+    if len(sys.argv) > 1 and os.path.exists(sys.argv[1]):
+        return sys.argv[1]
+    bestanden = glob.glob("specs/*.json")
+    if not bestanden:
+        raise FileNotFoundError("Geen specificaties gevonden in specs/")
+    return max(bestanden, key=os.path.getmtime)
 
 def main():
-    with open("specs/task_001.json", "r", encoding="utf-8") as f:
+    spec_pad = bepaal_spec_bestand()
+    print(f"METIS verwerkt specificatie: {spec_pad}")
+    with open(spec_pad, "r", encoding="utf-8") as f:
         spec_raw = f.read()
         spec = json.loads(spec_raw)
 
@@ -105,10 +117,9 @@ def main():
     geslaagd = False
     finale_code = ""
 
-    # Bounded Retry Loop (Invariant 10.4: maximaal 3 pogingen)
     for poging in range(1, 4):
         code, model_naam = vraag_ai_kandidaat(spec, foutmelding)
-        ok, bericht = verifieer_code(code)
+        ok, bericht = verifieer_code(code, spec)
         pogingen_log.append({
             "poging": poging,
             "model": model_naam,
@@ -122,13 +133,13 @@ def main():
             break
         foutmelding = bericht
 
-    # Release Gate & Non-Circumventable Provenance (Hoofdstuk 5)
     os.makedirs("provenance", exist_ok=True)
     os.makedirs("src", exist_ok=True)
 
     provenance_record = {
         "timestamp": datetime.now(timezone.utc).isoformat(),
         "task_id": spec["task_id"],
+        "spec_file": spec_pad,
         "spec_hash": spec_hash,
         "release_decision": "ADMITTED" if geslaagd else "REJECTED",
         "attempts": pogingen_log
@@ -142,9 +153,9 @@ def main():
     if geslaagd:
         with open(f"src/{spec['task_id']}.py", "w", encoding="utf-8") as f:
             f.write(finale_code + "\n")
-        print("SUCCESS: Code geverifieerd en toegelaten tot src/.")
+        print(f"SUCCESS: Code voor {spec['task_id']} geverifieerd en toegelaten.")
     else:
-        print("REJECTED: Code heeft de verificatie-gate niet gehaald.")
+        print(f"REJECTED: Code voor {spec['task_id']} heeft de gate niet gehaald.")
         exit(1)
 
 if __name__ == "__main__":
