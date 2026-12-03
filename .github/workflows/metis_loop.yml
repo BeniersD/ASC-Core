@@ -37,7 +37,9 @@ jobs:
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-        run: python factory/engine.py
+        run: |
+          python factory/engine.py
+          python factory/dashboard.py
 
       - name: Invariant 3.2 - Open Pull Request & Auto-Merge bij groen licht
         if: steps.metis_engine.outcome == 'success'
@@ -46,22 +48,23 @@ jobs:
         run: |
           git config --global user.name "METIS Release Controller"
           git config --global user.email "metis-bot@://github.com"
-          
-          if [[ -n $(git status --porcelain src/ provenance/ CATALOG.md) ]]; then
+
+          if [[ -n $(git status --porcelain) ]]; then
             BRANCH_NAME="metis/release-${{ github.run_number }}"
             git checkout -b "$BRANCH_NAME"
-            git add src/ provenance/ CATALOG.md
+            git add src/ provenance/ CATALOG.md docs/
             git commit -m "METIS Verified Release #${{ github.run_number }} [audit logged]"
             git push -u origin "$BRANCH_NAME"
-            
+
             PR_URL=$(gh pr create --base main --head "$BRANCH_NAME" \
               --title "METIS Verified Release #${{ github.run_number }}" \
               --body "Automatisch geverifieerd door METIS Sandbox & Z3 Gate. Provenance hash opgeslagen in \`provenance/\`.")
-            
+
             gh pr merge "$PR_URL" --merge --delete-branch
           else
             echo "Geen nieuwe bestanden om te mergen."
           fi
+
 
       - name: Projectmanager - Rapporteer en sluit gekoppelde Issues
         env:
