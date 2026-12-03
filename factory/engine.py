@@ -85,7 +85,6 @@ def roep_claude_aan(prompt: str) -> tuple[str, str]:
     resp = client.messages.create(
         model="claude-sonnet-4-6",
         max_tokens=2048,
-        temperature=0.1,
         messages=[{"role": "user", "content": prompt}]
     )
     return schoon_code_op(resp.content[0].text), "anthropic/claude-sonnet-4-6"
