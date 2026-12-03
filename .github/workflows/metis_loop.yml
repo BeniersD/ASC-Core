@@ -42,7 +42,7 @@ jobs:
           git config --global user.email "metis-heal@://github.com"
           if [[ -n $(git status --porcelain) ]]; then
             git add -A
-            git commit -m "METIS Auto-Heal: specs & state hersteld"
+            git commit -m "METIS Auto-Heal: specs & state hersteld" || echo "Niets te committen"
             git push
           fi
 
@@ -55,7 +55,6 @@ jobs:
               with open(pad, "r", encoding="utf-8") as f:
                   data = json.load(f)
               tid = data.get("task_id")
-              # Sla alleen over als het al ADMITTED is OF als het al 2x herzien is en nog steeds faalt
               audit_pad = f"provenance/{tid}_audit.json"
               if os.path.exists(audit_pad) and os.path.exists(f"src/{tid}.py"):
                   continue
@@ -139,7 +138,7 @@ jobs:
           merge-multiple: true
         continue-on-error: true
 
-      - name: Als er nieuwe REJECTED v1.0/v1.1 specs zijn - direct zelf-herstellen & herkansen
+      - name: Zelf-herstellen en herkansen voor afgewezen specs
         run: |
           python factory/self_heal.py
           python factory/engine.py || echo "Herkansing afgerond"
@@ -176,7 +175,7 @@ jobs:
             BRANCH_NAME="metis/batch-release-${{ github.run_number }}"
             git checkout -b "$BRANCH_NAME"
             git add -A
-            git commit -m "METIS Parallel Batch Release #${{ github.run_number }} [audit & auto-heal logged]"
+            git commit -m "METIS Parallel Batch Release #${{ github.run_number }} [audit & auto-heal logged]" || echo "Niets te committen"
             git push -u origin "$BRANCH_NAME"
             
             PR_URL=$(gh pr create --base main --head "$BRANCH_NAME" \
@@ -188,11 +187,12 @@ jobs:
             echo "Geen nieuwe wijzigingen."
           fi
 
-      - name: Projectmanager - Sluit opgeloste Issues
+      - name: Projectmanager - Sluit opgeloste Issues en afgeronde Epics
         run: |
           python - << 'EOF'
           import os, glob, json, subprocess
 
+          # 1. Sluit alle individuele deeltaken & losse Issues die ADMITTED zijn
           for audit_pad in glob.glob("provenance/issue_*_audit.json"):
               with open(audit_pad, "r", encoding="utf-8") as f:
                   audit = json.load(f)
@@ -225,4 +225,16 @@ jobs:
                   )
                   subprocess.run(["gh", "issue", "comment", issue_num, "--body", bericht])
                   subprocess.run(["gh", "issue", "edit", issue_num, "--add-label", "needs-spec-review"])
-          EOF
+
+          # 2. Controleer of er [EPIC] hoofd-issues zijn waarvan alle sub-taken inmiddels gesloten zijn
+          epics_res = subprocess.run(
+              ["gh", "issue", "list", "--state", "open", "--search", "[EPIC]", "--json", "number,title"],
+              capture_output=True, text=True
+          )
+          if epics_res.returncode == 0 and epics_res.stdout.strip():
+              for epic in json.loads(epics_res.stdout):
+                  e_num = str(epic["number"])
+                  open_subs = subprocess.run(
+                      ["gh", "issue", "list", "--state", "open", "--search", f"[Epic #{e_num} - Deeltaak", "--json", "number"],
+                      capture_output=True, text=True
+                  )
