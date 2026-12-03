@@ -1,27 +1,35 @@
 name: METIS Generation-Verification-Provenance Loop
 
 on:
-  workflow_dispatch: # Hiermee kun je hem handmatig met 1 knop starten
+  workflow_dispatch:
   push:
     paths:
-      - 'specs/**'     # Start automatisch zodra je een nieuwe spec uploadt!
+      - 'specs/**'
+  workflow_run:
+    workflows: ["METIS Stage 1 - Architect Agent (Issue naar Spec)"]
+    types:
+      - completed
 
 jobs:
   run-metis-gate:
+    # Draai alleen als het handmatig was, een push was, of als de Architect succesvol was
+    if: ${{ github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success' }}
     runs-on: ubuntu-latest
     steps:
-      - name: Haal repository code op
+      - name: Haal laatste code en specs op
         uses: actions/checkout@v4
+        with:
+          ref: main
 
-      - name: Installeer Python en Z3 Theorem Prover
+      - name: Installeer Python
         uses: actions/setup-python@v5
         with:
           python-version: '3.11'
 
-      - name: Installeer Z3 solver
-        run: pip install z3-solver groq google-genai requests
+      - name: Installeer Z3 en AI SDK's
+        run: pip install z3-solver groq google-genai
 
-      - name: Draai METIS Loop (Generator -> Sandbox Verifier -> Provenance)
+      - name: Draai METIS Loop (Generator -> Verifier -> Provenance)
         env:
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
