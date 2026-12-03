@@ -73,7 +73,6 @@ def verifieer_code(code: str, spec: dict) -> tuple[bool, str]:
     if fn_naam not in namespace or not callable(namespace[fn_naam]):
         return False, f"Verplichte functie '{fn_naam}' ontbreekt in de gegenereerde code."
 
-    # 1. Voer alle bevroren verificatie-assertions uit
     assertions = spec.get("verification_assertions", [
         "assert veilige_deling(10.0, 2.0) == 5.0",
         "assert veilige_deling(10.0, 0.0) == 0.0"
@@ -86,7 +85,6 @@ def verifieer_code(code: str, spec: dict) -> tuple[bool, str]:
         except Exception as e:
             return False, f"Runtime crash tijdens '{regel}': {e}"
 
-    # 2. Formele Z3 invariant-check (garandeert dat de solver-omgeving consistent is)
     solver = z3.Solver()
     x = z3.Int("x")
     solver.add(x + 0 != x)
@@ -95,18 +93,8 @@ def verifieer_code(code: str, spec: dict) -> tuple[bool, str]:
 
     return True, f"Alle {len(assertions)} spec-assertions en Z3 checks geslaagd (100% pass)."
 
-def bepaal_spec_bestand() -> str:
-    # Pak meegegeven pad, of anders het nieuwst gewijzigde spec-bestand
-    if len(sys.argv) > 1 and os.path.exists(sys.argv[1]):
-        return sys.argv[1]
-    bestanden = glob.glob("specs/*.json")
-    if not bestanden:
-        raise FileNotFoundError("Geen specificaties gevonden in specs/")
-    return max(bestanden, key=os.path.getmtime)
-
-def main():
-    spec_pad = bepaal_spec_bestand()
-    print(f"METIS verwerkt specificatie: {spec_pad}")
+def verwerk_spec(spec_pad: str) -> bool:
+    print(f"\n--- METIS verwerkt specificatie: {spec_pad} ---")
     with open(spec_pad, "r", encoding="utf-8") as f:
         spec_raw = f.read()
         spec = json.loads(spec_raw)
@@ -154,8 +142,35 @@ def main():
         with open(f"src/{spec['task_id']}.py", "w", encoding="utf-8") as f:
             f.write(finale_code + "\n")
         print(f"SUCCESS: Code voor {spec['task_id']} geverifieerd en toegelaten.")
+        return True
     else:
         print(f"REJECTED: Code voor {spec['task_id']} heeft de gate niet gehaald.")
+        return False
+
+def main():
+    alle_specs = sorted(glob.glob("specs/*.json"))
+    openstaande_specs = []
+
+    for pad in alle_specs:
+        with open(pad, "r", encoding="utf-8") as f:
+            data = json.loads(f.read())
+        tid = data.get("task_id")
+        # Sla taken over die al een goedgekeurd bewijsrapport hebben
+        audit_pad = f"provenance/{tid}_audit.json"
+        if os.path.exists(audit_pad) and os.path.exists(f"src/{tid}.py"):
+            continue
+        openstaande_specs.append(pad)
+
+    if not openstaande_specs:
+        print("Geen nieuwe of openstaande specificaties gevonden. Alles is al geverifieerd!")
+        return
+
+    alles_ok = True
+    for spec_pad in openstaande_specs:
+        if not verwerk_spec(spec_pad):
+            alles_ok = False
+
+    if not alles_ok:
         exit(1)
 
 if __name__ == "__main__":
