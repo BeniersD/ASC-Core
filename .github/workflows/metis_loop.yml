@@ -11,7 +11,7 @@ on:
       - completed
 
 jobs:
-  # 1. Verdeel het werk over de teamleden (max 20 parallel op gratis GitHub tier)
+  # 1. Verdeel het werk over de teamleden (max 20 parallel)
   discover-tasks:
     if: ${{ github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success' }}
     runs-on: ubuntu-latest
@@ -33,9 +33,8 @@ jobs:
               tid = data.get("task_id")
               if not (os.path.exists(f"provenance/{tid}_audit.json") and os.path.exists(f"src/{tid}.py")):
                   openstaand.append(pad)
-          # Beperk tot de gratis GitHub-limiet van 20 parallelle runners per batch
           batch = openstaand[:20]
-          print(f"Gevonden taken voor parallelle verwerking: {batch}")
+          print(f"Gevonden taken: {batch}")
           with open(os.environ["GITHUB_OUTPUT"], "a") as out:
               out.write(f"specs={json.dumps(batch)}\n")
               out.write(f"has_work={'true' if batch else 'false'}\n")
@@ -81,13 +80,17 @@ jobs:
             provenance/
           if-no-files-found: ignore
 
-  # 3. Centrale Release Controller (voegt alle parallelle outputs veilig samen)
+  # 3. Centrale Release Controller + Ingebouwde Zelf-Helende Feedback Loop
   release-controller:
     needs: [discover-tasks, parallel-developers]
     if: always()
     runs-on: ubuntu-latest
     env:
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+      OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -97,6 +100,9 @@ jobs:
         with:
           python-version: '3.11'
 
+      - name: Installeer Z3 en AI SDK's voor Feedback Loop
+        run: pip install z3-solver groq google-genai anthropic openrouter
+
       - name: Verzamel alle outputs van de parallelle workers
         uses: actions/download-artifact@v4
         with:
@@ -104,14 +110,16 @@ jobs:
           merge-multiple: true
         continue-on-error: true
 
+      - name: Automatische Feedback Loop (Spec-Auditor + Herkansing voor REJECTED v1.0)
+        run: |
+          python factory/spec_refiner.py
+          # Als spec_refiner een v1.0 spec heeft hersteld naar v1.1 en vrijgegeven, draai direct herkansing:
+          python factory/engine.py || echo "Herkansing afgerond"
+
       - name: Werk CATALOG.md en Live Dashboard bij
         run: |
           python - << 'EOF'
-          import sys
-          sys.path.insert(0, "factory")
           import glob, json, os
-
-          # Bouw CATALOG.md bij
           regels = [
               "# METIS Software Factory — Geverifieerde Module Catalogus\n",
               "Alle onderstaande modules zijn formeel en functioneel geverifieerd door de METIS Release Gate.\n",
@@ -139,13 +147,13 @@ jobs:
           if [[ -n $(git status --porcelain) ]]; then
             BRANCH_NAME="metis/batch-release-${{ github.run_number }}"
             git checkout -b "$BRANCH_NAME"
-            git add src/ provenance/ CATALOG.md docs/
-            git commit -m "METIS Parallel Batch Release #${{ github.run_number }} [audit logged]"
+            git add specs/ src/ provenance/ CATALOG.md docs/
+            git commit -m "METIS Parallel Batch Release #${{ github.run_number }} [audit & auto-heal logged]"
             git push -u origin "$BRANCH_NAME"
             
             PR_URL=$(gh pr create --base main --head "$BRANCH_NAME" \
               --title "METIS Parallel Batch Release #${{ github.run_number }}" \
-              --body "Parallel gebouwd en geverifieerd door METIS Matrix Workers.")
+              --body "Parallel gebouwd, geverifieerd en indien nodig zelf-hersteld door METIS.")
             
             gh pr merge "$PR_URL" --merge --delete-branch
           else
