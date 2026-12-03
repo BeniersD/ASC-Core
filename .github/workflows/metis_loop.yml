@@ -139,7 +139,7 @@ jobs:
           merge-multiple: true
         continue-on-error: true
 
-      - name: Als er nieuwe REJECTED v1.0/v1.1 specs zijn: direct zelf-herstellen & herkansen
+      - name: Als er nieuwe REJECTED v1.0/v1.1 specs zijn - direct zelf-herstellen & herkansen
         run: |
           python factory/self_heal.py
           python factory/engine.py || echo "Herkansing afgerond"
