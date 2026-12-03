@@ -85,7 +85,7 @@ def main():
 
     # Kijk eerst of er al losse openstaande sub-issues voor deze Epic bestaan!
     bestaande_check = subprocess.run(
-        ["gh", "issue", "list", "--state", "open", "--search", f"[Epic #{epic_num} - Deeltaak", "--json", "number,title,body"],
+        ["gh", "issue", "list", "--state", "open", "--search", "Deeltaak", "--json", "number,title,body"],
         capture_output=True, text=True
     )
     bestaande_sub_issues = json.loads(bestaande_check.stdout) if bestaande_check.returncode == 0 and bestaande_check.stdout.strip() else []
