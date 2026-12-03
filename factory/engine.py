@@ -8,6 +8,9 @@ import z3
 from groq import Groq
 from google import genai
 
+# Zorg dat Python de huidige hoofdmap kent zodat 'from src.issue_1 import ...' werkt
+sys.path.insert(0, os.getcwd())
+
 def bereken_hash(tekst: str) -> str:
     return hashlib.sha256(tekst.encode("utf-8")).hexdigest()
 
@@ -18,12 +21,26 @@ def schoon_code_op(code: str) -> str:
         code = "\n".join(lines[1:-1] if lines[-1].startswith("```") else lines[1:])
     return code.strip()
 
+def haal_bestaande_code_context() -> str:
+    context = []
+    for pad in sorted(glob.glob("specs/*.json")):
+        with open(pad, "r", encoding="utf-8") as f:
+            s = json.load(f)
+        tid = s.get("task_id")
+        code_pad = f"src/{tid}.py"
+        if os.path.exists(code_pad):
+            context.append(f"- Importeerbaar via `from src.{tid} import {s.get('function_name')}`: {s.get('goal')}")
+    return "\n".join(context) if context else "Geen eerdere modules beschikbaar."
+
 def vraag_ai_kandidaat(spec: dict, foutmelding: str = "") -> tuple[str, str]:
-    """Stap 2 van METIS: Perifere LLM doet een code-voorstel zonder systeemrechten."""
+    """Stap 2 van METIS: Perifere LLM doet een code-voorstel met kennis van bestaande modules."""
+    bestaande_modules = haal_bestaande_code_context()
     prompt = (
         f"Je bent een perifere code-generator zonder systeemrechten. "
         f"Genereer UITSLUITEND geldige Python-code (geen markdown, geen uitleg, geen eigen tests/prints) voor deze specificatie:\n"
-        f"{json.dumps(spec, indent=2)}\n"
+        f"{json.dumps(spec, indent=2)}\n\n"
+        f"Je mag indien nuttig deze reeds geverifieerde bedrijfsmodules importeren en aanroepen:\n"
+        f"{bestaande_modules}\n"
     )
     if foutmelding:
         prompt += f"\nJe vorige poging faalde bij verificatie met deze fout:\n{foutmelding}\nHerstel de code."
@@ -63,7 +80,7 @@ def vraag_ai_kandidaat(spec: dict, foutmelding: str = "") -> tuple[str, str]:
 
 def verifieer_code(code: str, spec: dict) -> tuple[bool, str]:
     """Stap 4 van METIS: Onafhankelijke verificatie op basis van bevroren spec + Z3."""
-    namespace = {}
+    namespace = {"__name__": "__metis_sandbox__"}
     try:
         exec(code, namespace)
     except Exception as e:
@@ -73,10 +90,7 @@ def verifieer_code(code: str, spec: dict) -> tuple[bool, str]:
     if fn_naam not in namespace or not callable(namespace[fn_naam]):
         return False, f"Verplichte functie '{fn_naam}' ontbreekt in de gegenereerde code."
 
-    assertions = spec.get("verification_assertions", [
-        "assert veilige_deling(10.0, 2.0) == 5.0",
-        "assert veilige_deling(10.0, 0.0) == 0.0"
-    ])
+    assertions = spec.get("verification_assertions", [])
     for regel in assertions:
         try:
             exec(regel, namespace)
@@ -92,6 +106,30 @@ def verifieer_code(code: str, spec: dict) -> tuple[bool, str]:
         return False, "Z3 verifier integriteit gefaald."
 
     return True, f"Alle {len(assertions)} spec-assertions en Z3 checks geslaagd (100% pass)."
+
+def werk_catalogus_bij():
+    """Genereert CATALOG.md en src/__init__.py met alle geverifieerde modules."""
+    regels = [
+        "# METIS Software Factory — Geverifieerde Module Catalogus\n",
+        "Alle onderstaande modules zijn formeel en functioneel geverifieerd door de METIS Release Gate.\n",
+        "| Module | Functie | Beschrijving | Audit Bewijs |",
+        "| :--- | :--- | :--- | :--- |"
+    ]
+    init_regels = ["# Automatisch gegenereerd door METIS Release Controller\n"]
+
+    for pad in sorted(glob.glob("specs/*.json")):
+        with open(pad, "r", encoding="utf-8") as f:
+            s = json.load(f)
+        tid = s.get("task_id")
+        fn = s.get("function_name")
+        if os.path.exists(f"src/{tid}.py") and os.path.exists(f"provenance/{tid}_audit.json"):
+            regels.append(f"| `src/{tid}.py` | `{fn}` | {s.get('goal')} | `provenance/{tid}_audit.json` |")
+            init_regels.append(f"from .{tid} import {fn}")
+
+    with open("CATALOG.md", "w", encoding="utf-8") as f:
+        f.write("\n".join(regels) + "\n")
+    with open("src/__init__.py", "w", encoding="utf-8") as f:
+        f.write("\n".join(init_regels) + "\n")
 
 def verwerk_spec(spec_pad: str) -> bool:
     print(f"\n--- METIS verwerkt specificatie: {spec_pad} ---")
@@ -141,7 +179,8 @@ def verwerk_spec(spec_pad: str) -> bool:
     if geslaagd:
         with open(f"src/{spec['task_id']}.py", "w", encoding="utf-8") as f:
             f.write(finale_code + "\n")
-        print(f"SUCCESS: Code voor {spec['task_id']} geverifieerd en toegelaten.")
+        werk_catalogus_bij()
+        print(f"SUCCESS: Code voor {spec['task_id']} geverifieerd en toegevoegd aan CATALOG.md.")
         return True
     else:
         print(f"REJECTED: Code voor {spec['task_id']} heeft de gate niet gehaald.")
@@ -155,14 +194,14 @@ def main():
         with open(pad, "r", encoding="utf-8") as f:
             data = json.loads(f.read())
         tid = data.get("task_id")
-        # Sla taken over die al een goedgekeurd bewijsrapport hebben
         audit_pad = f"provenance/{tid}_audit.json"
         if os.path.exists(audit_pad) and os.path.exists(f"src/{tid}.py"):
             continue
         openstaande_specs.append(pad)
 
     if not openstaande_specs:
-        print("Geen nieuwe of openstaande specificaties gevonden. Alles is al geverifieerd!")
+        werk_catalogus_bij()
+        print("Geen nieuwe specificaties gevonden.")
         return
 
     alles_ok = True
