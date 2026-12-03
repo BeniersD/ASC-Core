@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-03T20:20:06.547211+00:00",
+  "timestamp": "2026-12-03T20:23:55.829922+00:00",
   "task_id": "task_001",
   "spec_file": "specs/task_001.json",
   "spec_hash": "0081c64fa5e02ec48b5fddf647e898c304e6b3130a06bff34fd91753689a787a",
@@ -13,5 +13,5 @@
       "details": "Alle 2 spec-assertions en Z3 checks geslaagd (100% pass)."
     }
   ],
-  "record_hash": "9c058263329a7de3a44690df06b406254c81449c0ae69fd7c04d1056f05241f4"
+  "record_hash": "cb2ed13c6db4cf269dd682e5029c4281dbb1a0fa6dd3b3f4bbd4e5eaca6034e7"
 }
