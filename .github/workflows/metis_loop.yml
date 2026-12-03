@@ -147,7 +147,7 @@ jobs:
           if [[ -n $(git status --porcelain) ]]; then
             BRANCH_NAME="metis/batch-release-${{ github.run_number }}"
             git checkout -b "$BRANCH_NAME"
-            git add specs/ src/ provenance/ CATALOG.md docs/
+            git add -A
             git commit -m "METIS Parallel Batch Release #${{ github.run_number }} [audit & auto-heal logged]"
             git push -u origin "$BRANCH_NAME"
             
