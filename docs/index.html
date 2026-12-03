@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>METIS Autonomous Software Factory</title>
+    <style>
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #0f172a; color: #f8fafc; margin: 0; padding: 2rem; }
+        .container { max-width: 1200px; margin: 0 auto; }
+        header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #334155; padding-bottom: 1.5rem; margin-bottom: 2rem; flex-wrap: wrap; gap: 1rem; }
+        h1 { margin: 0; font-size: 1.8rem; color: #38bdf8; }
+        .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-bottom: 2rem; }
+        .card { background: #1e293b; padding: 1.25rem; border-radius: 0.75rem; border: 1px solid #334155; }
+        .card h3 { margin: 0 0 0.5rem 0; font-size: 0.85rem; color: #94a3b8; text-transform: uppercase; }
+        .card p { margin: 0; font-size: 1.8rem; font-weight: bold; color: #f8fafc; }
+        table { width: 100%; border-collapse: collapse; background: #1e293b; border-radius: 0.75rem; overflow: hidden; }
+        th, td { padding: 1rem; text-align: left; border-bottom: 1px solid #334155; font-size: 0.9rem; }
+        th { background: #020617; color: #94a3b8; font-weight: 600; text-transform: uppercase; font-size: 0.75rem; }
+        code { background: #0f172a; padding: 0.2rem 0.4rem; border-radius: 0.25rem; color: #7dd3fc; font-size: 0.8rem; }
+        .badge { padding: 0.25rem 0.6rem; border-radius: 999px; font-size: 0.75rem; font-weight: bold; color: #020617; }
+        .tier { background: #334155; color: #e2e8f0; padding: 0.2rem 0.5rem; border-radius: 0.35rem; font-weight: bold; font-size: 0.8rem; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div>
+                <h1>METIS Autonomous Software Factory</h1>
+                <p style="color:#94a3b8; margin:0.3rem 0 0 0;">Verified Generation–Verification–Provenance Loop (24/7 Cloud)</p>
+            </div>
+            <div style="color:#94a3b8; font-size:0.85rem;">Laatste update: <strong>2026-12-03 21:09 UTC</strong></div>
+        </header>
+
+        <div class="stats">
+            <div class="card"><h3>Geverifieerde Releases</h3><p style="color:#10b981">4 / 4</p></div>
+            <div class="card"><h3>Formele Solver</h3><p>Z3 Theorem Prover</p></div>
+            <div class="card"><h3>AI Router</h3><p>4-Provider Failover</p></div>
+            <div class="card"><h3>Governance</h3><p>PR + SHA-256 Audit</p></div>
+        </div>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Taak ID</th>
+                    <th>Tier</th>
+                    <th>Functie</th>
+                    <th>Specificatie Doel</th>
+                    <th>Gate Besluit</th>
+                    <th>Generator Model</th>
+                    <th>Provenance Hashes</th>
+                </tr>
+            </thead>
+            <tbody>
+                
+        <tr>
+            <td><strong>task_001</strong><br><small style="color:#94a3b8">2026-12-03 20:23:55 UTC</small></td>
+            <td><span class="tier">S2</span></td>
+            <td><code>-()</code></td>
+            <td>Schrijf een Python functie 'veilige_deling(a: float, b: float) -> float' die a deelt door b. Als b gelijk is aan 0, moet de functie 0.0 teruggeven in plaats van een crash.</td>
+            <td><span class="badge" style="background:#10b981">ADMITTED</span></td>
+            <td><code>groq/qwen/qwen3.8-27b</code><br><small style="color:#94a3b8">Pogingen: 1</small></td>
+            <td><code title="Spec Hash">S: 0081c64fa5e02ec4...</code><br><code title="Record Hash">R: cb2ed13c6db4cf26...</code></td>
+        </tr>
+        
+        <tr>
+            <td><strong>issue_4</strong><br><small style="color:#94a3b8">2026-12-03 20:36:45 UTC</small></td>
+            <td><span class="tier">S2</span></td>
+            <td><code>maak_factuur_overzicht()</code></td>
+            <td>Valideer een IBAN en bereken het factuuroverzicht (netto, btw, totaal) op basis van het netto bedrag en het BTW-percentage.</td>
+            <td><span class="badge" style="background:#10b981">ADMITTED</span></td>
+            <td><code>groq/qwen/qwen3.8-27b</code><br><small style="color:#94a3b8">Pogingen: 1</small></td>
+            <td><code title="Spec Hash">S: 6550922f45e4ed9b...</code><br><code title="Record Hash">R: 054729e5edfd6c1d...</code></td>
+        </tr>
+        
+        <tr>
+            <td><strong>issue_2</strong><br><small style="color:#94a3b8">2026-12-03 20:31:27 UTC</small></td>
+            <td><span class="tier">S2</span></td>
+            <td><code>valideer_iban()</code></td>
+            <td>Valideer een Belgische IBAN door eerst alle witruimte te verwijderen, te controleren of de string begint met 'BE', en te verifiëren dat de totale lengte exact 16 tekens is waarbij de laatste 14 tekens cijfers zijn.</td>
+            <td><span class="badge" style="background:#10b981">ADMITTED</span></td>
+            <td><code>groq/qwen/qwen3.8-27b</code><br><small style="color:#94a3b8">Pogingen: 1</small></td>
+            <td><code title="Spec Hash">S: f420b3b0b4155958...</code><br><code title="Record Hash">R: 48fb76888c25fb5e...</code></td>
+        </tr>
+        
+        <tr>
+            <td><strong>issue_1</strong><br><small style="color:#94a3b8">2026-12-03 20:27:56 UTC</small></td>
+            <td><span class="tier">S2</span></td>
+            <td><code>bereken_btw()</code></td>
+            <td>Bereken het BTW-bedrag op basis van een gegeven bedrag en percentage (standaard 21.0) en rond het resultaat af op 2 decimalen. Retourneer 0.0 als het bedrag kleiner of gelijk is aan 0.</td>
+            <td><span class="badge" style="background:#10b981">ADMITTED</span></td>
+            <td><code>groq/qwen/qwen3.8-27b</code><br><small style="color:#94a3b8">Pogingen: 1</small></td>
+            <td><code title="Spec Hash">S: 45aafb1e98a317f1...</code><br><code title="Record Hash">R: 55795b5e0738762a...</code></td>
+        </tr>
+        
+            </tbody>
+        </table>
+    </div>
+</body>
+</html>
