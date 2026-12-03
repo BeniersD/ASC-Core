@@ -50,8 +50,18 @@ Controleer streng of de fout in de specificatie zelf zit (bijvoorbeeld een reken
 def main():
     hersteld = 0
     for audit_pad in sorted(glob.glob("provenance/*_audit.json")):
-        with open(audit_pad, "r", encoding="utf-8") as f:
-            audit = json.load(f)
+        try:
+            with open(audit_pad, "r", encoding="utf-8") as f:
+                inhoud = f.read().strip()
+            if not inhoud:
+                print(f"Leeg audit-bestand verwijderd: {audit_pad}")
+                os.remove(audit_pad)
+                continue
+            audit = json.loads(inhoud)
+        except Exception as e:
+            print(f"Beschadigd audit-bestand verwijderd ({audit_pad}): {e}")
+            os.remove(audit_pad)
+            continue
 
         if audit.get("release_decision") != "REJECTED":
             continue
@@ -64,7 +74,6 @@ def main():
         with open(spec_pad, "r", encoding="utf-8") as f:
             spec = json.load(f)
 
-        # Voorkom oneindige spec-loops: maximaal 1 keer automatisch herzien (naar v1.1)
         if spec.get("version") != "1.0":
             print(f"Spec {tid} is al eerder herzien ({spec.get('version')}), vereist menselijke review.")
             continue
@@ -75,7 +84,6 @@ def main():
             nieuwe_spec["version"] = "1.1"
             with open(spec_pad, "w", encoding="utf-8") as f:
                 json.dump(nieuwe_spec, f, indent=2)
-            # Verwijder het oude REJECTED audit-bestand zodat de parallelle worker hem direct opnieuw oppakt
             os.remove(audit_pad)
             hersteld += 1
             print(f"SUCCESS: Specificatie {tid} wiskundig gecorrigeerd (v1.1) en vrijgegeven voor herstart!")
