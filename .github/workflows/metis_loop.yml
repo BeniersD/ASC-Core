@@ -11,7 +11,7 @@ on:
       - completed
 
 jobs:
-  # 1. Zelf-Diagnose, Auto-Heal & Taakverdeling
+  # 1. Zelf-Diagnose, Auto-Heal, Migratie & Taakverdeling
   discover-tasks:
     if: ${{ github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success' }}
     runs-on: ubuntu-latest
@@ -30,7 +30,7 @@ jobs:
       - name: Installeer Scanners & AI SDK's
         run: pip install z3-solver groq google-genai anthropic openrouter bandit ruff mypy
 
-      - name: Autonome Zelf-Diagnose & Spec-Herstel (Zero-Touch)
+      - name: Autonome Zelf-Diagnose, Bestandsmigratie & Spec-Herstel
         env:
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
@@ -42,7 +42,7 @@ jobs:
           git config --global user.email "metis-heal@://github.com"
           if [[ -n $(git status --porcelain) ]]; then
             git add -A
-            git commit -m "METIS Auto-Heal: specs & state hersteld" || echo "Niets te committen"
+            git commit -m "METIS Auto-Heal: specs & bestandsnamen bijgewerkt" || echo "Niets te committen"
             git push
           fi
 
@@ -55,8 +55,9 @@ jobs:
               with open(pad, "r", encoding="utf-8") as f:
                   data = json.load(f)
               tid = data.get("task_id")
+              fn = data.get("function_name", tid)
               audit_pad = f"provenance/{tid}_audit.json"
-              if os.path.exists(audit_pad) and os.path.exists(f"src/{tid}.py"):
+              if os.path.exists(audit_pad) and os.path.exists(f"src/{fn}.py"):
                   continue
               if os.path.exists(audit_pad) and str(data.get("version")) not in ("1.0", "1.1"):
                   continue
@@ -157,10 +158,10 @@ jobs:
               with open(pad, "r", encoding="utf-8") as f:
                   s = json.load(f)
               tid = s.get("task_id")
-              fn = s.get("function_name")
+              fn = s.get("function_name", tid)
               tier = s.get("criticality_tier", "S2")
-              if os.path.exists(f"src/{tid}.py") and os.path.exists(f"provenance/{tid}_audit.json"):
-                  regels.append(f"| `src/{tid}.py` | `{tier}` | `{fn}` | {s.get('goal')} | `provenance/{tid}_audit.json` |")
+              if os.path.exists(f"src/{fn}.py") and os.path.exists(f"provenance/{tid}_audit.json"):
+                  regels.append(f"| `src/{fn}.py` | `{tier}` | `{fn}` | {s.get('goal')} | `provenance/{tid}_audit.json` |")
           with open("CATALOG.md", "w", encoding="utf-8") as f:
               f.write("\n".join(regels) + "\n")
           EOF
@@ -204,13 +205,19 @@ jobs:
               if res.returncode != 0 or '"OPEN"' not in res.stdout:
                   continue
 
+              spec_pad = f"specs/{tid}.json"
+              fn = tid
+              if os.path.exists(spec_pad):
+                  with open(spec_pad, "r", encoding="utf-8") as sf:
+                      fn = json.load(sf).get("function_name", tid)
+
               besluit = audit.get("release_decision")
               laatste = audit["attempts"][-1] if audit.get("attempts") else {}
 
               if besluit == "ADMITTED":
                   bericht = (
                       f"### ✅ METIS Release Gate: ADMITTED\n\n"
-                      f"* **Gebouwd bestand:** `src/{tid}.py`\n"
+                      f"* **Gebouwd bestand:** `src/{fn}.py`\n"
                       f"* **Bewijsrapport:** `provenance/{tid}_audit.json`\n"
                       f"* **AI Generator:** `{laatste.get('model')}` (poging {laatste.get('poging')})\n"
                       f"* **Provenance Hash:** `{audit.get('record_hash')}`\n"
@@ -233,8 +240,3 @@ jobs:
           )
           if epics_res.returncode == 0 and epics_res.stdout.strip():
               for epic in json.loads(epics_res.stdout):
-                  e_num = str(epic["number"])
-                  open_subs = subprocess.run(
-                      ["gh", "issue", "list", "--state", "open", "--search", f"[Epic #{e_num} - Deeltaak", "--json", "number"],
-                      capture_output=True, text=True
-                  )
