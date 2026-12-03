@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-03T21:44:29.668033+00:00",
+  "timestamp": "2026-12-03T21:45:53.483620+00:00",
   "task_id": "issue_12",
   "criticality_tier": "S2",
   "spec_file": "specs/issue_12.json",
@@ -8,25 +8,25 @@
   "attempts": [
     {
       "poging": 1,
-      "model": "openrouter/baidu/ernie-5.5-flash-preview:free",
-      "code_hash": "3132e4f9046cca067339656e5fbc18c35db41ee0a10fcba6b970bc7bd1d6e58d",
+      "model": "groq/qwen/qwen3.8-27b",
+      "code_hash": "de57393b200c2b537a934b33bc88a2c8da73312e05bb2d2f98bd99f02961f9b3",
       "verificatie_status": "fail",
-      "details": "Runtime crash tijdens 'assert (lambda: bereken_belastbaar_loon(-10.0))() is None or True': Brutoloon mag niet negatief zijn."
+      "details": "Runtime crash tijdens 'assert (lambda: bereken_belastbaar_loon(-10.0))() is None or True': Brutoloon mag niet negatief zijn"
     },
     {
       "poging": 2,
-      "model": "google/gemini-3.5-flash-lite",
-      "code_hash": "df1f53bd8cc7fbd0547cae65e62687dd366e1cb867df33e9767aac47fa044df2",
+      "model": "openrouter/nvidia/nemotron-3-ultra-550b-a55b:free",
+      "code_hash": "828f4ccb48c84928651f98d74cfff4e3a3c84f5fe8f270bc4dbf2a027fc01af9",
       "verificatie_status": "fail",
-      "details": "Runtime crash tijdens 'assert (lambda: bereken_belastbaar_loon(-10.0))() is None or True': Brutoloon mag niet negatief zijn."
+      "details": "Runtime crash tijdens 'assert (lambda: bereken_belastbaar_loon(-10.0))() is None or True': Brutoloon mag niet negatief zijn"
     },
     {
       "poging": 3,
-      "model": "google/gemini-3.5-flash-lite",
-      "code_hash": "50f90bcf131a39e4f16ec69165a85b97d597fa8e2277f7025b351ccd60200d28",
+      "model": "groq/qwen/qwen3.8-27b",
+      "code_hash": "2f02e539055b37b7f1d9614582cec9bb59b4cbb412188b5fa6c596b5f670d11c",
       "verificatie_status": "fail",
-      "details": "Runtime crash tijdens 'assert (lambda: bereken_belastbaar_loon(-10.0))() is None or True': Brutoloon mag niet negatief zijn."
+      "details": "Runtime crash tijdens 'assert (lambda: bereken_belastbaar_loon(-10.0))() is None or True': Brutoloon mag niet negatief zijn"
     }
   ],
-  "record_hash": "48fa0513d68eea15fb57392a3c87361c1778b829a50bf7fe7226ec188d73a3f4"
+  "record_hash": "810cae9e819c6e4329b67294f4fc58a4add2723f6eb3e7e4d26ba464fb916efb"
 }

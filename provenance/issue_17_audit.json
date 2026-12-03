@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-03T21:44:20.969061+00:00",
+  "timestamp": "2026-12-03T21:46:03.837978+00:00",
   "task_id": "issue_17",
   "criticality_tier": "S2",
   "spec_file": "specs/issue_17.json",
@@ -16,17 +16,17 @@
     {
       "poging": 2,
       "model": "google/gemini-3.5-flash-lite",
-      "code_hash": "181d0d8fb6a71d2fb3ad725b3eb0fa5a9c0bf8c4a4715bad22e13e0bd6a8657c",
+      "code_hash": "bced6f26114d2d4b4c9790e59228b6d7b945c04da4d485f3aa1476b67db24e04",
       "verificatie_status": "fail",
       "details": "Verificatie-eis gefaald: assert valideer_rijksregisternummer('12345678904') == True"
     },
     {
       "poging": 3,
       "model": "groq/qwen/qwen3.8-27b",
-      "code_hash": "43361b0dd52dc87fc6126488369af73b74705df8a278ce92a6c63884b33b4012",
+      "code_hash": "e5f5129881b3076dd0fe76ea79492e9579f9f6ba3698c350788dd47850dd1c37",
       "verificatie_status": "fail",
       "details": "Verificatie-eis gefaald: assert valideer_rijksregisternummer('12345678904') == True"
     }
   ],
-  "record_hash": "36f978af8d9f8a9a41a15a3ed0b8e7bf83ba571d1c3525002b4f43ad1f009982"
+  "record_hash": "13d7d8b81265837a3cadf54087858bd6f6a60c070e50e6906f035b4dd19fc3ca"
 }
