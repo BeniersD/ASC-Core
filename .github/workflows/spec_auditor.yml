@@ -2,6 +2,10 @@ name: METIS Spec-Auditor (Zelf-Helende Specificaties)
 
 on:
   workflow_dispatch:
+  workflow_run:
+    workflows: ["METIS Generation-Verification-Provenance Loop"]
+    types:
+      - completed
 
 jobs:
   audit-and-heal-specs:
@@ -24,13 +28,20 @@ jobs:
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-
         run: python factory/spec_refiner.py
 
-      - name: Sla gecorrigeerde specs op
+      - name: Sla gecorrigeerde specs op en herstart loop indien nodig
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           git config --global user.name "METIS Spec Auditor"
           git config --global user.email "metis-auditor@://github.com"
-          git add specs/ provenance/
-          git commit -m "METIS Spec Adequacy Audit: specs herzien naar v1.1" || echo "Niets te herstellen"
-          git push
+          if [[ -n $(git status --porcelain) ]]; then
+            git add specs/ provenance/
+            git commit -m "METIS Auto-Heal: specs herzien naar v1.1"
+            git push
+            # Start de verificatie-loop direct opnieuw voor de herstelde spec(s)
+            gh workflow run "metis_loop.yml"
+          else
+            echo "Geen afgewezen v1.0 specs gevonden om te herstellen."
+          fi
