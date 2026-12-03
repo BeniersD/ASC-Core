@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-03T21:44:21.993984+00:00",
+  "timestamp": "2026-12-03T21:45:53.653284+00:00",
   "task_id": "issue_14",
   "criticality_tier": "S2",
   "spec_file": "specs/issue_14.json",
@@ -8,11 +8,11 @@
   "attempts": [
     {
       "poging": 1,
-      "model": "openrouter/nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
-      "code_hash": "519feefca176daa061d33f8bb6b1e6be4bfcd2c7f6fe812dc8c334f81af0cf24",
+      "model": "openrouter/nvidia/nemotron-3.5-lightning:free",
+      "code_hash": "0736285c40327fa14e857b46b5ac7d86f6eb2ae3050c0e9e665c988089a937b7",
       "verificatie_status": "pass",
       "details": "Tier S2 verificatie geslaagd: 4 assertions + Z3 formeel bewijs."
     }
   ],
-  "record_hash": "f4b97550b7ed84be9b5a3623fae5c24807e4259876d1d2d0f644e5c25c64c3fc"
+  "record_hash": "e0acf7f1c89e6bd1da0fbe820c5be21c36688e67aea6d79d2ff5bd214f739859"
 }

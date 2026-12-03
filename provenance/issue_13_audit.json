@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-03T21:44:49.573269+00:00",
+  "timestamp": "2026-12-03T21:47:14.386924+00:00",
   "task_id": "issue_13",
   "criticality_tier": "S2",
   "spec_file": "specs/issue_13.json",
@@ -9,24 +9,24 @@
     {
       "poging": 1,
       "model": "google/gemini-3.5-flash-lite",
-      "code_hash": "cc2b931b6abee2e5d630b1056e6a958315a0617b5f3e3a3ceb4e01374d04eed4",
+      "code_hash": "201b68b4207dd8c8238711afd8f1fb6aa3bfb1ebf58e28206468ca26c56f7eab",
       "verificatie_status": "fail",
       "details": "Verificatie-eis gefaald: assert bereken_vakantiegeld(12000.0, False, 30) == 200.02"
     },
     {
       "poging": 2,
-      "model": "google/gemini-3.5-flash-lite",
-      "code_hash": "5c3863804da1ce02a5afa71e2fed96a4285b88a17d965f2ecdaf5559f1ce2cfe",
+      "model": "openrouter/baidu/ernie-5.5-flash-preview:free",
+      "code_hash": "dba47f89fc17d6302142b13f0a45b015ec023fd36dbdd5caa414a18a02916256",
       "verificatie_status": "fail",
-      "details": "Verificatie-eis gefaald: assert bereken_vakantiegeld(12000.0, False, 30) == 200.02"
+      "details": "Syntax of uitvoering fout: invalid character '\u00d7' (U+00D7) (<string>, line 4)"
     },
     {
       "poging": 3,
-      "model": "groq/qwen/qwen3.8-27b",
-      "code_hash": "faf4cfba50d4e66d145b4c4542ed2cc84fd113291a21d2d854e9e34fe51487a5",
+      "model": "google/gemini-3.5-flash-lite",
+      "code_hash": "54864647179cb2b0adc3231817963773a5dc095328d6983941fdcb43a88b9d58",
       "verificatie_status": "fail",
       "details": "Verificatie-eis gefaald: assert bereken_vakantiegeld(12000.0, False, 30) == 200.02"
     }
   ],
-  "record_hash": "9041a601ca9a3a85209a4f4f630f60f518b6a3df902a5d5cf62832a92a8c6af1"
+  "record_hash": "6f3ca6bf8922ea9316263c11ecf28a54d9876473b9ea8a7dc756f7c91155894f"
 }
