@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-03T22:07:51.765230+00:00",
+  "timestamp": "2026-12-03T22:27:15.945274+00:00",
   "task_id": "issue_13",
   "criticality_tier": "S2",
   "spec_file": "specs/issue_13.json",
@@ -8,25 +8,25 @@
   "attempts": [
     {
       "poging": 1,
-      "model": "openrouter/nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
-      "code_hash": "f94d6c13c7ac7406e443f032e5b446a751840cf6d764d7bb7ba4740f3e2aa080",
+      "model": "openrouter/nvidia/nemotron-3.5-super-vl:free",
+      "code_hash": "9769420347632be4b3880eefb47be1d35ce172083f0f54a594461d007b32e541",
       "verificatie_status": "fail",
       "details": "Verificatie-eis gefaald: assert bereken_vakantiegeld(12000.0, False, 30) == 199.33"
     },
     {
       "poging": 2,
-      "model": "google/gemini-3.5-flash-lite",
-      "code_hash": "bc5412e69ed8bc9317997137f4ccfdc2d88c7cb66e59d0ab306a5c778cc24a83",
+      "model": "groq/qwen/qwen3.8-27b",
+      "code_hash": "e61979a11b4f0b883632f13ac1dc92eb62594494d5a2a1550cd597e73f784ffc",
       "verificatie_status": "fail",
       "details": "Verificatie-eis gefaald: assert bereken_vakantiegeld(12000.0, False, 30) == 199.33"
     },
     {
       "poging": 3,
-      "model": "groq/qwen/qwen3.8-27b",
-      "code_hash": "e1e82ec5baa24f5033896d308ce97a8ffacf09f15eb3ad634d6e4cbd6553f553",
+      "model": "google/gemini-3.5-flash-lite",
+      "code_hash": "47828e636df80f1dd7257dfc0363a8ead7d784eee6cabb5b30ae9c79874cfbd9",
       "verificatie_status": "fail",
-      "details": "Verificatie-eis gefaald: assert bereken_vakantiegeld(12000.0, False, 30) == 199.33"
+      "details": "Runtime crash tijdens 'assert (lambda: bereken_vakantiegeld(-100.0, False, 30))() is None or True': jaartal moet een positief getal zijn"
     }
   ],
-  "record_hash": "f9e722d2303ee02c5f527005ce1e3b1f8117e7298f56adc96d203ad9c387291f"
+  "record_hash": "baab9edf1df79d547e87b7b2235d23829c6ffac8d4bb3cd5cff80a287313a75e"
 }
