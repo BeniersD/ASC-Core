@@ -7,12 +7,10 @@ import random
 import hashlib
 from datetime import datetime, timezone
 import z3
-from groq import Groq
-from google import genai
-import anthropic
-from openrouter import OpenRouter
 
+sys.path.insert(0, os.path.dirname(__file__))
 sys.path.insert(0, os.getcwd())
+from ai_router import vraag_ai_met_failover
 
 def bereken_hash(tekst: str) -> str:
     return hashlib.sha256(tekst.encode("utf-8")).hexdigest()
@@ -34,66 +32,9 @@ def haal_bestaande_code_context() -> str:
             context.append(f"- Importeerbaar via `from src.{tid} import {s.get('function_name')}`: {s.get('goal')}")
     return "\n".join(context) if context else "Geen eerdere modules beschikbaar."
 
-def roep_groq_aan(prompt: str) -> tuple[str, str]:
-    groq_key = os.environ.get("GROQ_API_KEY", "").strip()
-    if not groq_key:
-        raise RuntimeError("Geen GROQ_API_KEY")
-    client = Groq(api_key=groq_key)
-    modellen = [
-        m.id for m in client.models.list().data
-        if "whisper" not in m.id and "guard" not in m.id and "tts" not in m.id
-    ]
-    kandidaten = [m for m in modellen if "70b" in m or "qwen" in m or "llama" in m] or modellen
-    # Kies willekeurig uit de beschikbare snelle modellen om rate-limits te spreiden
-    gekozen = random.choice(kandidaten)
-    resp = client.chat.completions.create(
-        model=gekozen,
-        messages=[{"role": "user", "content": prompt}],
-        temperature=0.1
-    )
-    return schoon_code_op(resp.choices[0].message.content), f"groq/{gekozen}"
-
-def roep_openrouter_aan(prompt: str) -> tuple[str, str]:
-    or_key = os.environ.get("OPENROUTER_API_KEY", "").strip()
-    if not or_key:
-        raise RuntimeError("Geen OPENROUTER_API_KEY")
-    with OpenRouter(api_key=or_key) as client:
-        resp = client.chat.send(
-            model="openrouter/free",
-            messages=[{"role": "user", "content": prompt}]
-        )
-        code = resp.choices[0].message.content
-        gebruikt = getattr(resp, "model", "openrouter/free")
-        return schoon_code_op(code), f"openrouter/{gebruikt}"
-
-def roep_gemini_aan(prompt: str) -> tuple[str, str]:
-    gemini_key = os.environ.get("GEMINI_API_KEY", "").strip()
-    if not gemini_key:
-        raise RuntimeError("Geen GEMINI_API_KEY")
-    client = genai.Client(api_key=gemini_key)
-    resp = client.models.generate_content(
-        model="gemini-3.5-flash-lite",
-        contents=prompt
-    )
-    return schoon_code_op(resp.text), "google/gemini-3.5-flash-lite"
-
-def roep_claude_aan(prompt: str) -> tuple[str, str]:
-    claude_key = os.environ.get("ANTHROPIC_API_KEY", "").strip()
-    if not claude_key:
-        raise RuntimeError("Geen ANTHROPIC_API_KEY")
-    client = anthropic.Anthropic(api_key=claude_key)
-    resp = client.messages.create(
-        model="claude-sonnet-4-6",
-        max_tokens=2048,
-        messages=[{"role": "user", "content": prompt}]
-    )
-    return schoon_code_op(resp.content[0].text), "anthropic/claude-sonnet-4-6"
-
 def vraag_ai_kandidaat(spec: dict, foutmelding: str = "") -> tuple[str, str]:
-    """Stap 2 van METIS: Load-Balanced Multi-Provider Router met Rate-Limit Shield."""
-    # Willekeurige startspreiding (0.5 tot 8 sec) zodat 20 parallelle servers niet tegelijk vuren
-    time.sleep(random.uniform(0.5, 8.0))
-
+    """Stap 2 van METIS: Perifere LLM doet code-voorstel via centrale Circuit Breaker Router."""
+    time.sleep(random.uniform(0.5, 4.0))
     bestaande_modules = haal_bestaande_code_context()
     prompt = (
         f"Je bent een perifere code-generator zonder systeemrechten. "
@@ -102,28 +43,10 @@ def vraag_ai_kandidaat(spec: dict, foutmelding: str = "") -> tuple[str, str]:
         f"Beschikbare bedrijfsmodules om te hergebruiken:\n{bestaande_modules}\n"
     )
     if foutmelding:
-        prompt += f"\nJe vorige poging faalde bij verificatie met deze fout:\n{foutmelding}\nHerstel de code."
+        prompt += f"\nJe vorige poging faalde bij verificatie met deze fout:\n{foutmelding}\nHerstel de code nauwkeurig."
 
-    is_kritiek = bool(foutmelding) or spec.get("criticality_tier") == "S4"
-    if is_kritiek and os.environ.get("ANTHROPIC_API_KEY", "").strip():
-        try:
-            return roep_claude_aan(prompt)
-        except Exception as e:
-            print(f"Claude overgeslagen: {e}")
-
-    # Hussel de gratis aanbieders voor eerlijke verdeling over 20 parallelle runners
-    gratis_aanbieders = [roep_groq_aan, roep_openrouter_aan, roep_gemini_aan]
-    random.shuffle(gratis_aanbieders)
-
-    for aanbieder in gratis_aanbieders:
-        try:
-            return aanbieder(prompt)
-        except Exception as e:
-            print(f"Aanbieder melding ({aanbieder.__name__}): {e}")
-            time.sleep(random.uniform(1.0, 3.0))
-
-    # Laatste redmiddel: Claude
-    return roep_claude_aan(prompt)
+    ruwe_code, model_naam = vraag_ai_met_failover(prompt, voorkeur_shufflen=True)
+    return schoon_code_op(ruwe_code), model_naam
 
 def verifieer_code(code: str, spec: dict) -> tuple[bool, str]:
     """Stap 4 van METIS: Onafhankelijke verificatie in sandbox."""
@@ -213,13 +136,11 @@ def verwerk_spec(spec_pad: str) -> bool:
         return False
 
 def main():
-    # Als een specifieke spec is meegegeven vanuit de GitHub Matrix Runner:
     if len(sys.argv) > 1 and os.path.exists(sys.argv[1]):
         if not verwerk_spec(sys.argv[1]):
             exit(1)
         return
 
-    # Fallback: verwerk alle openstaande specs
     alle_specs = sorted(glob.glob("specs/*.json"))
     alles_ok = True
     for pad in alle_specs:
