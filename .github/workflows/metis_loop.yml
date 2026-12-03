@@ -1,0 +1,36 @@
+name: METIS Generation-Verification-Provenance Loop
+
+on:
+  workflow_dispatch: # Hiermee kun je hem handmatig met 1 knop starten
+  push:
+    paths:
+      - 'specs/**'     # Start automatisch zodra je een nieuwe spec uploadt!
+
+jobs:
+  run-metis-gate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Haal repository code op
+        uses: actions/checkout@v4
+
+      - name: Installeer Python en Z3 Theorem Prover
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Installeer Z3 solver
+        run: pip install z3-solver
+
+      - name: Draai METIS Loop (Generator -> Sandbox Verifier -> Provenance)
+        env:
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: python factory/engine.py
+
+      - name: Sla geverifieerde code en provenance bewijs op
+        run: |
+          git config --global user.name "METIS Release Controller"
+          git config --global user.email "metis-bot@://github.com"
+          git add src/ provenance/
+          git commit -m "METIS Verified Release: task_001 [audit logged]" || echo "Geen wijzigingen"
+          git push
