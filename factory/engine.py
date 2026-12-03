@@ -29,9 +29,11 @@ def haal_bestaande_code_context() -> str:
     for pad in sorted(glob.glob("specs/*.json")):
         with open(pad, "r", encoding="utf-8") as f:
             s = json.load(f)
-        tid = s.get("task_id")
-        if os.path.exists(f"src/{tid}.py"):
-            context.append(f"- Importeerbaar via `from src.{tid} import {s.get('function_name')}`")
+        fn = s.get("function_name")
+        if fn and os.path.exists(f"src/{fn}.py"):
+            context.append(f"- Importeerbaar via `from src.{fn} import {fn}`")
+
+
     return "\n".join(context) if context else "Geen eerdere modules beschikbaar."
 
 def vraag_ai_kandidaat(spec: dict, foutmelding: str = "") -> tuple[str, str]:
@@ -161,7 +163,8 @@ def verifieer_code(code: str, spec: dict) -> tuple[bool, str, dict]:
 
 def verwerk_spec(spec_pad: str) -> bool:
     print(f"\n--- METIS DevSecOps Worker verwerkt: {spec_pad} ---")
-    with open(spec_pad, "r", encoding="utf-8") as f:
+    fn_naam = spec.get("function_name", spec["task_id"])
+    with open(f"src/{fn_naam}.py", "w", encoding="utf-8") as f:
         spec_raw = f.read()
         spec = json.loads(spec_raw)
 
@@ -230,7 +233,8 @@ def main():
         with open(pad, "r", encoding="utf-8") as f:
             data = json.load(f)
         tid = data.get("task_id")
-        if os.path.exists(f"provenance/{tid}_audit.json") and os.path.exists(f"src/{tid}.py"):
+        fn = data.get("function_name", tid)
+        if os.path.exists(f"provenance/{tid}_audit.json") and os.path.exists(f"src/{fn}.py"):
             continue
         if not verwerk_spec(pad):
             alles_ok = False
