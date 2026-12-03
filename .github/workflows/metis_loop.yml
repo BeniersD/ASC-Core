@@ -12,7 +12,6 @@ on:
 
 jobs:
   run-metis-gate:
-    # Draai alleen als het handmatig was, een push was, of als de Architect succesvol was
     if: ${{ github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success' }}
     runs-on: ubuntu-latest
     steps:
@@ -30,15 +29,82 @@ jobs:
         run: pip install z3-solver groq google-genai
 
       - name: Draai METIS Loop (Generator -> Verifier -> Provenance)
+        id: metis_engine
+        continue-on-error: true
         env:
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: python factory/engine.py
 
-      - name: Sla geverifieerde code en provenance bewijs op
+      - name: Invariant 3.2 - Open Pull Request & Auto-Merge bij groen licht
+        if: steps.metis_engine.outcome == 'success'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           git config --global user.name "METIS Release Controller"
           git config --global user.email "metis-bot@://github.com"
-          git add src/ provenance/
-          git commit -m "METIS Verified Release [audit logged]" || echo "Geen wijzigingen"
-          git push
+          
+          if [[ -n $(git status --porcelain src/ provenance/) ]]; then
+            BRANCH_NAME="metis/release-${{ github.run_number }}"
+            git checkout -b "$BRANCH_NAME"
+            git add src/ provenance/
+            git commit -m "METIS Verified Release #${{ github.run_number }} [audit logged]"
+            git push -u origin "$BRANCH_NAME"
+            
+            PR_URL=$(gh pr create --base main --head "$BRANCH_NAME" \
+              --title "METIS Verified Release #${{ github.run_number }}" \
+              --body "Automatisch geverifieerd door METIS Sandbox & Z3 Gate. Provenance hash opgeslagen in \`provenance/\`.")
+            
+            gh pr merge "$PR_URL" --merge --delete-branch
+          else
+            echo "Geen nieuwe bestanden om te mergen."
+          fi
+
+      - name: Projectmanager - Rapporteer en sluit gekoppelde Issues
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          python - << 'EOF'
+          import os, glob, json, subprocess
+
+          for audit_pad in glob.glob("provenance/issue_*_audit.json"):
+              with open(audit_pad, "r", encoding="utf-8") as f:
+                  audit = json.load(f)
+              
+              tid = audit.get("task_id", "")
+              if not tid.startswith("issue_"):
+                  continue
+              issue_num = tid.split("_")[1]
+              
+              # Controleer of het issue nog open staat
+              res = subprocess.run(
+                  ["gh", "issue", "view", issue_num, "--json", "state"],
+                  capture_output=True, text=True
+              )
+              if res.returncode != 0 or '"OPEN"' not in res.stdout:
+                  continue
+
+              besluit = audit.get("release_decision")
+              laatste = audit["attempts"][-1] if audit.get("attempts") else {}
+
+              if besluit == "ADMITTED":
+                  bericht = (
+                      f"### ✅ METIS Release Gate: ADMITTED\n\n"
+                      f"De gevraagde module is gegenereerd, wiskundig & functioneel geverifieerd en via een Pull Request samengevoegd met `main`.\n\n"
+                      f"* **Gebouwd bestand:** `src/{tid}.py`\n"
+                      f"* **Bewijsrapport:** `provenance/{tid}_audit.json`\n"
+                      f"* **AI Generator:** `{laatste.get('model')}` (geslaagd in poging {laatste.get('poging')})\n"
+                      f"* **Provenance Hash (SHA-256):** `{audit.get('record_hash')}`\n"
+                  )
+                  subprocess.run(["gh", "issue", "comment", issue_num, "--body", bericht])
+                  subprocess.run(["gh", "issue", "close", issue_num])
+              else:
+                  bericht = (
+                      f"### ❌ METIS Release Gate: REJECTED\n\n"
+                      f"Na 3 pogingen voldeed de gegenereerde code niet aan de verificatie-eisen.\n"
+                      f"* **Laatste foutmelding:** `{laatste.get('details')}`\n"
+                      f"* **Audit log:** `provenance/{tid}_audit.json`\n"
+                  )
+                  subprocess.run(["gh", "issue", "comment", issue_num, "--body", bericht])
+                  subprocess.run(["gh", "issue", "edit", issue_num, "--add-label", "needs-spec-review"])
+          EOF
