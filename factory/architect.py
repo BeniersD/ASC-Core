@@ -1,18 +1,33 @@
 import os
+import glob
 import json
 import re
 from groq import Groq
 from google import genai
 
+def haal_bestaande_modules_op() -> str:
+    overzicht = []
+    for pad in sorted(glob.glob("specs/*.json")):
+        with open(pad, "r", encoding="utf-8") as f:
+            s = json.load(f)
+        tid = s.get("task_id")
+        if os.path.exists(f"src/{tid}.py"):
+            overzicht.append(f"- from src.{tid} import {s.get('function_name')}  # {s.get('goal')}")
+    return "\n".join(overzicht) if overzicht else "Nog geen bestaande modules."
+
 def vraag_ai_spec(issue_nummer: str, titel: str, beschrijving: str) -> dict:
+    bestaande = haal_bestaande_modules_op()
     prompt = f"""
 Je bent de METIS Specification Architect (Stage 1).
-Vertaal de volgende gebruikerswens naar een strikte, machine-controleerbare JSON-specificatie voor een Python-module.
+Vertaal de gebruikerswens naar een strikte JSON-specificatie voor een Python-module.
 
-Issue #{issue_nummer}: {titel}
+Bestaande geverifieerde modules in dit bedrijf (mogen geïmporteerd en hergebruikt worden!):
+{bestaande}
+
+Nieuw Issue #{issue_nummer}: {titel}
 Details: {beschrijving}
 
-Geef UITSLUITEND geldig JSON terug (geen markdown, geen tekst eromheen) met exact deze structuur:
+Geef UITSLUITEND geldig JSON terug (geen markdown, geen uitleg) met exact deze structuur:
 {{
   "task_id": "issue_{issue_nummer}",
   "version": "1.0",
@@ -27,7 +42,7 @@ Geef UITSLUITEND geldig JSON terug (geen markdown, geen tekst eromheen) met exac
     "assert functie_naam(input2) == verwacht2"
   ]
 }}
-Zorg dat de 'verification_assertions' 3 tot 5 concrete Python assert-regels bevatten die de functie exact aanroepen met 'function_name' (inclusief randgevallen zoals 0, lege invoer of negatieve getallen).
+Zorg dat 'verification_assertions' 3 tot 5 concrete Python assert-regels bevatten die de functie exact aanroepen met 'function_name'.
 """
     groq_key = os.environ.get("GROQ_API_KEY", "").strip()
     if groq_key:
