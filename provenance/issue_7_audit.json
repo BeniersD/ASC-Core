@@ -1,31 +1,17 @@
 {
-  "timestamp": "2026-12-03T21:22:26.252084+00:00",
+  "timestamp": "2026-12-03T21:24:34.372164+00:00",
   "task_id": "issue_7",
   "spec_file": "specs/issue_7.json",
   "spec_hash": "c3d222f47a79715e2ea586096ac9cf32aeda3c66c39d623a68555fd53c06cb1b",
-  "release_decision": "REJECTED",
+  "release_decision": "ADMITTED",
   "attempts": [
     {
       "poging": 1,
       "model": "groq/qwen/qwen3.8-27b",
-      "code_hash": "ae5eb1b976fdefef6a580be679cbeaff9540f57547583ad881be4f56dd50fff9",
-      "verificatie_status": "fail",
-      "details": "Runtime crash tijdens 'assert bereken_veilige_offerte('BE68539007547034', 100.0, 150.0, 10.0, 10) == {'status': 'APPROVED', 'iban': 'BE68539007547034', 'aantal': 10, 'netto_eenheidsprijs': 135.0, 'subtotaal_excl_btw': 1350.0, 'btw': 283.5, 'totaal_incl_btw': 1633.5, 'marge_begrensd': False}': invalid syntax (__init__.py, line 6)"
-    },
-    {
-      "poging": 2,
-      "model": "groq/qwen/qwen3.8-27b",
-      "code_hash": "66aa7c84eaeb2726fb6e505528a26cbf771911c964eebad686d00ce70af17191",
-      "verificatie_status": "fail",
-      "details": "Syntax of uitvoering fout: invalid syntax (__init__.py, line 6)"
-    },
-    {
-      "poging": 3,
-      "model": "groq/qwen/qwen3.8-27b",
-      "code_hash": "27c684e776f9f5853320d555c93245d83b9bcce232a8a677769b50695cccf45f",
-      "verificatie_status": "fail",
-      "details": "Syntax of uitvoering fout: invalid syntax (__init__.py, line 6)"
+      "code_hash": "62a067f330b6d0906b77305e2fc7ae9920509d7e0dc530dd24c83242b6eb544d",
+      "verificatie_status": "pass",
+      "details": "Alle 4 spec-assertions en Z3 checks geslaagd (100% pass)."
     }
   ],
-  "record_hash": "34d0c7b38767eca46dde992f8b7a356a2cc12b96349ea6fedddd3def2b185e72"
+  "record_hash": "9c3c071a7933e835331da04e718b33cdd67dd698d370441abe23f67a078c562a"
 }
