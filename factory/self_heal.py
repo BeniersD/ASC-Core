@@ -35,6 +35,18 @@ def ruim_kapotte_bestanden_op():
         except Exception:
             os.remove(pad)
             print(f"[Self-Heal] Corrupt audit-bestand opgeruimd: {pad}")
+            # Als een taak nog op REJECTED staat met een oude v1.1/v1.2 poging zonder Python-verificatie, geef 1 nieuwe kans
+            if data.get("release_decision") == "REJECTED":
+                spec_pad = f"specs/{tid}.json"
+                if os.path.exists(spec_pad):
+                    with open(spec_pad, "r", encoding="utf-8") as sf:
+                        s_data = json.load(sf)
+                    if str(s_data.get("version")) == "1.1" and "quality_gate" not in data:
+                        s_data["version"] = "1.0"
+                        with open(spec_pad, "w", encoding="utf-8") as sf:
+                            json.dump(s_data, sf, indent=2)
+                        os.remove(pad)
+                        print(f"[Self-Heal] Oude v1.1 spec voor {tid} gereset voor Neuro-Symbolic audit.")
 
 def main():
     print("=== METIS Autonome Zelf-Diagnose & Herstel ===")
