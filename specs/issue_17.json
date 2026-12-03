@@ -1,0 +1,19 @@
+{
+  "task_id": "issue_17",
+  "version": "1.0",
+  "function_name": "valideer_rijksregisternummer",
+  "goal": "Schrijf een Python functie 'valideer_rijksregisternummer(rrn: str) -> bool' die valideert of een Belgisch rijksregisternummer geldig is op basis van het modulo-97 controlegetal.",
+  "constraints": [
+    "De invoer 'rrn' moet een string zijn van exact 11 cijfers.",
+    "Als de invoer niet bestaat uit 11 cijfers, moet de functie False retourneren.",
+    "Voor personen geboren v\u00f3\u00f3r 2000: het controlegetal (laatste 2 cijfers) moet gelijk zijn aan 97 - (int(eerste 9 cijfers) % 97).",
+    "Voor personen geboren vanaf 2000: het controlegetal (laatste 2 cijfers) moet gelijk zijn aan 97 - (int('2' + eerste 9 cijfers) % 97).",
+    "De functie moet True retourneren als het controlegetal overeenkomt met de berekening, anders False."
+  ],
+  "verification_assertions": [
+    "assert valideer_rijksregisternummer('12345678904') == True",
+    "assert valideer_rijksregisternummer('12345678905') == False",
+    "assert valideer_rijksregisternummer('20000101019') == True",
+    "assert valideer_rijksregisternummer('1234567890') == False"
+  ]
+}

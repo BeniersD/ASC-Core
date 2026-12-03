@@ -1,0 +1,19 @@
+{
+  "task_id": "issue_10",
+  "version": "1.0",
+  "function_name": "valideer_rijksregisternummer",
+  "goal": "Valideer een Belgisch rijksregisternummer (RRN) door te controleren of het bestaat uit exact 11 cijfers en of het controlegetal (laatste 2 cijfers) overeenkomt met 97 - (het eerste 9-cijferige deel modulo 97). Retourneer True als geldig, anders False.",
+  "constraints": [
+    "De invoer moet een string zijn van exact 11 cijfers.",
+    "Als de invoer niet 11 cijfers bevat, moet de functie False retourneren.",
+    "Het controlegetal wordt berekend als 97 - (int(rrn[:9]) % 97).",
+    "De laatste twee cijfers van de invoer moeten overeenkomen met het berekende controlegetal.",
+    "Geen externe afhankelijkheden behalve standaard Python."
+  ],
+  "verification_assertions": [
+    "assert valideer_rijksregisternummer('85073103526') == True",
+    "assert valideer_rijksregisternummer('85073103527') == False",
+    "assert valideer_rijksregisternummer('12345678901') == False",
+    "assert valideer_rijksregisternummer('1234567890') == False"
+  ]
+}

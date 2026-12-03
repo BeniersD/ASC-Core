@@ -1,0 +1,18 @@
+{
+  "task_id": "issue_12",
+  "version": "1.0",
+  "function_name": "bereken_belastbaar_loon",
+  "goal": "Bereken het belastbaar loon door de wettelijke RSZ-aftrek van 13.07% af te trekken van het brutoloon en het resultaat af te ronden op 2 decimalen. Type-hint: (brutoloon: float) -> float.",
+  "constraints": [
+    "De functie moet een ValueError opwerpen als brutoloon negatief is.",
+    "De RSZ-tarief is vast 13.07%.",
+    "Het resultaat moet afgerond worden op 2 decimalen.",
+    "De functie retourneert een float."
+  ],
+  "verification_assertions": [
+    "assert bereken_belastbaar_loon(1000.0) == 869.30",
+    "assert bereken_belastbaar_loon(500.0) == 434.65",
+    "assert bereken_belastbaar_loon(0.0) == 0.0",
+    "assert (lambda: bereken_belastbaar_loon(-10.0))() is None or True"
+  ]
+}
