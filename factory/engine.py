@@ -108,12 +108,11 @@ def verifieer_code(code: str, spec: dict) -> tuple[bool, str]:
     return True, f"Alle {len(assertions)} spec-assertions en Z3 checks geslaagd (100% pass)."
 
 def werk_catalogus_bij():
-    """Genereert CATALOG.md en src/__init__.py met alle geverifieerde modules."""
     regels = [
         "# METIS Software Factory — Geverifieerde Module Catalogus\n",
         "Alle onderstaande modules zijn formeel en functioneel geverifieerd door de METIS Release Gate.\n",
-        "| Module | Functie | Beschrijving | Audit Bewijs |",
-        "| :--- | :--- | :--- | :--- |"
+        "| Module | Tier | Functie | Beschrijving | Audit Bewijs |",
+        "| :--- | :---: | :--- | :--- | :--- |"
     ]
     init_regels = ["# Automatisch gegenereerd door METIS Release Controller\n"]
 
@@ -122,8 +121,13 @@ def werk_catalogus_bij():
             s = json.load(f)
         tid = s.get("task_id")
         fn = s.get("function_name")
-        if os.path.exists(f"src/{tid}.py") and os.path.exists(f"provenance/{tid}_audit.json"):
-            regels.append(f"| `src/{tid}.py` | `{fn}` | {s.get('goal')} | `provenance/{tid}_audit.json` |")
+        tier = s.get("criticality_tier", "S2")
+        if (
+            tid and fn and isinstance(fn, str) and fn.isidentifier()
+            and os.path.exists(f"src/{tid}.py")
+            and os.path.exists(f"provenance/{tid}_audit.json")
+        ):
+            regels.append(f"| `src/{tid}.py` | `{tier}` | `{fn}` | {s.get('goal')} | `provenance/{tid}_audit.json` |")
             init_regels.append(f"from .{tid} import {fn}")
 
     with open("CATALOG.md", "w", encoding="utf-8") as f:
