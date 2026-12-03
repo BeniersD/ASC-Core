@@ -26,7 +26,8 @@ jobs:
           python-version: '3.11'
 
       - name: Installeer Z3 en AI SDK's
-        run: pip install z3-solver groq google-genai
+        run: pip install z3-solver groq google-genai anthropic openrouter
+
 
       - name: Draai METIS Loop (Generator -> Verifier -> Provenance)
         id: metis_engine
