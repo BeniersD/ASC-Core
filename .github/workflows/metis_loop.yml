@@ -44,7 +44,7 @@ jobs:
           git config --global user.name "METIS Release Controller"
           git config --global user.email "metis-bot@://github.com"
           
-          if [[ -n $(git status --porcelain src/ provenance/) ]]; then
+          if [[ -n $(git status --porcelain src/ provenance/ CATALOG.md) ]]; then
             BRANCH_NAME="metis/release-${{ github.run_number }}"
             git checkout -b "$BRANCH_NAME"
             git add src/ provenance/
