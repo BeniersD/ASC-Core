@@ -33,8 +33,7 @@ def vraag_ai_kandidaat(spec: dict, foutmelding: str = "") -> tuple[str, str]:
                 "https://groq.com",
                 headers={
                     "Authorization": f"Bearer {groq_key}",
-                    "Content-Type": "application/json",
-                    "User-Agent": "Mozilla/5.0"
+                    "Content-Type": "application/json"
                 },
                 json={
                     "model": "llama-3.3-70b-versatile",
@@ -47,15 +46,17 @@ def vraag_ai_kandidaat(spec: dict, foutmelding: str = "") -> tuple[str, str]:
                 code = resp.json()["choices"][0]["message"]["content"]
                 return schoon_code_op(code), "groq/llama-3.3-70b-versatile"
             else:
-                print(f"Groq melding ({resp.status_code}): {resp.text[:150]} -> Schakel over naar Gemini...")
+                print(f"Groq melding ({resp.status_code}): {resp.text[:200]} -> Schakel over naar Gemini...")
         except Exception as e:
             print(f"Groq verbindingsfout: {e} -> Schakel over naar Gemini...")
 
     # Poging B: Google Gemini API (Automatische fail-over)
     gemini_key = os.environ.get("GEMINI_API_KEY", "").strip()
     if gemini_key:
+        gemini_url = "https://googleapis.com"
         resp = requests.post(
-            f"https://googleapis.com{gemini_key}",
+            gemini_url,
+            params={"key": gemini_key},
             headers={"Content-Type": "application/json"},
             json={"contents": [{"parts": [{"text": prompt}]}]},
             timeout=30
