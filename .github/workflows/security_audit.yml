@@ -1,0 +1,31 @@
+name: METIS DevSecOps - Nightly Full Repository Security & Quality Scan
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '0 3 * * *' # Draait elke nacht om 03:00 UTC automatisch in de cloud
+
+jobs:
+  full-security-and-quality-audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Installeer Gratis Security & SonarQube-stijl Scanners
+        run: pip install bandit ruff mypy pip-audit
+
+      - name: 1. Bandit Vulnerability Scan op alle productiecode (src/)
+        run: bandit -r src/ -ll
+
+      - name: 2. Ruff Code Quality & Complexity Check (src/ & factory/)
+        run: ruff check src/ factory/ --select E,F,B,C90 --max-complexity 12
+
+      - name: 3. Mypy Static Type Analysis
+        run: mypy src/ --ignore-missing-imports
+
+      - name: 4. Dependency Vulnerability Scan (pip-audit)
+        run: pip-audit
