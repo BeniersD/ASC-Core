@@ -1,0 +1,32 @@
+{
+  "timestamp": "2026-12-03T22:11:48.346829+00:00",
+  "task_id": "issue_10",
+  "criticality_tier": "S2",
+  "spec_file": "specs/issue_10.json",
+  "spec_hash": "31116ccdba2725f52f64e91ca753896b7d7190ee1e9207f3e1926ab8030500f9",
+  "release_decision": "REJECTED",
+  "attempts": [
+    {
+      "poging": 1,
+      "model": "google/gemini-3.5-flash-lite",
+      "code_hash": "b59c237888a1b5bec517f8d39d629741be1c18e41c22b9e75b7b31a404a6b0cf",
+      "verificatie_status": "fail",
+      "details": "Verificatie-eis gefaald: assert valideer_rijksregisternummer('85073103526') == True"
+    },
+    {
+      "poging": 2,
+      "model": "groq/qwen/qwen3.8-27b",
+      "code_hash": "cb56d9ece63aa966acf8b4a5b03d07c858e0a4da9e7b53516942a2df72f834fb",
+      "verificatie_status": "fail",
+      "details": "Verificatie-eis gefaald: assert valideer_rijksregisternummer('85073103526') == True"
+    },
+    {
+      "poging": 3,
+      "model": "google/gemini-3.5-flash-lite",
+      "code_hash": "6809a8fe6126232c6040ec886d06ba8b07a2717c747730192cf5ba568b4f2022",
+      "verificatie_status": "fail",
+      "details": "Verificatie-eis gefaald: assert valideer_rijksregisternummer('85073103526') == True"
+    }
+  ],
+  "record_hash": "0aa6e9a7dea7db0f329b81ab3541178ec47b1515bcddedbe4ecd9348297d0bb5"
+}
