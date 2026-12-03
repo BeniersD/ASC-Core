@@ -6,8 +6,7 @@ on:
 
 jobs:
   create-spec-from-issue:
-    # Negeer sub-issues die door de Hoofd-Architect zelf zijn aangemaakt (die zijn al verwerkt)
-    if: ${{ !startsWith(github.event.issue.title, '[Epic #') }}
+    if: "!startsWith(github.event.issue.title, '[Epic #')"
     runs-on: ubuntu-latest
     steps:
       - name: Haal repository op
