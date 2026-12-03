@@ -3,11 +3,9 @@ import sys
 import json
 import re
 import subprocess
-from groq import Groq
-from google import genai
-import anthropic
 
 sys.path.insert(0, os.path.dirname(__file__))
+from ai_router import vraag_ai_met_failover
 from architect import vraag_ai_spec
 
 def splits_epic_in_taken(titel: str, beschrijving: str) -> list[dict]:
@@ -27,53 +25,10 @@ Geef UITSLUITEND een geldige JSON-lijst terug (geen markdown, geen uitleg) met d
 ]
 Zorg dat elke deeltaak één heldere, op zichzelf staande Python-functie beschrijft.
 """
-    claude_key = os.environ.get("ANTHROPIC_API_KEY", "").strip()
-    if claude_key:
-        try:
-            client = anthropic.Anthropic(api_key=claude_key)
-            resp = client.messages.create(
-                model="claude-sonnet-4-6",
-                max_tokens=4096,
-                messages=[{"role": "user", "content": prompt}]
-            )
-            raw = resp.content[0].text.strip()
-            raw = re.sub(r"^```json\s*|\s*```$", "", raw, flags=re.MULTILINE).strip()
-            return json.loads(raw)
-        except Exception as e:
-            print(f"Claude Epic Splitter overgeslagen: {e}")
-
-    groq_key = os.environ.get("GROQ_API_KEY", "").strip()
-    if groq_key:
-        try:
-            client = Groq(api_key=groq_key)
-            modellen = [
-                m.id for m in client.models.list().data
-                if "whisper" not in m.id and "guard" not in m.id and "tts" not in m.id
-            ]
-            gekozen = next((m for m in modellen if "70b" in m or "qwen" in m or "llama" in m), modellen[0])
-            resp = client.chat.completions.create(
-                model=gekozen,
-                messages=[{"role": "user", "content": prompt}],
-                temperature=0.2
-            )
-            raw = resp.choices[0].message.content.strip()
-            raw = re.sub(r"^```json\s*|\s*```$", "", raw, flags=re.MULTILINE).strip()
-            return json.loads(raw)
-        except Exception as e:
-            print(f"Groq Epic Splitter overgeslagen: {e}")
-
-    gemini_key = os.environ.get("GEMINI_API_KEY", "").strip()
-    if gemini_key:
-        client = genai.Client(api_key=gemini_key)
-        resp = client.models.generate_content(
-            model="gemini-3.5-flash-lite",
-            contents=prompt
-        )
-        raw = resp.text.strip()
-        raw = re.sub(r"^```json\s*|\s*```$", "", raw, flags=re.MULTILINE).strip()
-        return json.loads(raw)
-
-    raise RuntimeError("Geen AI-sleutel beschikbaar voor Hoofd-Architect.")
+    raw, model_id = vraag_ai_met_failover(prompt, voorkeur_shufflen=True)
+    raw = re.sub(r"^```json\s*|\s*```$", "", raw, flags=re.MULTILINE).strip()
+    print(f"Epic opgesplitst door: {model_id}")
+    return json.loads(raw)
 
 def main():
     epic_num = os.environ.get("ISSUE_NUMBER", "0")
@@ -82,29 +37,29 @@ def main():
 
     os.makedirs("specs", exist_ok=True)
 
-    # Kijk eerst of er al losse openstaande sub-issues voor deze Epic bestaan!
     bestaande_check = subprocess.run(
         ["gh", "issue", "list", "--state", "open", "--search", "Deeltaak", "--json", "number,title,body"],
         capture_output=True, text=True
     )
     bestaande_sub_issues = json.loads(bestaande_check.stdout) if bestaande_check.returncode == 0 and bestaande_check.stdout.strip() else []
 
-    aangemaakte_issues = []
-
     if bestaande_sub_issues:
-        print(f"Bestaande {len(bestaande_sub_issues)} sub-issues gevonden voor Epic #{epic_num}, bevries nu hun specs...")
+        print(f"Bestaande {len(bestaande_sub_issues)} sub-issues gevonden, bevries nu hun specs...")
         for sub in bestaande_sub_issues:
             sub_num = str(sub["number"])
             spec_pad = f"specs/issue_{sub_num}.json"
             if not os.path.exists(spec_pad):
-                spec = vraag_ai_spec(sub_num, sub["title"], sub["body"])
-                with open(spec_pad, "w", encoding="utf-8") as f:
-                    json.dump(spec, f, indent=2)
-                print(f"Spec opgeslagen: {spec_pad}")
+                try:
+                    spec = vraag_ai_spec(sub_num, sub["title"], sub["body"])
+                    with open(spec_pad, "w", encoding="utf-8") as f:
+                        json.dump(spec, f, indent=2)
+                    print(f"Spec opgeslagen: {spec_pad}")
+                except Exception as e:
+                    print(f"Fout bij spec #{sub_num}: {e}")
         return
 
-    # Geen bestaande sub-issues? Splits de Epic dan op en maak ze aan:
     taken = splits_epic_in_taken(titel, body)[:20]
+    aangemaakte_issues = []
 
     for idx, taak in enumerate(taken, start=1):
         sub_titel = f"[Epic #{epic_num} - Deeltaak {idx}] {taak['title']}"
