@@ -23,16 +23,18 @@ Controleer streng of de fout in de specificatie zelf zit (bijvoorbeeld een reken
 """
     claude_key = os.environ.get("ANTHROPIC_API_KEY", "").strip()
     if claude_key:
-        client = anthropic.Anthropic(api_key=claude_key)
-        resp = client.messages.create(
-            model="claude-sonnet-4-6",
-            max_tokens=2048,
-            temperature=0.0,
-            messages=[{"role": "user", "content": prompt}]
-        )
-        raw = resp.content[0].text.strip()
-        raw = re.sub(r"^```json\s*|\s*```$", "", raw, flags=re.MULTILINE).strip()
-        return json.loads(raw)
+        try:
+            client = anthropic.Anthropic(api_key=claude_key)
+            resp = client.messages.create(
+                model="claude-sonnet-4-6",
+                max_tokens=2048,
+                messages=[{"role": "user", "content": prompt}]
+            )
+            raw = resp.content[0].text.strip()
+            raw = re.sub(r"^```json\s*|\s*```$", "", raw, flags=re.MULTILINE).strip()
+            return json.loads(raw)
+        except Exception as e:
+            print(f"Claude Spec-Auditor overgeslagen: {e} -> Schakel over naar Gemini...")
 
     gemini_key = os.environ.get("GEMINI_API_KEY", "").strip()
     if gemini_key:
