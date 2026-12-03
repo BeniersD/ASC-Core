@@ -19,7 +19,7 @@ jobs:
           python-version: '3.11'
 
       - name: Installeer bibliotheken
-        run: pip install groq google-genai anthropic
+        run: pip install groq google-genai anthropic openrouter
 
       - name: Voer Hoofd-Architect (Epic) of Domein-Architect (Enkele Taak) uit
         env:
