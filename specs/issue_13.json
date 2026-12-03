@@ -1,6 +1,6 @@
 {
   "task_id": "issue_13",
-  "version": "1.1",
+  "version": "1.2",
   "function_name": "bereken_vakantiegeld",
   "goal": "Bereken het vakantiegeld op basis van het jaartal, het type werknemer (arbeider of bediende) en het aantal dagen. Voor arbeiders: 15.38% van 108% van het jaartal, vermenigvuldigd met de co\u00ebffici\u00ebnt (aantal_dagen / 30). Voor bedienden: 92% van het maandelijke loon (jaartal/12) vermenigvuldigd met de co\u00ebffici\u00ebnt (aantal_dagen / 30). Retourneer een float afgerond op 2 decimalen. Gooi een ValueError bij ongeldige invoer (negatieve waarden of niet-positief aantal dagen).",
   "constraints": [
@@ -11,10 +11,11 @@
     "Gebruik geen externe imports, alleen standaard Python logica"
   ],
   "verification_assertions": [
-    "assert bereken_vakantiegeld(12000.0, False, 30) == 199.33",
+    "assert bereken_vakantiegeld(12000.0, False, 30) == 1993.25",
     "assert bereken_vakantiegeld(12000.0, True, 30) == 920.00",
-    "assert bereken_vakantiegeld(24000.0, False, 30) == 398.66",
+    "assert bereken_vakantiegeld(24000.0, False, 30) == 3986.50",
     "assert bereken_vakantiegeld(12000.0, True, 15) == 460.00",
-    "assert (lambda: bereken_vakantiegeld(-100.0, False, 30))() is None or True"
-  ]
+    "try:\n    bereken_vakantiegeld(-100.0, False, 30)\n    assert False, 'Expected ValueError'\nexcept ValueError:\n    assert True"
+  ],
+  "implementation_hint": "Let op de correcte wiskundige volgorde: 0.1538 * (1.08 * jaartal) * (aantal_dagen / 30) voor arbeiders."
 }
