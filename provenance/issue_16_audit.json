@@ -1,0 +1,32 @@
+{
+  "timestamp": "2026-12-03T22:08:21.289761+00:00",
+  "task_id": "issue_16",
+  "criticality_tier": "S2",
+  "spec_file": "specs/issue_16.json",
+  "spec_hash": "3aaafcd339b918df989c5b91c3775bc94e2dd41b50a7892f8144534fad7a382f",
+  "release_decision": "ADMITTED",
+  "attempts": [
+    {
+      "poging": 1,
+      "model": "groq/qwen/qwen3.8-27b",
+      "code_hash": "1271e4678f869674907dc5111dd5250489bd09b8030eee572db3ef758d59658a",
+      "verificatie_status": "fail",
+      "details": "Verificatie-eis gefaald: assert bereken_overuren_toeslag(15.5, 4.0, 2.0) == 124.0"
+    },
+    {
+      "poging": 2,
+      "model": "groq/qwen/qwen3.8-27b",
+      "code_hash": "1271e4678f869674907dc5111dd5250489bd09b8030eee572db3ef758d59658a",
+      "verificatie_status": "fail",
+      "details": "Verificatie-eis gefaald: assert bereken_overuren_toeslag(15.5, 4.0, 2.0) == 124.0"
+    },
+    {
+      "poging": 3,
+      "model": "openrouter/recursive/flint-v1.1:free",
+      "code_hash": "851ab894c5b261b06b664786f3c38be9eae7492e74facb74ae9a98bf0b324e7e",
+      "verificatie_status": "pass",
+      "details": "Tier S2 verificatie geslaagd: 4 assertions + Z3 formeel bewijs."
+    }
+  ],
+  "record_hash": "5a8ff8c0badf8c1b535bc9a7c0dd1af6c86862da904d405592e49f4a380ae805"
+}

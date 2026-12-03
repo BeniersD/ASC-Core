@@ -1,0 +1,32 @@
+{
+  "timestamp": "2026-12-03T22:07:51.765230+00:00",
+  "task_id": "issue_13",
+  "criticality_tier": "S2",
+  "spec_file": "specs/issue_13.json",
+  "spec_hash": "f8e1f10c6c0e78ccfd695d7561d8da11ec50f1ccdd5b13a9305c95904138e646",
+  "release_decision": "REJECTED",
+  "attempts": [
+    {
+      "poging": 1,
+      "model": "openrouter/nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
+      "code_hash": "f94d6c13c7ac7406e443f032e5b446a751840cf6d764d7bb7ba4740f3e2aa080",
+      "verificatie_status": "fail",
+      "details": "Verificatie-eis gefaald: assert bereken_vakantiegeld(12000.0, False, 30) == 199.33"
+    },
+    {
+      "poging": 2,
+      "model": "google/gemini-3.5-flash-lite",
+      "code_hash": "bc5412e69ed8bc9317997137f4ccfdc2d88c7cb66e59d0ab306a5c778cc24a83",
+      "verificatie_status": "fail",
+      "details": "Verificatie-eis gefaald: assert bereken_vakantiegeld(12000.0, False, 30) == 199.33"
+    },
+    {
+      "poging": 3,
+      "model": "groq/qwen/qwen3.8-27b",
+      "code_hash": "e1e82ec5baa24f5033896d308ce97a8ffacf09f15eb3ad634d6e4cbd6553f553",
+      "verificatie_status": "fail",
+      "details": "Verificatie-eis gefaald: assert bereken_vakantiegeld(12000.0, False, 30) == 199.33"
+    }
+  ],
+  "record_hash": "f9e722d2303ee02c5f527005ce1e3b1f8117e7298f56adc96d203ad9c387291f"
+}
