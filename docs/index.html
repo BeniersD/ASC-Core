@@ -28,11 +28,11 @@
                 <h1>METIS Autonomous Software Factory</h1>
                 <p style="color:#94a3b8; margin:0.3rem 0 0 0;">Verified Generation–Verification–Provenance Loop (24/7 Cloud)</p>
             </div>
-            <div style="color:#94a3b8; font-size:0.85rem;">Laatste update: <strong>2026-12-03 21:49 UTC</strong></div>
+            <div style="color:#94a3b8; font-size:0.85rem;">Laatste update: <strong>2026-12-03 22:08 UTC</strong></div>
         </header>
 
         <div class="stats">
-            <div class="card"><h3>Geverifieerde Releases</h3><p style="color:#10b981">7 / 12</p></div>
+            <div class="card"><h3>Geverifieerde Releases</h3><p style="color:#10b981">8 / 12</p></div>
             <div class="card"><h3>Formele Solver</h3><p>Z3 Theorem Prover</p></div>
             <div class="card"><h3>AI Router</h3><p>4-Provider Failover</p></div>
             <div class="card"><h3>Governance</h3><p>PR + SHA-256 Audit</p></div>
@@ -93,23 +93,23 @@
         </tr>
         
         <tr>
-            <td><strong>issue_17</strong><br><small style="color:#94a3b8">2026-12-03 21:46:03 UTC</small></td>
+            <td><strong>issue_17</strong><br><small style="color:#94a3b8">2026-12-03 22:05:43 UTC</small></td>
             <td><span class="tier">S2</span></td>
             <td><code>valideer_rijksregisternummer()</code></td>
             <td>Schrijf een Python functie 'valideer_rijksregisternummer(rrn: str) -> bool' die valideert of een Belgisch rijksregisternummer geldig is op basis van het modulo-97 controlegetal.</td>
             <td><span class="badge" style="background:#ef4444">REJECTED</span></td>
-            <td><code>groq/qwen/qwen3.8-27b</code><br><small style="color:#94a3b8">Pogingen: 3</small></td>
-            <td><code title="Spec Hash">S: dd753aa1c14cf664...</code><br><code title="Record Hash">R: 13d7d8b81265837a...</code></td>
+            <td><code>google/gemini-3.5-flash-lite</code><br><small style="color:#94a3b8">Pogingen: 3</small></td>
+            <td><code title="Spec Hash">S: dc3af60c34b6b062...</code><br><code title="Record Hash">R: fc59c7e27b13a408...</code></td>
         </tr>
         
         <tr>
-            <td><strong>issue_16</strong><br><small style="color:#94a3b8">2026-12-03 21:48:51 UTC</small></td>
+            <td><strong>issue_16</strong><br><small style="color:#94a3b8">2026-12-03 22:08:21 UTC</small></td>
             <td><span class="tier">S2</span></td>
             <td><code>bereken_overuren_toeslag()</code></td>
             <td>Berekent de totale bruto toeslag voor overuren waarbij weekdagentoestanden 50% extra en weekendtoestanden 100% extra worden vergoed, gebaseerd op het uurloon. Retourneert het resultaat afgerond op 2 decimalen.</td>
-            <td><span class="badge" style="background:#ef4444">REJECTED</span></td>
-            <td><code>groq/qwen/qwen3.8-27b</code><br><small style="color:#94a3b8">Pogingen: 3</small></td>
-            <td><code title="Spec Hash">S: 44841c1c1d79558f...</code><br><code title="Record Hash">R: 4c7f0ef4ef231057...</code></td>
+            <td><span class="badge" style="background:#10b981">ADMITTED</span></td>
+            <td><code>openrouter/recursive/flint-v1.1:free</code><br><small style="color:#94a3b8">Pogingen: 3</small></td>
+            <td><code title="Spec Hash">S: 3aaafcd339b918df...</code><br><code title="Record Hash">R: 5a8ff8c0badf8c1b...</code></td>
         </tr>
         
         <tr>
@@ -133,33 +133,33 @@
         </tr>
         
         <tr>
-            <td><strong>issue_13</strong><br><small style="color:#94a3b8">2026-12-03 21:47:14 UTC</small></td>
+            <td><strong>issue_13</strong><br><small style="color:#94a3b8">2026-12-03 22:07:51 UTC</small></td>
             <td><span class="tier">S2</span></td>
             <td><code>bereken_vakantiegeld()</code></td>
-            <td>Bereken het vakantiegeld op basis van het jaartal, het type werknemer (arbeider of bediende) en het aantal dagen. Voor arbeiders: 15.38% van 108% van het jaartal. Voor bedienden: 92% van het maandelijke loon (jaartal/12) vermenigvuldigd met de coëfficiënt (aantal_dagen / 30). Retourneer een float afgerond op 2 decimalen. Gooi een ValueError bij ongeldige invoer (negatieve waarden of niet-positief aantal dagen).</td>
+            <td>Bereken het vakantiegeld op basis van het jaartal, het type werknemer (arbeider of bediende) en het aantal dagen. Voor arbeiders: 15.38% van 108% van het jaartal, vermenigvuldigd met de coëfficiënt (aantal_dagen / 30). Voor bedienden: 92% van het maandelijke loon (jaartal/12) vermenigvuldigd met de coëfficiënt (aantal_dagen / 30). Retourneer een float afgerond op 2 decimalen. Gooi een ValueError bij ongeldige invoer (negatieve waarden of niet-positief aantal dagen).</td>
             <td><span class="badge" style="background:#ef4444">REJECTED</span></td>
-            <td><code>google/gemini-3.5-flash-lite</code><br><small style="color:#94a3b8">Pogingen: 3</small></td>
-            <td><code title="Spec Hash">S: 47bb43074895c38b...</code><br><code title="Record Hash">R: 6f3ca6bf8922ea93...</code></td>
+            <td><code>groq/qwen/qwen3.8-27b</code><br><small style="color:#94a3b8">Pogingen: 3</small></td>
+            <td><code title="Spec Hash">S: f8e1f10c6c0e78cc...</code><br><code title="Record Hash">R: f9e722d2303ee02c...</code></td>
         </tr>
         
         <tr>
-            <td><strong>issue_12</strong><br><small style="color:#94a3b8">2026-12-03 21:45:53 UTC</small></td>
+            <td><strong>issue_12</strong><br><small style="color:#94a3b8">2026-12-03 22:05:45 UTC</small></td>
             <td><span class="tier">S2</span></td>
             <td><code>bereken_belastbaar_loon()</code></td>
             <td>Bereken het belastbaar loon door de wettelijke RSZ-aftrek van 13.07% af te trekken van het brutoloon en het resultaat af te ronden op 2 decimalen. Type-hint: (brutoloon: float) -> float.</td>
             <td><span class="badge" style="background:#ef4444">REJECTED</span></td>
-            <td><code>groq/qwen/qwen3.8-27b</code><br><small style="color:#94a3b8">Pogingen: 3</small></td>
-            <td><code title="Spec Hash">S: ac4cbbd57b7c06fb...</code><br><code title="Record Hash">R: 810cae9e819c6e43...</code></td>
+            <td><code>google/gemini-3.5-flash-lite</code><br><small style="color:#94a3b8">Pogingen: 3</small></td>
+            <td><code title="Spec Hash">S: 6459d435eee37161...</code><br><code title="Record Hash">R: d505058a2aad9cf9...</code></td>
         </tr>
         
         <tr>
-            <td><strong>issue_10</strong><br><small style="color:#94a3b8">2026-12-03 21:48:43 UTC</small></td>
+            <td><strong>issue_10</strong><br><small style="color:#94a3b8">2026-12-03 22:08:37 UTC</small></td>
             <td><span class="tier">S2</span></td>
             <td><code>valideer_rijksregisternummer()</code></td>
             <td>Valideer een Belgisch rijksregisternummer (RRN) door te controleren of het bestaat uit exact 11 cijfers en of het controlegetal (laatste 2 cijfers) overeenkomt met 97 - (het eerste 9-cijferige deel modulo 97). Retourneer True als geldig, anders False.</td>
             <td><span class="badge" style="background:#ef4444">REJECTED</span></td>
             <td><code>google/gemini-3.5-flash-lite</code><br><small style="color:#94a3b8">Pogingen: 3</small></td>
-            <td><code title="Spec Hash">S: 432db0bc34b3822a...</code><br><code title="Record Hash">R: 6a9d058e24010882...</code></td>
+            <td><code title="Spec Hash">S: 432db0bc34b3822a...</code><br><code title="Record Hash">R: 2ecb5569dd9efcd3...</code></td>
         </tr>
         
         <tr>
