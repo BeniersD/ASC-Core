@@ -17,7 +17,7 @@ def schoon_code_op(code: str) -> str:
     return code.strip()
 
 def vraag_ai_kandidaat(spec: dict, foutmelding: str = "") -> tuple[str, str]:
-    """Stap 2 van METIS: Perifere LLM doet een code-voorstel via officiële SDK's."""
+    """Stap 2 van METIS: Perifere LLM doet een code-voorstel via actuele modellen."""
     prompt = (
         f"Je bent een perifere code-generator zonder systeemrechten. "
         f"Genereer UITSLUITEND geldige Python-code (geen markdown, geen uitleg) voor deze specificatie:\n"
@@ -26,30 +26,39 @@ def vraag_ai_kandidaat(spec: dict, foutmelding: str = "") -> tuple[str, str]:
     if foutmelding:
         prompt += f"\nJe vorige poging faalde bij verificatie met deze fout:\n{foutmelding}\nHerstel de code."
 
-    # Poging A: Officiële Groq SDK
+    # Poging A: Officiële Groq SDK (kiest automatisch een actief tekstmodel)
     groq_key = os.environ.get("GROQ_API_KEY", "").strip()
     if groq_key:
         try:
             client = Groq(api_key=groq_key)
+            modellen = [
+                m.id for m in client.models.list().data
+                if "whisper" not in m.id and "guard" not in m.id and "tts" not in m.id
+            ]
+            # Geef voorkeur aan een groot Llama of Qwen model
+            gekozen_model = next(
+                (m for m in modellen if "70b" in m or "qwen" in m or "llama" in m),
+                modellen[0]
+            )
             resp = client.chat.completions.create(
-                model="llama-3.3-70b-versatile",
+                model=gekozen_model,
                 messages=[{"role": "user", "content": prompt}],
                 temperature=0.1
             )
             code = resp.choices[0].message.content
-            return schoon_code_op(code), "groq/llama-3.3-70b-versatile"
+            return schoon_code_op(code), f"groq/{gekozen_model}"
         except Exception as e:
             print(f"Groq melding: {e} -> Schakel over naar Gemini...")
 
-    # Poging B: Officiële Google GenAI SDK (Automatische fail-over)
+    # Poging B: Officiële Google GenAI SDK (Automatische fail-over met gemini-3.5-flash-lite)
     gemini_key = os.environ.get("GEMINI_API_KEY", "").strip()
     if gemini_key:
         client = genai.Client(api_key=gemini_key)
         resp = client.models.generate_content(
-            model="gemini-2.5-flash",
+            model="gemini-3.5-flash-lite",
             contents=prompt
         )
-        return schoon_code_op(resp.text), "google/gemini-2.5-flash"
+        return schoon_code_op(resp.text), "google/gemini-3.5-flash-lite"
 
     raise RuntimeError("Geen geldige GROQ_API_KEY of GEMINI_API_KEY gevonden.")
 
