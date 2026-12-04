@@ -59,7 +59,8 @@ jobs:
               audit_pad = f"provenance/{tid}_audit.json"
               if os.path.exists(audit_pad) and os.path.exists(f"src/{fn}.py"):
                   continue
-              if os.path.exists(audit_pad) and str(data.get("version")) not in ("1.0", "1.1"):
+              rev = int(str(data.get("version", "1.0")).split(".")[1]) if "." in str(data.get("version", "1.0")) else 0
+              if os.path.exists(audit_pad) and rev >= 10:
                   continue
               openstaand.append(pad)
           batch = openstaand[:20]
