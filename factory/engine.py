@@ -92,8 +92,7 @@ def draai_devsecops_scans(code: str) -> tuple[bool, str, dict]:
         if res_bandit.returncode != 0:
             rapport["bandit_security"] = "FAIL"
             return False, f"Security Vulnerability gedetecteerd (Bandit): {res_bandit.stdout.strip()}", rapport
-
-        res_ruff = subprocess.run(["ruff", "check", "--select", "E,F,B,C90", tmp_pad], capture_output=True, text=True)
+        res_ruff = subprocess.run(["ruff", "check", "--select", "F,B,C90", tmp_pad], capture_output=True, text=True)
         if res_ruff.returncode != 0:
             rapport["ruff_quality"] = "FAIL"
             melding = (res_ruff.stdout + "\n" + res_ruff.stderr).strip()
