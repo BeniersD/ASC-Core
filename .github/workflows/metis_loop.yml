@@ -11,7 +11,6 @@ on:
       - completed
 
 jobs:
-  # 1. Zelf-Diagnose, Auto-Heal, Migratie & Taakverdeling
   discover-tasks:
     if: ${{ github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success' }}
     runs-on: ubuntu-latest
@@ -22,30 +21,26 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: main
-
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-
       - name: Installeer Scanners & AI SDK's
         run: pip install z3-solver groq google-genai anthropic openrouter bandit ruff mypy
-
-      - name: Autonome Zelf-Diagnose, Bestandsmigratie & Spec-Herstel
+      - name: Snelle Zelf-Diagnose & Spec-Evolutie
         env:
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
         run: |
-          python factory/self_heal.py
-          git config --global user.name "METIS Self-Heal Controller"
-          git config --global user.email "metis-heal@://github.com"
+          timeout 90s python factory/self_heal.py || echo "Self-heal klaar"
+          git config --global user.name "ASC-Core Self-Heal"
+          git config --global user.email "asc-heal@https://github.com"
           if [[ -n $(git status --porcelain) ]]; then
             git add -A
-            git commit -m "METIS Auto-Heal: specs & bestandsnamen bijgewerkt" || echo "Niets te committen"
+            git commit -m "ASC-Core Auto-Heal: specs bijgewerkt" || echo "Niets te committen"
             git push
           fi
-
       - id: find
         run: |
           python - << 'EOF'
@@ -64,13 +59,10 @@ jobs:
                   continue
               openstaand.append(pad)
           batch = openstaand[:20]
-          print(f"Gevonden taken voor parallelle verwerking: {batch}")
           with open(os.environ["GITHUB_OUTPUT"], "a") as out:
               out.write(f"specs={json.dumps(batch)}\n")
               out.write(f"has_work={'true' if batch else 'false'}\n")
           EOF
-
-  # 2. Tot 20 parallelle Developer & DevSecOps Workers tegelijk
   parallel-developers:
     needs: discover-tasks
     if: needs.discover-tasks.outputs.has_work == 'true'
@@ -84,24 +76,22 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: main
-
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-
-      - name: Installeer Z3, Scanners en AI SDK's
+      - name: Installeer Scanners & AI SDK's
         run: pip install z3-solver groq google-genai anthropic openrouter bandit ruff mypy
-
-      - name: Bouw & Verifieer ${{ matrix.spec_file }}
+      - name: Bouw, Verifieer & Draai Chaos QA op ${{ matrix.spec_file }}
         continue-on-error: true
         env:
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-        run: python factory/engine.py "${{ matrix.spec_file }}"
-
-      - name: Upload geverifieerd pakket naar Release Controller
+        run: |
+          python factory/engine.py "${{ matrix.spec_file }}"
+          python factory/chaos_qa.py
+      - name: Upload geverifieerd pakket
         uses: actions/upload-artifact@v4
         with:
           name: worker-output-${{ strategy.job-index }}
@@ -109,14 +99,11 @@ jobs:
             src/
             provenance/
           if-no-files-found: ignore
-
-  # 3. Centrale Release Controller & Projectmanager
-  release-controller:
+  integration-architect:
     needs: [discover-tasks, parallel-developers]
     if: always()
     runs-on: ubuntu-latest
     env:
-      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
       OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
       GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
@@ -125,39 +112,85 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: main
-
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-
-      - name: Installeer Z3 en AI SDK's
-        run: pip install z3-solver groq google-genai anthropic openrouter bandit ruff mypy
-
-      - name: Verzamel alle outputs van de parallelle workers
+      - name: Installeer AI SDK's
+        run: pip install groq google-genai anthropic openrouter
+      - name: Verzamel worker outputs
         uses: actions/download-artifact@v4
         with:
           pattern: worker-output-*
           merge-multiple: true
         continue-on-error: true
+      - name: Bouw Geïntegreerde Eindapplicaties (apps/)
+        run: timeout 90s python factory/integrator.py || echo "Integratie klaar"
+      - name: Upload Apps Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: apps-output
+          path: |
+            apps/
+            provenance/app_*_audit.json
+          if-no-files-found: ignore
 
-      - name: Zelf-herstellen en herkansen voor afgewezen specs
+  spec-evolution-auditor:
+    needs: [discover-tasks, parallel-developers]
+    if: always()
+    runs-on: ubuntu-latest
+    env:
+      GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+      OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Installeer Z3 & AI SDK's
+        run: pip install z3-solver groq google-genai anthropic openrouter bandit ruff mypy
+      - name: Verzamel worker outputs
+        uses: actions/download-artifact@v4
+        with:
+          pattern: worker-output-*
+          merge-multiple: true
+        continue-on-error: true
+      - name: Evolueer afgewezen specs naar volgende generatie
+        run: timeout 90s python factory/self_heal.py || echo "Evolutie klaar"
+      - name: Upload geëvolueerde specs
+        uses: actions/upload-artifact@v4
+        with:
+          name: evolved-specs
+          path: specs/
+          if-no-files-found: ignore
+  fast-release-merge:
+    needs: [integration-architect, spec-evolution-auditor]
+    if: always()
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Verzamel alle parallelle outputs
+        uses: actions/download-artifact@v4
+        with:
+          merge-multiple: true
+        continue-on-error: true
+      - name: Run incrementele Chaos QA & werk Dashboard bij
         run: |
-          timeout 2m python factory/self_heal.py || echo "Self-heal timeout"
-          timeout 3m python factory/engine.py || echo "Herkansing afgerond"
-
-      - name: Integration Architect - Bundel modules tot eindapplicaties (apps/)
-        run: python factory/integrator.py || echo "Integratie stap afgerond"
-
-      - name: Chaos QA Engineer - Mutation Testing op alle productiecode
-        run: python factory/chaos_qa.py || echo "Chaos QA afgerond"
-
-      - name: Werk CATALOG.md en Live Dashboard bij
-        run: |
+          python factory/chaos_qa.py
           python - << 'EOF'
           import glob, json, os
           regels = [
-              "# METIS Software Factory — Geverifieerde Module Catalogus\n",
-              "Alle onderstaande modules zijn formeel en functioneel geverifieerd door de METIS Release Gate.\n",
+              "# ASC-Core — Geverifieerde Module Catalogus\n",
               "| Module | Tier | Functie | Beschrijving | Audit Bewijs |",
               "| :--- | :---: | :--- | :--- | :--- |"
           ]
@@ -173,34 +206,23 @@ jobs:
               f.write("\n".join(regels) + "\n")
           EOF
           python factory/dashboard.py
-
-      - name: Invariant 3.2 - Batch Pull Request & Auto-Merge
+      - name: Fast Pull Request & Auto-Merge
         run: |
-          git config --global user.name "METIS Release Controller"
-          git config --global user.email "metis-bot@://github.com"
-          
+          git config --global user.name "ASC-Core Release Controller"
+          git config --global user.email "asc-bot@https://github.com"
           if [[ -n $(git status --porcelain) ]]; then
-            BRANCH_NAME="metis/batch-release-${{ github.run_number }}"
+            BRANCH_NAME="asc/batch-release-${{ github.run_number }}"
             git checkout -b "$BRANCH_NAME"
             git add -A
-            git commit -m "METIS Parallel Batch Release #${{ github.run_number }} [audit & auto-heal logged]" || echo "Niets te committen"
+            git commit -m "ASC-Core Parallel Release #${{ github.run_number }}" || echo "Niets te committen"
             git push -u origin "$BRANCH_NAME"
-            
-            PR_URL=$(gh pr create --base main --head "$BRANCH_NAME" \
-              --title "METIS Parallel Batch Release #${{ github.run_number }}" \
-              --body "Parallel gebouwd, gescand (Bandit/Ruff/Mypy/Z3) en zelf-hersteld door METIS.")
-            
+            PR_URL=$(gh pr create --base main --head "$BRANCH_NAME" --title "ASC-Core Release #${{ github.run_number }}" --body "Parallel gebouwd door ASC-Core.")
             gh pr merge "$PR_URL" --merge --delete-branch
-          else
-            echo "Geen nieuwe wijzigingen."
           fi
-
-      - name: Projectmanager - Sluit opgeloste Issues en afgeronde Epics
+      - name: Projectmanager - Sluit opgeloste Issues & Epics
         run: |
           python - << 'EOF'
           import os, glob, json, subprocess
-
-          # 1. Sluit alle individuele deeltaken & losse Issues die ADMITTED zijn
           for audit_pad in glob.glob("provenance/issue_*_audit.json"):
               with open(audit_pad, "r", encoding="utf-8") as f:
                   audit = json.load(f)
@@ -216,41 +238,15 @@ jobs:
               if os.path.exists(spec_pad):
                   with open(spec_pad, "r", encoding="utf-8") as sf:
                       fn = json.load(sf).get("function_name", tid)
-
-              besluit = audit.get("release_decision")
-              laatste = audit["attempts"][-1] if audit.get("attempts") else {}
-
-              if besluit == "ADMITTED":
-                  bericht = (
-                      f"### ✅ METIS Release Gate: ADMITTED\n\n"
-                      f"* **Gebouwd bestand:** `src/{fn}.py`\n"
-                      f"* **Bewijsrapport:** `provenance/{tid}_audit.json`\n"
-                      f"* **AI Generator:** `{laatste.get('model')}` (poging {laatste.get('poging')})\n"
-                      f"* **Provenance Hash:** `{audit.get('record_hash')}`\n"
-                  )
-                  subprocess.run(["gh", "issue", "comment", issue_num, "--body", bericht])
+              if audit.get("release_decision") == "ADMITTED":
+                  subprocess.run(["gh", "issue", "comment", issue_num, "--body", f"### ✅ ASC-Core Release Gate: ADMITTED\n* **Module:** `src/{fn}.py`\n* **Hash:** `{audit.get('record_hash')}`"])
                   subprocess.run(["gh", "issue", "close", issue_num])
-              else:
-                  bericht = (
-                      f"### ❌ METIS Release Gate: REJECTED\n\n"
-                      f"* **Laatste foutmelding:** `{laatste.get('details')}`\n"
-                      f"* **Audit log:** `provenance/{tid}_audit.json`\n"
-                  )
-                  subprocess.run(["gh", "issue", "comment", issue_num, "--body", bericht])
-                  subprocess.run(["gh", "issue", "edit", issue_num, "--add-label", "needs-spec-review"])
-
-          epics_res = subprocess.run(
-              ["gh", "issue", "list", "--state", "open", "--search", "[EPIC]", "--json", "number,title"],
-              capture_output=True, text=True
-          )
+          epics_res = subprocess.run(["gh", "issue", "list", "--state", "open", "--search", "[EPIC]", "--json", "number"], capture_output=True, text=True)
           if epics_res.returncode == 0 and epics_res.stdout.strip():
               for epic in json.loads(epics_res.stdout):
                   e_num = str(epic["number"])
-                  open_subs = subprocess.run(
-                      ["gh", "issue", "list", "--state", "open", "--search", f"[Epic #{e_num} - Deeltaak", "--json", "number"],
-                      capture_output=True, text=True
-                  )
+                  open_subs = subprocess.run(["gh", "issue", "list", "--state", "open", "--search", f"[Epic #{e_num} - Deeltaak", "--json", "number"], capture_output=True, text=True)
                   if open_subs.returncode == 0 and open_subs.stdout.strip() == "[]":
-                      subprocess.run(["gh", "issue", "comment", e_num, "--body", f"### 🎉 METIS Projectmanager: Epic #{e_num} Volledig Opgeleverd"])
+                      subprocess.run(["gh", "issue", "comment", e_num, "--body", f"### 🎉 ASC-Core Projectmanager: Epic #{e_num} Volledig Opgeleverd"])
                       subprocess.run(["gh", "issue", "close", e_num])
           EOF
