@@ -1,10 +1,10 @@
 name: ASC-Core 04 - System Integration Architect
 
 on:
-  push:
-    branches: [main]
-    paths:
-      - 'src/**'
+  workflow_run:
+    workflows: ["ASC-Core Stage 2 - Autonomous Software Factory"]
+    types:
+      - completed
   workflow_dispatch:
 
 permissions:
