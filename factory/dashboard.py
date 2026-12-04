@@ -12,6 +12,7 @@ def genereer_dashboard():
         with open(spec_pad, "r", encoding="utf-8") as f:
             spec = json.load(f)
         tid = spec.get("task_id")
+        fn_name = spec.get("function_name", tid)
         audit_pad = f"provenance/{tid}_audit.json"
         if not os.path.exists(audit_pad):
             continue
@@ -20,6 +21,18 @@ def genereer_dashboard():
                 audit = json.load(f)
         except Exception:
             continue
+
+        code_inhoud = ""
+        src_pad = f"src/{fn_name}.py"
+        if os.path.exists(src_pad):
+            with open(src_pad, "r", encoding="utf-8") as cf:
+                code_inhoud = cf.read()
+
+        assertions = spec.get("verification_assertions", [])
+        voorbeeld_aanroep = ""
+        if assertions:
+            eerste = assertions[0].replace("assert ", "").strip()
+            voorbeeld_aanroep = eerste.split("==")[0].strip()
 
         laatste_poging = audit["attempts"][-1] if audit.get("attempts") else {}
         q_gate = audit.get("quality_gate") or laatste_poging.get("devsecops_checks") or {}
@@ -34,7 +47,7 @@ def genereer_dashboard():
 
         modules.append({
             "task_id": tid,
-            "function_name": spec.get("function_name", "-"),
+            "function_name": fn_name,
             "tier": spec.get("criticality_tier", "S2"),
             "goal": html_lib.escape(spec.get("goal", "")),
             "status": audit.get("release_decision", "UNKNOWN"),
@@ -47,6 +60,8 @@ def genereer_dashboard():
             "mypy_ok": mypy_ok,
             "big_o": big_o,
             "exec_ms": exec_ms,
+            "code": code_inhoud,
+            "voorbeeld": voorbeeld_aanroep,
             "spec_hash": audit.get("spec_hash", "")[:14] + "...",
             "record_hash": audit.get("record_hash", "")[:14] + "...",
             "timestamp": audit.get("timestamp", "")[:19].replace("T", " ") + " UTC"
@@ -56,6 +71,8 @@ def genereer_dashboard():
     goedgekeurd = sum(1 for m in modules if m["status"] == "ADMITTED")
     a_ratings = sum(1 for m in modules if m["status"] == "ADMITTED" and m["rating"] == "A")
     bijgewerkt = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
+
+    modules_json = json.dumps({m["function_name"]: {"code": m["code"], "voorbeeld": m["voorbeeld"], "goal": m["goal"]} for m in modules if m["status"] == "ADMITTED"})
 
     rijen_html = ""
     for m in reversed(modules):
@@ -67,12 +84,13 @@ def genereer_dashboard():
         r_tag = '<span class="pill ok">Ruff ✓</span>' if m["ruff_ok"] else '<span class="pill fail">Ruff ✗</span>'
         m_tag = '<span class="pill ok">Mypy ✓</span>' if m["mypy_ok"] else '<span class="pill fail">Mypy ✗</span>'
         o_tag = f'<span class="pill perf">{m["big_o"]} · {m["exec_ms"]}ms</span>'
+        test_knop = f'<button class="run-btn" onclick="openRunner(\'{m["function_name"]}\')">▶ Test Live</button>' if m["status"] == "ADMITTED" and m["code"] else ""
 
         rijen_html += f"""
         <tr>
             <td><strong>{m['task_id']}</strong><br><small style="color:#94a3b8">{m['timestamp']}</small></td>
             <td><span class="tier">{m['tier']}</span></td>
-            <td><code>{m['function_name']}()</code></td>
+            <td><code>{m['function_name']}()</code><br><div style="margin-top:0.5rem">{test_knop}</div></td>
             <td>{m['goal']}</td>
             <td>
                 <div style="display:flex; align-items:center; gap:0.4rem; margin-bottom:0.35rem;">
@@ -91,7 +109,8 @@ def genereer_dashboard():
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>METIS Autonomous Software Factory — DevSecOps & Performance</title>
+    <title>METIS Autonomous Software Factory — Live App & Provenance</title>
+    <script src="https://jsdelivr.net"></script>
     <style>
         body {{ font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #0f172a; color: #f8fafc; margin: 0; padding: 2rem; }}
         .container {{ max-width: 1380px; margin: 0 auto; }}
@@ -112,6 +131,12 @@ def genereer_dashboard():
         .pill.fail {{ background: rgba(239, 68, 68, 0.15); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.3); }}
         .pill.perf {{ background: rgba(56, 189, 248, 0.15); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.3); }}
         .tier {{ background: #334155; color: #e2e8f0; padding: 0.2rem 0.5rem; border-radius: 0.35rem; font-weight: bold; font-size: 0.78rem; }}
+        .run-btn {{ background: #38bdf8; color: #020617; border: none; padding: 0.35rem 0.75rem; border-radius: 0.4rem; font-weight: 700; font-size: 0.78rem; cursor: pointer; }}
+        .run-btn:hover {{ background: #7dd3fc; }}
+        .modal {{ display: none; position: fixed; inset: 0; background: rgba(2, 6, 23, 0.85); z-index: 50; align-items: center; justify-content: center; padding: 1rem; }}
+        .modal-box {{ background: #1e293b; border: 1px solid #475569; border-radius: 0.75rem; max-width: 780px; width: 100%; padding: 1.5rem; }}
+        textarea, input {{ width: 100%; background: #0f172a; color: #f8fafc; border: 1px solid #334155; border-radius: 0.5rem; padding: 0.75rem; font-family: monospace; font-size: 0.85rem; box-sizing: border-box; }}
+        pre {{ background: #020617; color: #34d399; padding: 1rem; border-radius: 0.5rem; overflow-x: auto; font-size: 0.85rem; min-height: 3rem; }}
     </style>
 </head>
 <body>
@@ -119,7 +144,7 @@ def genereer_dashboard():
         <header>
             <div>
                 <h1>METIS Autonomous Software Factory</h1>
-                <p style="color:#94a3b8; margin:0.3rem 0 0 0;">DevSecOps, Big-O Performance & Verified Generation–Verification–Provenance Loop</p>
+                <p style="color:#94a3b8; margin:0.3rem 0 0 0;">DevSecOps, Big-O Performance & Live Interactive Python Sandbox</p>
             </div>
             <div style="color:#94a3b8; font-size:0.85rem;">Laatste update: <strong>{bijgewerkt}</strong></div>
         </header>
@@ -128,7 +153,7 @@ def genereer_dashboard():
             <div class="card"><h3>Geverifieerde Releases</h3><p style="color:#10b981">{goedgekeurd} / {totaal}</p></div>
             <div class="card"><h3>SonarQube A-Rating</h3><p style="color:#38bdf8">{a_ratings} Modules</p></div>
             <div class="card"><h3>Quality & Perf Gate</h3><p>Bandit · Ruff · Mypy · Z3 · Big-O</p></div>
-            <div class="card"><h3>Governance</h3><p>PR + SHA-256 Audit</p></div>
+            <div class="card"><h3>Browser Runtime</h3><p style="color:#38bdf8">Pyodide Live ✓</p></div>
         </div>
 
         <table>
@@ -136,24 +161,5 @@ def genereer_dashboard():
                 <tr>
                     <th>Taak ID</th>
                     <th>Tier</th>
-                    <th>Functie</th>
+                    <th>Functie & Live Test</th>
                     <th>Specificatie Doel</th>
-                    <th>Quality, Security & Big-O Gate</th>
-                    <th>Generator Model</th>
-                    <th>Provenance Hashes</th>
-                </tr>
-            </thead>
-            <tbody>
-                {rijen_html}
-            </tbody>
-        </table>
-    </div>
-</body>
-</html>
-"""
-    with open("docs/index.html", "w", encoding="utf-8") as f:
-        f.write(html)
-    print("SUCCESS: DevSecOps & Performance Dashboard gegenereerd op docs/index.html")
-
-if __name__ == "__main__":
-    genereer_dashboard()
