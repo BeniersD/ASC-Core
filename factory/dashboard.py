@@ -29,6 +29,8 @@ def genereer_dashboard():
         bandit_ok = q_gate.get("bandit_security", "PASS") == "PASS"
         ruff_ok = q_gate.get("ruff_quality", "PASS") == "PASS"
         mypy_ok = q_gate.get("mypy_types", "PASS") == "PASS"
+        big_o = q_gate.get("time_complexity", "O(1)")
+        exec_ms = q_gate.get("execution_ms", "-")
 
         modules.append({
             "task_id": tid,
@@ -43,6 +45,8 @@ def genereer_dashboard():
             "bandit_ok": bandit_ok,
             "ruff_ok": ruff_ok,
             "mypy_ok": mypy_ok,
+            "big_o": big_o,
+            "exec_ms": exec_ms,
             "spec_hash": audit.get("spec_hash", "")[:14] + "...",
             "record_hash": audit.get("record_hash", "")[:14] + "...",
             "timestamp": audit.get("timestamp", "")[:19].replace("T", " ") + " UTC"
@@ -62,6 +66,7 @@ def genereer_dashboard():
         b_tag = '<span class="pill ok">Bandit ✓</span>' if m["bandit_ok"] else '<span class="pill fail">Bandit ✗</span>'
         r_tag = '<span class="pill ok">Ruff ✓</span>' if m["ruff_ok"] else '<span class="pill fail">Ruff ✗</span>'
         m_tag = '<span class="pill ok">Mypy ✓</span>' if m["mypy_ok"] else '<span class="pill fail">Mypy ✗</span>'
+        o_tag = f'<span class="pill perf">{m["big_o"]} · {m["exec_ms"]}ms</span>'
 
         rijen_html += f"""
         <tr>
@@ -74,7 +79,7 @@ def genereer_dashboard():
                     <span class="rating-box" style="background:{r_kleur}" title="{m['review_tekst']}">{m['rating']}</span>
                     <span class="badge" style="background:{badge_kleur}">{m['status']}</span>
                 </div>
-                <div style="display:flex; gap:0.25rem; flex-wrap:wrap;">{b_tag}{r_tag}{m_tag}<span class="pill ok">Z3 ✓</span></div>
+                <div style="display:flex; gap:0.25rem; flex-wrap:wrap;">{b_tag}{r_tag}{m_tag}<span class="pill ok">Z3 ✓</span>{o_tag}</div>
             </td>
             <td><code>{m['model']}</code><br><small style="color:#94a3b8">Pogingen: {m['pogingen']}</small></td>
             <td><code title="Spec Hash">S: {m['spec_hash']}</code><br><code title="Record Hash">R: {m['record_hash']}</code></td>
@@ -86,10 +91,10 @@ def genereer_dashboard():
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>METIS Autonomous Software Factory — DevSecOps & Provenance</title>
+    <title>METIS Autonomous Software Factory — DevSecOps & Performance</title>
     <style>
         body {{ font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #0f172a; color: #f8fafc; margin: 0; padding: 2rem; }}
-        .container {{ max-width: 1320px; margin: 0 auto; }}
+        .container {{ max-width: 1380px; margin: 0 auto; }}
         header {{ display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #334155; padding-bottom: 1.5rem; margin-bottom: 2rem; flex-wrap: wrap; gap: 1rem; }}
         h1 {{ margin: 0; font-size: 1.8rem; color: #38bdf8; }}
         .stats {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; margin-bottom: 2rem; }}
@@ -105,6 +110,7 @@ def genereer_dashboard():
         .pill {{ padding: 0.12rem 0.4rem; border-radius: 0.25rem; font-size: 0.7rem; font-weight: 600; }}
         .pill.ok {{ background: rgba(16, 185, 129, 0.15); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.3); }}
         .pill.fail {{ background: rgba(239, 68, 68, 0.15); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.3); }}
+        .pill.perf {{ background: rgba(56, 189, 248, 0.15); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.3); }}
         .tier {{ background: #334155; color: #e2e8f0; padding: 0.2rem 0.5rem; border-radius: 0.35rem; font-weight: bold; font-size: 0.78rem; }}
     </style>
 </head>
@@ -113,7 +119,7 @@ def genereer_dashboard():
         <header>
             <div>
                 <h1>METIS Autonomous Software Factory</h1>
-                <p style="color:#94a3b8; margin:0.3rem 0 0 0;">DevSecOps & Verified Generation–Verification–Provenance Loop</p>
+                <p style="color:#94a3b8; margin:0.3rem 0 0 0;">DevSecOps, Big-O Performance & Verified Generation–Verification–Provenance Loop</p>
             </div>
             <div style="color:#94a3b8; font-size:0.85rem;">Laatste update: <strong>{bijgewerkt}</strong></div>
         </header>
@@ -121,7 +127,7 @@ def genereer_dashboard():
         <div class="stats">
             <div class="card"><h3>Geverifieerde Releases</h3><p style="color:#10b981">{goedgekeurd} / {totaal}</p></div>
             <div class="card"><h3>SonarQube A-Rating</h3><p style="color:#38bdf8">{a_ratings} Modules</p></div>
-            <div class="card"><h3>DevSecOps Gate</h3><p>Bandit · Ruff · Mypy · Z3</p></div>
+            <div class="card"><h3>Quality & Perf Gate</h3><p>Bandit · Ruff · Mypy · Z3 · Big-O</p></div>
             <div class="card"><h3>Governance</h3><p>PR + SHA-256 Audit</p></div>
         </div>
 
@@ -132,7 +138,7 @@ def genereer_dashboard():
                     <th>Tier</th>
                     <th>Functie</th>
                     <th>Specificatie Doel</th>
-                    <th>Quality & Security Gate</th>
+                    <th>Quality, Security & Big-O Gate</th>
                     <th>Generator Model</th>
                     <th>Provenance Hashes</th>
                 </tr>
@@ -147,7 +153,7 @@ def genereer_dashboard():
 """
     with open("docs/index.html", "w", encoding="utf-8") as f:
         f.write(html)
-    print("SUCCESS: DevSecOps Dashboard gegenereerd op docs/index.html")
+    print("SUCCESS: DevSecOps & Performance Dashboard gegenereerd op docs/index.html")
 
 if __name__ == "__main__":
     genereer_dashboard()
