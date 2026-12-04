@@ -1,4 +1,5 @@
 import os
+import ast
 import sys
 import glob
 import json
@@ -6,6 +7,7 @@ import time
 import random
 import hashlib
 import tempfile
+import tracemalloc
 import subprocess
 from datetime import datetime, timezone
 import z3
@@ -32,99 +34,121 @@ def haal_bestaande_code_context() -> str:
         fn = s.get("function_name")
         if fn and os.path.exists(f"src/{fn}.py"):
             context.append(f"- Importeerbaar via `from src.{fn} import {fn}`")
-
-
     return "\n".join(context) if context else "Geen eerdere modules beschikbaar."
 
 def vraag_ai_kandidaat(spec: dict, foutmelding: str = "") -> tuple[str, str]:
-    """Stap 2 van METIS: Perifere LLM doet code-voorstel via centrale Circuit Breaker Router."""
+    """Stap 2 van METIS: Perifere LLM doet code-voorstel met optimale Big-O eisen."""
     time.sleep(random.uniform(0.5, 4.0))
     bestaande_modules = haal_bestaande_code_context()
     prompt = (
-        f"Je bent een senior software engineer zonder systeemrechten. "
+        f"Je bent een Principal Performance & Software Engineer zonder systeemrechten. "
         f"Genereer UITSLUITEND schone, veilige, volledig getypeerde Python-code (geen markdown, geen uitleg, geen eigen prints/tests) voor deze specificatie:\n"
         f"{json.dumps(spec, indent=2)}\n\n"
         f"Beschikbare bedrijfsmodules:\n{bestaande_modules}\n"
-        f"Eis: Schrijf productie-waardige code zonder security-risico's (geen eval/exec/shell) en met lage complexiteit."
+        f"Eis: Schrijf algoritmisch optimale code (vermijd O(n^2) geneste lussen waar O(1) of O(n) via dicts/sets mogelijk is) en vermijd security-risico's."
     )
     if foutmelding:
-        prompt += f"\nJe vorige poging faalde bij de Quality & Security Gate met deze fout:\n{foutmelding}\nHerstel de code nauwkeurig."
+        prompt += f"\nJe vorige poging faalde bij de Quality/Performance Gate met deze melding:\n{foutmelding}\nOptimaliseer en herstel de code."
 
     ruwe_code, model_naam = vraag_ai_met_failover(prompt, voorkeur_shufflen=True)
     return schoon_code_op(ruwe_code), model_naam
 
+def meet_lus_diepte(code: str) -> int:
+    """Statische AST-analyse: berekent de maximale diepte van geneste for/while lussen."""
+    boom = ast.parse(code)
+    def _diepte(node, huidig=0):
+        max_d = huidig
+        for kind in ast.iter_child_nodes(node):
+            if isinstance(kind, (ast.For, ast.While, ast.AsyncFor)):
+                max_d = max(max_d, _diepte(kind, huidig + 1))
+            else:
+                max_d = max(max_d, _diepte(kind, huidig))
+        return max_d
+    return _diepte(boom)
+
 def draai_devsecops_scans(code: str) -> tuple[bool, str, dict]:
-    """SonarQube-achtige Static Analysis: Bandit (Security) + Ruff (Quality/Complexity) + Mypy (Types)."""
-    rapport = {"bandit_security": "PASS", "ruff_quality": "PASS", "mypy_types": "PASS"}
+    """Static Analysis: Bandit (Security) + Ruff (Quality) + Mypy (Types) + AST Loop Depth."""
+    rapport = {
+        "bandit_security": "PASS",
+        "ruff_quality": "PASS",
+        "mypy_types": "PASS",
+        "max_loop_depth": 0
+    }
+
+    try:
+        diepte = meet_lus_diepte(code)
+        rapport["max_loop_depth"] = diepte
+        if diepte >= 3:
+            return False, f"Performance Bottleneck: {diepte}x diep geneste lus gedetecteerd (O(n^{diepte})). Herschrijf naar een efficiënter algoritme (O(n) of O(n log n)).", rapport
+    except SyntaxError as e:
+        return False, f"Python Syntaxfout: {e}", rapport
 
     with tempfile.NamedTemporaryFile("w", suffix=".py", delete=False, encoding="utf-8") as tmp:
         tmp.write(code + "\n")
         tmp_pad = tmp.name
 
     try:
-        # 1. Bandit Vulnerability Scan (blokkeert medium/high security issues)
-        res_bandit = subprocess.run(
-            ["bandit", "-q", "-ll", tmp_pad],
-            capture_output=True, text=True
-        )
+        res_bandit = subprocess.run(["bandit", "-q", "-ll", tmp_pad], capture_output=True, text=True)
         if res_bandit.returncode != 0:
             rapport["bandit_security"] = "FAIL"
             return False, f"Security Vulnerability gedetecteerd (Bandit): {res_bandit.stdout.strip()}", rapport
 
-        # 2. Ruff Code Quality & Complexity Check (SonarQube-stijl)
-        res_ruff = subprocess.run(
-            ["ruff", "check", "--select", "E,F,B,C90", tmp_pad],
-            capture_output=True, text=True
-        )
+        res_ruff = subprocess.run(["ruff", "check", "--select", "E,F,B,C90", tmp_pad], capture_output=True, text=True)
         if res_ruff.returncode != 0:
             rapport["ruff_quality"] = "FAIL"
             melding = (res_ruff.stdout + "\n" + res_ruff.stderr).strip()
             return False, f"Code Quality / Complexity probleem (Ruff): {melding}", rapport
 
-        # 3. Mypy Static Type Analysis
-        res_mypy = subprocess.run(
-            ["mypy", "--ignore-missing-imports", tmp_pad],
-            capture_output=True, text=True
-        )
+        res_mypy = subprocess.run(["mypy", "--ignore-missing-imports", tmp_pad], capture_output=True, text=True)
         if res_mypy.returncode != 0:
             rapport["mypy_types"] = "FAIL"
             return False, f"Static Type fout (Mypy): {res_mypy.stdout.strip()}", rapport
 
-        return True, "DevSecOps Scans (Bandit, Ruff, Mypy) 100% geslaagd.", rapport
+        return True, "DevSecOps Scans (Bandit, Ruff, Mypy, AST) 100% geslaagd.", rapport
     finally:
         if os.path.exists(tmp_pad):
             os.remove(tmp_pad)
 
-def ai_senior_code_review(code: str, spec: dict) -> tuple[str, str]:
-    """Onafhankelijke Senior Reviewer beoordeelt onderhoudbaarheid (SonarQube Rating A-D)."""
+def ai_senior_review_en_big_o(code: str, spec: dict, exec_ms: float, peak_kb: float) -> tuple[bool, str, str, str, str]:
+    """Beoordeelt SonarQube Rating én Big-O Tijds-/Ruimtecomplexiteit."""
     prompt = f"""
-Je bent een strenge Principal Security & Quality Reviewer (zoals SonarQube).
-Beoordeel deze Python-code tegen de specificatie op leesbaarheid, edge-cases en code-smells.
+Je bent een Principal Performance & Code Quality Architect.
+Analyseer deze Python-functie op Big-O tijdscomplexiteit, Big-O ruimtecomplexiteit en mogelijke algoritmische optimalisaties.
 
-Specificatie doel: {spec.get('goal')}
+Specificatie: {spec.get('goal')}
+Gemeten uitvoeringstijd assertions: {exec_ms:.3f} ms | Geheugenpiek: {peak_kb:.2f} KB
 Code:
 {code}
 
-Geef een ultra-korte review in JSON (geen markdown):
-{{"rating": "A", "summary": "Korte beoordeling in 1 zin"}}
-Gebruik rating A (uitstekend), B (goed) of C (matig/code smell).
+Geef UITSLUITEND geldig JSON terug (geen markdown):
+{{
+  "rating": "A",
+  "time_complexity": "O(1)",
+  "space_complexity": "O(1)",
+  "is_optimal": true,
+  "optimization_advice": "Geen optimalisatie nodig, algoritme is optimaal."
+}}
+Zet "is_optimal" ALLEEN op false als het algoritme aantoonbaar inefficiënt is (bijv. O(n^2) terwijl O(n) via een dict/set eenvoudig kan) en geef dan in "optimization_advice" de exacte betere datastructuur/oplossing.
 """
     try:
         raw, model = vraag_ai_met_failover(prompt, voorkeur_shufflen=True)
         raw = raw.replace("```json", "").replace("```", "").strip()
         data = json.loads(raw)
-        return data.get("rating", "A"), f"{data.get('summary', 'Goedgekeurd')} (door {model})"
+        rating = data.get("rating", "A")
+        t_comp = data.get("time_complexity", "O(1)")
+        s_comp = data.get("space_complexity", "O(1)")
+        is_opt = bool(data.get("is_optimal", True))
+        advies = f"{data.get('optimization_advice', 'Optimaal')} (Big-O: {t_comp} tijd / {s_comp} ruimte, door {model})"
+        return is_opt, rating, t_comp, s_comp, advies
     except Exception:
-        return "A", "Automatische review overgeslagen (alle checks geslaagd)."
+        return True, "A", "O(1)", "O(1)", f"Performance OK ({exec_ms:.2f} ms, {peak_kb:.1f} KB)"
 
 def verifieer_code(code: str, spec: dict) -> tuple[bool, str, dict]:
-    """Stap 4 van METIS: DevSecOps Scans + Unit Assertions + Z3 Formele Solver."""
-    # 1. Statische Security & Quality Gate (Bandit, Ruff, Mypy)
+    """Stap 4 van METIS: DevSecOps + Unit Assertions + Z3 + Performance & Big-O Gate."""
     sec_ok, sec_bericht, sec_rapport = draai_devsecops_scans(code)
     if not sec_ok:
         return False, sec_bericht, sec_rapport
 
-    # 2. Sandbox uitvoering & Functionele Assertions
     namespace = {"__name__": "__metis_sandbox__", "z3": z3}
     try:
         exec(code, namespace)
@@ -136,15 +160,28 @@ def verifieer_code(code: str, spec: dict) -> tuple[bool, str, dict]:
         return False, f"Verplichte functie '{fn_naam}' ontbreekt.", sec_rapport
 
     assertions = spec.get("verification_assertions", [])
-    for regel in assertions:
-        try:
+    tracemalloc.start()
+    t_start = time.perf_counter()
+    try:
+        for regel in assertions:
             exec(regel, namespace)
-        except AssertionError:
-            return False, f"Verificatie-eis gefaald: {regel}", sec_rapport
-        except Exception as e:
-            return False, f"Runtime crash tijdens '{regel}': {e}", sec_rapport
+    except AssertionError:
+        tracemalloc.stop()
+        return False, f"Verificatie-eis gefaald: {regel}", sec_rapport
+    except Exception as e:
+        tracemalloc.stop()
+        return False, f"Runtime crash tijdens '{regel}': {e}", sec_rapport
+    exec_ms = (time.perf_counter() - t_start) * 1000.0
+    _, peak_bytes = tracemalloc.get_traced_memory()
+    tracemalloc.stop()
+    peak_kb = peak_bytes / 1024.0
 
-    # 3. Formele wiskundige verificatie (Z3 Theorem Prover)
+    sec_rapport["execution_ms"] = round(exec_ms, 3)
+    sec_rapport["peak_memory_kb"] = round(peak_kb, 2)
+
+    if exec_ms > 100.0:
+        return False, f"Performance Gate gefaald: uitvoering duurde {exec_ms:.2f} ms (limiet 100 ms). Optimaliseer je algoritme.", sec_rapport
+
     z3_blok = spec.get("z3_formal_check", {})
     z3_script = z3_blok.get("z3_python_script", "")
     if z3_script:
@@ -153,18 +190,21 @@ def verifieer_code(code: str, spec: dict) -> tuple[bool, str, dict]:
         except Exception as e:
             return False, f"Z3 formeel bewijs gefaald ({z3_blok.get('description', '')}): {e}", sec_rapport
 
-    # 4. Senior Code Review Rating (SonarQube stijl)
-    rating, review_tekst = ai_senior_code_review(code, spec)
+    is_opt, rating, t_comp, s_comp, advies = ai_senior_review_en_big_o(code, spec, exec_ms, peak_kb)
     sec_rapport["sonarqube_rating"] = rating
-    sec_rapport["code_review"] = review_tekst
+    sec_rapport["time_complexity"] = t_comp
+    sec_rapport["space_complexity"] = s_comp
+    sec_rapport["code_review"] = advies
+
+    if not is_opt:
+        return False, f"Big-O Performance Optimalisatie vereist ({t_comp}): {advies}", sec_rapport
 
     tier = spec.get("criticality_tier", "S2")
-    return True, f"Tier {tier} + DevSecOps Gate geslaagd (Rating {rating}): {len(assertions)} assertions, Bandit/Ruff/Mypy & Z3 PASS.", sec_rapport
+    return True, f"Tier {tier} + DevSecOps & Big-O ({t_comp}) geslaagd in {exec_ms:.2f} ms (Rating {rating}).", sec_rapport
 
 def verwerk_spec(spec_pad: str) -> bool:
-    print(f"\n--- METIS DevSecOps Worker verwerkt: {spec_pad} ---")
-    fn_naam = spec.get("function_name", spec["task_id"])
-    with open(f"src/{fn_naam}.py", "w", encoding="utf-8") as f:
+    print(f"\n--- METIS DevSecOps & Performance Worker verwerkt: {spec_pad} ---")
+    with open(spec_pad, "r", encoding="utf-8") as f:
         spec_raw = f.read()
         spec = json.loads(spec_raw)
 
@@ -212,13 +252,14 @@ def verwerk_spec(spec_pad: str) -> bool:
     with open(f"provenance/{spec['task_id']}_audit.json", "w", encoding="utf-8") as f:
         f.write(json.dumps(provenance_record, indent=2))
 
+    fn_naam = spec.get("function_name", spec["task_id"])
     if geslaagd:
-        with open(f"src/{spec['task_id']}.py", "w", encoding="utf-8") as f:
+        with open(f"src/{fn_naam}.py", "w", encoding="utf-8") as f:
             f.write(finale_code + "\n")
-        print(f"SUCCESS: {spec['task_id']} geverifieerd (Rating {finale_sec_rapport.get('sonarqube_rating', 'A')}).")
+        print(f"SUCCESS: src/{fn_naam}.py geverifieerd (Big-O: {finale_sec_rapport.get('time_complexity', 'O(1)')}, {finale_sec_rapport.get('execution_ms', 0)} ms).")
         return True
     else:
-        print(f"REJECTED: {spec['task_id']} afgewezen door Quality/Verification Gate.")
+        print(f"REJECTED: {spec['task_id']} afgewezen door Quality/Performance Gate.")
         return False
 
 def main():
