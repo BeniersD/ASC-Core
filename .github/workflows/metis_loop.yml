@@ -206,6 +206,9 @@ jobs:
               f.write("\n".join(regels) + "\n")
           EOF
           python factory/dashboard.py
+          python factory/knowledge_graph.py
+          python factory/deployer.py
+          
       - name: Fast Pull Request & Auto-Merge
         run: |
           git config --global user.name "ASC-Core Release Controller"
