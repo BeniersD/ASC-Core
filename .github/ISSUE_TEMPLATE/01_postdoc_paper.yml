@@ -1,0 +1,13 @@
+name: "📚 Postdoc Scientific Paper (LaTeX + PDF)"
+description: "Laat 10 parallelle Postdoc-onderzoekers een volledig academisch manuscript (~40 pagina's) schrijven en compileren."
+title: "[PAPER] "
+labels: ["academic-press"]
+body:
+  - type: textarea
+    id: research_scope
+    attributes:
+      label: "Onderzoeksvraag, Wiskundig Kader & Doelstellingen"
+      description: "Beschrijf het wetenschappelijke vraagstuk, de gewenste theorema's/bewijzen en complexiteitsgrenzen."
+      placeholder: "Investigate formal verification combined with stochastic optimization..."
+    validations:
+      required: true
