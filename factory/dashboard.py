@@ -80,7 +80,8 @@ def genereer_dashboard():
         research_cards += f'<div class="card"><span class="badge" style="background:#a78bfa">R&D DOSSIER</span><h4 style="margin:0.5rem 0 0.3rem 0">{html_lib.escape(eerste_regel)}</h4><p style="font-size:0.82rem;color:#94a3b8;font-weight:normal">Archief: <code>research/{naam}</code></p></div>'
     if not research_cards:
         research_cards = '<div class="card"><p style="font-size:0.9rem;color:#94a3b8;font-weight:normal">Open een Issue met <code>[RESEARCH]</code> in de titel om te starten.</p></div>'
-        papers_cards = ""
+    
+    papers_cards = ""
     for tex_pad in sorted(glob.glob("papers/paper_*.tex")):
         base = os.path.basename(tex_pad).replace(".tex", "")
         pdf_pad = f"papers/{base}.pdf"
