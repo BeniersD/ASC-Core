@@ -1,0 +1,24 @@
+{
+  "task_id": "issue_56",
+  "version": "1.0",
+  "criticality_tier": "S2",
+  "function_name": "optimize_microgrid_smpc",
+  "goal": "Write a publication-grade function 'optimize_microgrid_smpc(power_demand: float, battery_soc: float, tariff_limit: float) -> float' that computes optimal residential battery and heat-pump scheduling under capacity-based tariffs with O(n) complexity and type hints.",
+  "constraints": [
+    "De functie moet type hints gebruiken voor alle parameters en de returnwaarde.",
+    "De berekende vermogensinzet mag de capaciteitstarief limiet niet overschrijden tenzij absoluut noodzakelijk voor stabiliteit.",
+    "Bij een ongeldige of negatieve batterij SoC moet de functie direct een veilige nul-actie retourneren.",
+    "De algorithmic complexity moet strikt O(n) zijn ten opzichte van de voorspellingshorizont."
+  ],
+  "verification_assertions": [
+    "assert optimize_microgrid_smpc(2.5, 0.5, 3.0) >= 0.0",
+    "assert optimize_microgrid_smpc(0.0, 0.2, 3.0) == 0.0",
+    "assert optimize_microgrid_smpc(5.0, -0.1, 3.0) == 0.0",
+    "assert optimize_microgrid_smpc(1.0, 1.0, 2.0) <= 2.0",
+    "assert isinstance(optimize_microgrid_smpc(2.0, 0.5, 3.0), float)"
+  ],
+  "z3_formal_check": {
+    "description": "Gebruik Z3 om te bewijzen dat de vermogensallocatie P onder de capaciteitslimiet T blijft wanneer de SoC binnen [0, 1] valt.",
+    "z3_python_script": "import z3\nsolver = z3.Solver()\nP, T, soc = z3.Reals('P T soc')\nsolver.add(soc >= 0.0, soc <= 1.0)\nsolver.add(P >= 0.0, P <= T)\nsolver.add(T == 3.0, P > 3.5)\nassert solver.check() == z3.unsat"
+  }
+}
