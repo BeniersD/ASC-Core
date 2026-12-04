@@ -2,7 +2,7 @@ name: ASC-Core Projectmanager (Issues & Epics Sync)
 
 on:
   workflow_run:
-    workflows: ["ASC-Core Stage 2 - Autonomous Software Factory"]
+    workflows: ["ASC-Core Stage 2 - Autonomous Software Factory", "ASC-Core Postdoc Scientific LaTeX Division"]
     types:
       - completed
   workflow_dispatch:
