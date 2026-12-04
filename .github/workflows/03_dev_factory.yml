@@ -48,6 +48,7 @@ jobs:
           if [[ -n $(git status --porcelain) ]]; then
             git add -A
             git commit -m "ASC-Core Auto-Heal: specs bijgewerkt" || echo "Niets te committen"
+            git pull --rebase origin main || true
             git push
           fi
       - id: find
