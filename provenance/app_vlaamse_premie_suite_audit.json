@@ -1,0 +1,12 @@
+{
+  "timestamp": "2026-12-04T20:27:48.397768+00:00",
+  "suite_name": "vlaamse_premie_suite",
+  "title": "Vlaamse Premie & Fietsvergoeding Suite",
+  "included_functions": [
+    "bereken_mijnverbouwpremie_warmtepomp",
+    "bereken_fietsvergoeding"
+  ],
+  "architect_model": "openrouter/nvidia/nemotron-3.5-lightning:free",
+  "integration_status": "VERIFIED",
+  "app_hash": "16cfcee25337d161664c5ed7f6517f906d72d0f678383e23cc7f4f4c701cb5d3"
+}

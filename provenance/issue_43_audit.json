@@ -18,7 +18,7 @@
     "code_review": "Geen optimalisatie nodig, algoritme is optimaal. (Big-O: O(1) tijd / O(1) ruimte, door groq/openai/gpt-oss-120b)",
     "mutation_score_pct": 25.0,
     "mutants_killed": "1/4",
-    "chaos_qa_timestamp": "2026-12-04T20:13:24.521242+00:00"
+    "chaos_qa_timestamp": "2026-12-04T20:27:53.941574+00:00"
   },
   "attempts": [
     {

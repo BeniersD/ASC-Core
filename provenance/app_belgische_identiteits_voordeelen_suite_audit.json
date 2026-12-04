@@ -1,0 +1,13 @@
+{
+  "timestamp": "2026-12-04T20:27:48.396962+00:00",
+  "suite_name": "belgische_identiteits_voordeelen_suite",
+  "title": "Belgische Identiteits- & Voordeelen Suite",
+  "included_functions": [
+    "valideer_rijksregisternummer",
+    "valideer_iban",
+    "valideer_ean_code"
+  ],
+  "architect_model": "openrouter/nvidia/nemotron-3.5-lightning:free",
+  "integration_status": "VERIFIED",
+  "app_hash": "bc8001fb074e5c1701ca85a6866c32eb6147872717f7fe17e1f02b7b42c7d82b"
+}
