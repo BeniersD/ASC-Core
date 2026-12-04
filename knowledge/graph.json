@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-04T23:40:28.148442+00:00",
+  "updated_at": "2026-12-04T23:41:04.029870+00:00",
   "software_modules": [
     {
       "function_name": "bereken_btw",
@@ -227,5 +227,5 @@
       "title": "Formal Verification and Stochastic Model Predictive Control for Residential Multi-Energy Microgrids under Capacity Tariffs"
     }
   ],
-  "knowledge_hash": "c31ec55520df4697091aed446050f1eaf5a0c32795ba97df8c65e51781c7b5e7"
+  "knowledge_hash": "ae06c17317fa8fe0884f9771c851e0be9ce461446c955296b3cd03caf7f1a4ae"
 }
