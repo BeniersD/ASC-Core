@@ -7,6 +7,12 @@ on:
       - 'src/**'
   workflow_dispatch:
 
+permissions:
+  contents: write
+  issues: write
+  pull-requests: write
+  models: read
+
 jobs:
   integrate-suites:
     runs-on: ubuntu-latest
