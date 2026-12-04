@@ -145,6 +145,9 @@ jobs:
           timeout 2m python factory/self_heal.py || echo "Self-heal timeout"
           timeout 3m python factory/engine.py || echo "Herkansing afgerond"
 
+      - name: Integration Architect - Bundel modules tot eindapplicaties (apps/)
+        run: python factory/integrator.py || echo "Integratie stap afgerond"
+
       - name: Werk CATALOG.md en Live Dashboard bij
         run: |
           python - << 'EOF'
