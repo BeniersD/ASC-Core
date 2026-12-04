@@ -1,0 +1,13 @@
+name: "🔬 Scientific R&D Study & Prototype"
+description: "Laat de Research Agent een onderzoeksdossier (research/) opstellen en direct vertalen naar geverifieerde Python-modules."
+title: "[RESEARCH] "
+labels: ["rd-research"]
+body:
+  - type: textarea
+    id: problem_statement
+    attributes:
+      label: "Onderzoeksvraag & Te bouwen R&D Modules"
+      description: "Welke formules, standaarden of algoritmen moeten onderzocht en omgezet worden naar code?"
+      placeholder: "Onderzoek de optimale algoritmen voor..."
+    validations:
+      required: true
