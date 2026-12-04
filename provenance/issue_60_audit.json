@@ -1,0 +1,51 @@
+{
+  "timestamp": "2026-12-04T22:08:13.694091+00:00",
+  "task_id": "issue_60",
+  "criticality_tier": "S2",
+  "spec_file": "specs/issue_60.json",
+  "spec_hash": "5143f3a44632f6217fa14e69989620b1c5a0ff30f9aa6d533f45e3d9a1007bbf",
+  "release_decision": "REJECTED",
+  "quality_gate": {},
+  "attempts": [
+    {
+      "poging": 1,
+      "model": "google/gemini-3.5-flash-lite",
+      "code_hash": "a15a7ddb9cb51d1cb81374c5bfc45809a96b7d49d1f9d313e9097f94435e1759",
+      "verificatie_status": "fail",
+      "devsecops_checks": {
+        "bandit_security": "PASS",
+        "ruff_quality": "FAIL",
+        "mypy_types": "PASS",
+        "max_loop_depth": 1
+      },
+      "details": "Code Quality / Complexity probleem (Ruff): B905 `zip()` without an explicit `strict=` parameter\n  --> /tmp/tmp28ummul4.py:15:57\n   |\n13 |     max_peak_kw: float = 0.0\n14 |     \n15 |     for (discharge_power, charge_power), solar, base in zip(schedule, solar_forecast, base_load):\n   |                                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n16 |         effective_discharge = max(0.0, discharge_power)\n17 |         effective_charge = max(0.0, charge_power)\n   |\nhelp: Add explicit value for parameter `strict=`\n   |\n14 |     \n   -     for (discharge_power, charge_power), solar, base in zip(schedule, solar_forecast, base_load):\n15 +     for (discharge_power, charge_power), solar, base in zip(schedule, solar_forecast, base_load, strict=False):\n16 |         effective_discharge = max(0.0, discharge_power)\n   |\nnote: This is an unsafe fix and may change runtime behavior\n\nFound 1 error.\n1 unsafe fix available with `--fix --unsafe-fixes`."
+    },
+    {
+      "poging": 2,
+      "model": "groq/openai/gpt-oss-20b",
+      "code_hash": "ac816d210607a5e3ecc2040d98510e96ea9b93ee5f1de38217e3a89a610b67bb",
+      "verificatie_status": "fail",
+      "devsecops_checks": {
+        "bandit_security": "PASS",
+        "ruff_quality": "PASS",
+        "mypy_types": "PASS",
+        "max_loop_depth": 1
+      },
+      "details": "Verificatie-eis gefaald: assert simulate_peak_shaving([(1.0, 2.0)], [50.0], [30.0], interval_minutes=15)[0] > 0.0"
+    },
+    {
+      "poging": 3,
+      "model": "groq/openai/gpt-oss-20b",
+      "code_hash": "acc407cc7e7d6f95959f95c08e29c6d48a46703dbc1c6b059b92c37376112e24",
+      "verificatie_status": "fail",
+      "devsecops_checks": {
+        "bandit_security": "PASS",
+        "ruff_quality": "FAIL",
+        "mypy_types": "PASS",
+        "max_loop_depth": 1
+      },
+      "details": "Code Quality / Complexity probleem (Ruff): F401 [*] `typing.Iterable` imported but unused\n --> /tmp/tmpgq2u7ggj.py:1:43\n  |\n1 | from typing import List, Tuple, Sequence, Iterable, Any\n  |                                           ^^^^^^^^\n2 |\n3 | def simulate_peak_shaving(\n  |\nhelp: Remove unused import\n  |\n  - from typing import List, Tuple, Sequence, Iterable, Any\n1 + from typing import List, Tuple, Sequence\n2 |\n  |\n\nF401 [*] `typing.Any` imported but unused\n --> /tmp/tmpgq2u7ggj.py:1:53\n  |\n1 | from typing import List, Tuple, Sequence, Iterable, Any\n  |                                                     ^^^\n2 |\n3 | def simulate_peak_shaving(\n  |\nhelp: Remove unused import\n  |\n  - from typing import List, Tuple, Sequence, Iterable, Any\n1 + from typing import List, Tuple, Sequence\n2 |\n  |\n\nB905 `zip()` without an explicit `strict=` parameter\n  --> /tmp/tmpgq2u7ggj.py:36:37\n   |\n34 |     max_peak_kw: float = 0.0\n35 |\n36 |     for sched_tuple, solar, base in zip(schedule, solar_forecast, base_load):\n   |                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n37 |         # Som van tuple-elementen\n38 |         sched_sum: float = sum(sched_tuple)\n   |\nhelp: Add explicit value for parameter `strict=`\n   |\n35 |\n   -     for sched_tuple, solar, base in zip(schedule, solar_forecast, base_load):\n36 +     for sched_tuple, solar, base in zip(schedule, solar_forecast, base_load, strict=False):\n37 |         # Som van tuple-elementen\n   |\nnote: This is an unsafe fix and may change runtime behavior\n\nFound 3 errors.\n[*] 2 fixable with `--fix` (1 unsafe fix available with `--fix --unsafe-fixes`)."
+    }
+  ],
+  "record_hash": "305460e827c629b3c86c0c26fe4a0cc1163fa78e6f505955a05e78947c4830de"
+}
