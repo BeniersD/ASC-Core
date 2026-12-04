@@ -1,0 +1,58 @@
+{
+  "timestamp": "2026-12-04T22:07:56.180049+00:00",
+  "task_id": "issue_61",
+  "criticality_tier": "S2",
+  "spec_file": "specs/issue_61.json",
+  "spec_hash": "4e25efa087162f146d537d5f7bf1f3bbf4fad1f58a2e00ecfdc742f5d24b9dea",
+  "release_decision": "ADMITTED",
+  "quality_gate": {
+    "bandit_security": "PASS",
+    "ruff_quality": "PASS",
+    "mypy_types": "PASS",
+    "max_loop_depth": 1,
+    "execution_ms": 11.856,
+    "peak_memory_kb": 33.63,
+    "sonarqube_rating": "A",
+    "time_complexity": "O(N)",
+    "space_complexity": "O(N)",
+    "code_review": "Geen optimalisatie nodig, algoritme is optimaal voor het genereren van een Z3-constraint model van lineaire grootte. (Big-O: O(N) tijd / O(N) ruimte, door google/gemini-3.5-flash-lite)",
+    "mutation_score_pct": 11.1,
+    "mutants_killed": "1/9",
+    "chaos_qa_timestamp": "2026-12-04T22:07:56.594259+00:00"
+  },
+  "attempts": [
+    {
+      "poging": 1,
+      "model": "groq/openai/gpt-oss-120b",
+      "code_hash": "a7cde7c73c94fe7741083bdbe5d946299abe0fcc38f7334437aea47b568431a2",
+      "verificatie_status": "fail",
+      "devsecops_checks": {
+        "bandit_security": "PASS",
+        "ruff_quality": "FAIL",
+        "mypy_types": "PASS",
+        "max_loop_depth": 1
+      },
+      "details": "Code Quality / Complexity probleem (Ruff): C901 `verify_schedule_with_z3` is too complex (11 > 10)\n --> /tmp/tmp8uzweudm.py:6:5\n  |\n6 | def verify_schedule_with_z3(\n  |     ^^^^^^^^^^^^^^^^^^^^^^^\n7 |     schedule: List[Tuple[float, float]],\n8 |     capacity_kwh: float,\n  |\n\nFound 1 error."
+    },
+    {
+      "poging": 2,
+      "model": "groq/openai/gpt-oss-20b",
+      "code_hash": "8567a291d284bf76d680520eab1b1cb5836cd1c40bb1728949b4b5ebe4420cbf",
+      "verificatie_status": "pass",
+      "devsecops_checks": {
+        "bandit_security": "PASS",
+        "ruff_quality": "PASS",
+        "mypy_types": "PASS",
+        "max_loop_depth": 1,
+        "execution_ms": 11.856,
+        "peak_memory_kb": 33.63,
+        "sonarqube_rating": "A",
+        "time_complexity": "O(N)",
+        "space_complexity": "O(N)",
+        "code_review": "Geen optimalisatie nodig, algoritme is optimaal voor het genereren van een Z3-constraint model van lineaire grootte. (Big-O: O(N) tijd / O(N) ruimte, door google/gemini-3.5-flash-lite)"
+      },
+      "details": "Tier S2 + DevSecOps & Big-O (O(N)) geslaagd in 11.86 ms (Rating A)."
+    }
+  ],
+  "record_hash": "b26cfb72ae411f560fa441d228ec60e0c3ff860c435dfe375e68f3b1a3417212"
+}
