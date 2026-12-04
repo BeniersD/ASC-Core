@@ -163,3 +163,80 @@ def genereer_dashboard():
                     <th>Tier</th>
                     <th>Functie & Live Test</th>
                     <th>Specificatie Doel</th>
+                    <th>Quality, Security & Big-O Gate</th>
+                    <th>Generator Model</th>
+                    <th>Provenance Hashes</th>
+                </tr>
+            </thead>
+            <tbody>
+                {rijen_html}
+            </tbody>
+        </table>
+    </div>
+
+    <div id="runnerModal" class="modal">
+        <div class="modal-box">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem;">
+                <h2 id="modalTitle" style="margin:0; color:#38bdf8;">Live Python Sandbox</h2>
+                <button onclick="closeRunner()" style="background:transparent; border:none; color:#94a3b8; font-size:1.4rem; cursor:pointer;">✕</button>
+            </div>
+            <p id="modalGoal" style="color:#cbd5e1; font-size:0.9rem; margin-bottom:1rem;"></p>
+            <label style="display:block; font-size:0.8rem; color:#94a3b8; margin-bottom:0.35rem;">Geverifieerde Python Broncode (alleen-lezen):</label>
+            <textarea id="modalCode" rows="8" readonly style="margin-bottom:1rem;"></textarea>
+            <label style="display:block; font-size:0.8rem; color:#94a3b8; margin-bottom:0.35rem;">Functie-aanroep (pas gerust de getallen/parameters aan):</label>
+            <input id="modalCall" type="text" style="margin-bottom:1rem;" />
+            <button class="run-btn" style="padding:0.6rem 1.2rem; font-size:0.9rem;" onclick="runPythonLive()">▶ Voer uit in Browser</button>
+            <label style="display:block; font-size:0.8rem; color:#94a3b8; margin:1rem 0 0.35rem 0;">Resultaat:</label>
+            <pre id="modalOutput">Klik op 'Voer uit in Browser'...</pre>
+        </div>
+    </div>
+
+    <script>
+        const MODULES = {modules_json};
+        let pyodideInstance = null;
+
+        function openRunner(fnName) {{
+            const mod = MODULES[fnName];
+            if (!mod) return;
+            document.getElementById('modalTitle').innerText = fnName + '()';
+            document.getElementById('modalGoal').innerText = mod.goal;
+            document.getElementById('modalCode').value = mod.code;
+            document.getElementById('modalCall').value = mod.voorbeeld || (fnName + '()');
+            document.getElementById('modalOutput').innerText = 'Klaar om uit te voeren...';
+            document.getElementById('runnerModal').style.display = 'flex';
+        }}
+
+        function closeRunner() {{
+            document.getElementById('runnerModal').style.display = 'none';
+        }}
+
+        async function runPythonLive() {{
+            const out = document.getElementById('modalOutput');
+            out.style.color = '#38bdf8';
+            out.innerText = 'Python runtime laden in browser (eenmalig ~2 sec)...';
+            try {{
+                if (!pyodideInstance) {{
+                    pyodideInstance = await loadPyodide();
+                }}
+                const code = document.getElementById('modalCode').value;
+                const callExpr = document.getElementById('modalCall').value;
+                const fullScript = code + "\\nimport json\\n_res = " + callExpr + "\\nrepr(_res)";
+                const result = await pyodideInstance.runPythonAsync(fullScript);
+                out.style.color = '#34d399';
+                out.innerText = result;
+            }} catch (err) {{
+                out.style.color = '#f87171';
+                out.innerText = 'Fout: ' + err;
+            }}
+        }}
+    </script>
+</body>
+</html>
+"""
+    with open("docs/index.html", "w", encoding="utf-8") as f:
+        f.write(html)
+    print("SUCCESS: Interactief Pyodide Dashboard gegenereerd op docs/index.html")
+
+if __name__ == "__main__":
+    genereer_dashboard()
+
