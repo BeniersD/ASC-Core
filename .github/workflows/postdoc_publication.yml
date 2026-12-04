@@ -1,0 +1,110 @@
+name: ASC-Core Postdoc Scientific LaTeX Division
+
+on:
+  issues:
+    types: [opened]
+
+jobs:
+  # 1. Principal Investigator ontwerpt de 10-hoofdstukken structuur & BibTeX
+  principal-investigator:
+    if: contains(github.event.issue.title, '[PAPER]')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Installeer AI SDK's
+        run: pip install groq google-genai anthropic openrouter
+      - name: Ontwerp 40-pagina Postdoc Outline & BibTeX
+        env:
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          ISSUE_TITLE: ${{ github.event.issue.title }}
+          ISSUE_BODY: ${{ github.event.issue.body }}
+        run: python factory/postdoc_writer.py plan "${{ github.event.issue.number }}"
+      - name: Upload Paper Plan
+        uses: actions/upload-artifact@v4
+        with:
+          name: paper-plan-${{ github.event.issue.number }}
+          path: papers/work_${{ github.event.issue.number }}/
+
+  # 2. 10 Parallelle Postdoc Onderzoekers schrijven tegelijk alle 10 hoofdstukken!
+  postdoc-writers:
+    needs: principal-investigator
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      max-parallel: 10
+      matrix:
+        section_idx: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Installeer AI SDK's
+        run: pip install groq google-genai anthropic openrouter
+      - name: Download Paper Plan
+        uses: actions/download-artifact@v4
+        with:
+          name: paper-plan-${{ github.event.issue.number }}
+          path: papers/work_${{ github.event.issue.number }}/
+      - name: Schrijf Hoofdstuk ${{ matrix.section_idx }} op Postdoc-niveau (LaTeX)
+        env:
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: python factory/postdoc_writer.py section "${{ github.event.issue.number }}" "${{ matrix.section_idx }}"
+      - name: Upload Hoofdstuk Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: paper-sec-${{ matrix.section_idx }}
+          path: papers/work_${{ github.event.issue.number }}/sec_*.tex
+
+  # 3. Eindredactie, LaTeX-to-PDF Compilatie & Publicatie
+  latex-publisher:
+    needs: [principal-investigator, postdoc-writers]
+    if: always()
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Download Plan & Alle 10 Hoofdstukken
+        uses: actions/download-artifact@v4
+        with:
+          merge-multiple: true
+          path: papers/work_${{ github.event.issue.number }}/
+      - name: Assembleer Master LaTeX Manuscript (.tex)
+        run: python factory/postdoc_writer.py assemble "${{ github.event.issue.number }}"
+      - name: Installeer TeX Live & Compileer LaTeX naar PDF
+        continue-on-error: true
+        run: |
+          sudo apt-get update && sudo apt-get install -y --no-install-recommends texlive-latex-base texlive-latex-recommended texlive-science texlive-fonts-recommended
+          cd papers
+          pdflatex -interaction=nonstopmode "paper_${{ github.event.issue.number }}.tex" || true
+          bibtex "paper_${{ github.event.issue.number }}" || true
+          pdflatex -interaction=nonstopmode "paper_${{ github.event.issue.number }}.tex" || true
+          pdflatex -interaction=nonstopmode "paper_${{ github.event.issue.number }}.tex" || true
+      - name: Publiceer LaTeX (.tex) & PDF in repository
+        run: |
+          git config --global user.name "ASC-Core Academic Press"
+          git config --global user.email "asc-press@https://github.com"
+          git add papers/
+          git commit -m "ASC-Core Postdoc Publication #${{ github.event.issue.number }} (LaTeX + PDF)" || echo "Niets te committen"
+          git push
+          gh issue comment "${{ github.event.issue.number }}" --body "### 📚 ASC-Core Academic Press: Postdoc Manuscript Gepubliceerd\n\n* **LaTeX Broncode:** \`papers/paper_${{ github.event.issue.number }}.tex\`\n* **Gecompileerde PDF:** \`papers/paper_${{ github.event.issue.number }}.pdf\`\n* **BibTeX Referenties:** \`papers/references.bib\`"
+          gh issue close "${{ github.event.issue.number }}"
