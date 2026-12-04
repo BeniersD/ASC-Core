@@ -1,6 +1,8 @@
 import os
 import time
 import random
+import json
+import urllib.request
 from groq import Groq
 from google import genai
 from openrouter import OpenRouter
@@ -17,6 +19,32 @@ def is_definitieve_krediet_fout(fout_tekst: str) -> bool:
         return False
     indicatoren = ["401", "402", "403", "quota", "credit", "balance", "exceeded", "insufficient", "invalid"]
     return any(woord in t for woord in indicatoren)
+
+def _roep_mistral(prompt: str) -> tuple[str, str]:
+    key = os.environ.get("MISTRAL_API_KEY", "").strip()
+    if not key:
+        raise RuntimeError("401 Geen MISTRAL_API_KEY")
+    for model in ("codestral-latest", "mistral-large-latest"):
+        try:
+            req = urllib.request.Request(
+                "https://mistral.ai",
+                data=json.dumps({
+                    "model": model,
+                    "messages": [{"role": "user", "content": prompt}],
+                    "temperature": 0.2
+                }).encode("utf-8"),
+                headers={
+                    "Authorization": f"Bearer {key}",
+                    "Content-Type": "application/json"
+                }
+            )
+            with urllib.request.urlopen(req, timeout=30) as resp:
+                data = json.loads(resp.read().decode("utf-8"))
+            return data["choices"][0]["message"]["content"], f"mistral/{model}"
+        except Exception as e:
+            laatste = str(e)
+            continue
+    raise RuntimeError(laatste)
 
 def _roep_groq(prompt: str) -> tuple[str, str]:
     key = os.environ.get("GROQ_API_KEY", "").strip()
@@ -82,6 +110,7 @@ def _roep_claude(prompt: str) -> tuple[str, str]:
 
 def vraag_ai_met_failover(prompt: str, voorkeur_shufflen: bool = True) -> tuple[str, str]:
     aanbieders = [
+        ("mistral", _roep_mistral),
         ("groq", _roep_groq),
         ("openrouter", _roep_openrouter),
         ("gemini", _roep_gemini),
