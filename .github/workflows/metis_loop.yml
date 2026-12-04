@@ -205,7 +205,6 @@ jobs:
               res = subprocess.run(["gh", "issue", "view", issue_num, "--json", "state"], capture_output=True, text=True)
               if res.returncode != 0 or '"OPEN"' not in res.stdout:
                   continue
-
               spec_pad = f"specs/{tid}.json"
                          spec_pad = f"specs/{tid}.json"
               fn = tid
@@ -236,17 +235,17 @@ jobs:
                   subprocess.run(["gh", "issue", "edit", issue_num, "--add-label", "needs-spec-review"])
 
           epics_res = subprocess.run(
-             ["gh", "issue", "list", "--state", "open", "--search", "[EPIC]", "--json", "number,title"],
-             capture_output=True, text=True
+              ["gh", "issue", "list", "--state", "open", "--search", "[EPIC]", "--json", "number,title"],
+              capture_output=True, text=True
           )
           if epics_res.returncode == 0 and epics_res.stdout.strip():
-             for epic in json.loads(epics_res.stdout):
-                e_num = str(epic["number"])
-                open_subs = subprocess.run(
-                   ["gh", "issue", "list", "--state", "open", "--search", f"[Epic #{e_num} - Deeltaak", "--json", "number"],
-                   capture_output=True, text=True
-                )
-                if open_subs.returncode == 0 and open_subs.stdout.strip() == "[]":
-                   subprocess.run(["gh", "issue", "comment", e_num, "--body", f"### 🎉 METIS Projectmanager: Epic #{e_num} Volledig Opgeleverd"])
-                   subprocess.run(["gh", "issue", "close", e_num])
+              for epic in json.loads(epics_res.stdout):
+                  e_num = str(epic["number"])
+                  open_subs = subprocess.run(
+                      ["gh", "issue", "list", "--state", "open", "--search", f"[Epic #{e_num} - Deeltaak", "--json", "number"],
+                      capture_output=True, text=True
+                  )
+                  if open_subs.returncode == 0 and open_subs.stdout.strip() == "[]":
+                      subprocess.run(["gh", "issue", "comment", e_num, "--body", f"### 🎉 METIS Projectmanager: Epic #{e_num} Volledig Opgeleverd"])
+                      subprocess.run(["gh", "issue", "close", e_num])
           EOF
