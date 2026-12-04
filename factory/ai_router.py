@@ -72,6 +72,42 @@ def _roep_groq(prompt: str) -> tuple[str, str]:
             laatste_err = str(e)
             continue
     raise RuntimeError(laatste_err)
+    
+def _roep_github_models(prompt: str) -> tuple[str, str]:
+    token = (os.environ.get("GH_TOKEN") or os.environ.get("GITHUB_TOKEN") or "").strip()
+    if not token:
+        raise RuntimeError("401 Geen GITHUB_TOKEN")
+    for model in ("gpt-4o", "Meta-Llama-3.3-70B-Instruct", "Mistral-Large-2411"):
+        try:
+            req = urllib.request.Request(
+                "https://azure.com",
+                data=json.dumps({"model": model, "messages": [{"role": "user", "content": prompt}], "temperature": 0.15}).encode("utf-8"),
+                headers={"Authorization": f"Bearer {token}", "Content-Type": "application/json"}
+            )
+            with urllib.request.urlopen(req, timeout=30) as resp:
+                data = json.loads(resp.read().decode("utf-8"))
+            return data["choices"][0]["message"]["content"], f"github/{model}"
+        except Exception as e:
+            laatste = str(e)
+    raise RuntimeError(laatste)
+
+def _roep_huggingface(prompt: str) -> tuple[str, str]:
+    token = os.environ.get("HF_TOKEN", "").strip()
+    if not token:
+        raise RuntimeError("401 Geen HF_TOKEN")
+    for model in ("Qwen/Qwen2.5-Coder-32B-Instruct", "meta-llama/Llama-3.3-70B-Instruct"):
+        try:
+            req = urllib.request.Request(
+                "https://huggingface.co",
+                data=json.dumps({"model": model, "messages": [{"role": "user", "content": prompt}], "temperature": 0.15}).encode("utf-8"),
+                headers={"Authorization": f"Bearer {token}", "Content-Type": "application/json"}
+            )
+            with urllib.request.urlopen(req, timeout=30) as resp:
+                data = json.loads(resp.read().decode("utf-8"))
+            return data["choices"][0]["message"]["content"], f"huggingface/{model}"
+        except Exception as e:
+            laatste = str(e)
+    raise RuntimeError(laatste)
 
 def _roep_openrouter(prompt: str) -> tuple[str, str]:
     key = os.environ.get("OPENROUTER_API_KEY", "").strip()
@@ -113,6 +149,8 @@ def vraag_ai_met_failover(prompt: str, voorkeur_shufflen: bool = True) -> tuple[
         ("mistral", _roep_mistral),
         ("groq", _roep_groq),
         ("openrouter", _roep_openrouter),
+        ("github", _roep_github_models), 
+        ("huggingface", _roep_huggingface),
         ("gemini", _roep_gemini),
         ("claude", _roep_claude),
     ]
