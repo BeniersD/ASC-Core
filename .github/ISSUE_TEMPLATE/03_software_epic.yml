@@ -1,0 +1,13 @@
+name: "🚀 Autonomous Software Product (EPIC)"
+description: "Splits een compleet softwareproduct op naar tot 20 parallelle DevSecOps, Z3 & Big-O developers + Integration Architect."
+title: "[EPIC] "
+labels: ["software-epic"]
+body:
+  - type: textarea
+    id: modules_spec
+    attributes:
+      label: "Functionele Specificaties & Domeinregels"
+      description: "Som de gewenste functies, parameters, retourtypes en eventuele wettelijke/wiskundige regels op."
+      placeholder: "Bouw een suite van 4 modules voor..."
+    validations:
+      required: true
