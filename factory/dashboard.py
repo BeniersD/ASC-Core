@@ -210,25 +210,45 @@ def genereer_dashboard():
             document.getElementById('runnerModal').style.display = 'none';
         }}
 
-        async function runPythonLive() {{
+        function laadPyodideScript(url) {
+            return new Promise((resolve, reject) => {
+                const s = document.createElement('script');
+                s.src = url;
+                s.onload = resolve;
+                s.onerror = reject;
+                document.head.appendChild(s);
+            });
+        }
+
+        async function runPythonLive() {
             const out = document.getElementById('modalOutput');
             out.style.color = '#38bdf8';
             out.innerText = 'Python runtime laden in browser (eenmalig ~2 sec)...';
-            try {{
-                if (!pyodideInstance) {{
-                    pyodideInstance = await loadPyodide();
-                }}
+            try {
+                if (typeof loadPyodide === 'undefined') {
+                    try {
+                        await laadPyodideScript('https://jsdelivr.net');
+                    } catch (e) {
+                        await laadPyodideScript('https://unpkg.com');
+                    }
+                }
+                if (!pyodideInstance) {
+                    pyodideInstance = await loadPyodide({
+                        indexURL: 'https://jsdelivr.net'
+                    });
+                }
                 const code = document.getElementById('modalCode').value;
                 const callExpr = document.getElementById('modalCall').value;
-                const fullScript = code + "\\nimport json\\n_res = " + callExpr + "\\nrepr(_res)";
+                const fullScript = code + "\nimport json\n_res = " + callExpr + "\nrepr(_res)";
                 const result = await pyodideInstance.runPythonAsync(fullScript);
                 out.style.color = '#34d399';
                 out.innerText = result;
-            }} catch (err) {{
+            } catch (err) {
                 out.style.color = '#f87171';
                 out.innerText = 'Fout: ' + err;
-            }}
-        }}
+            }
+        }
+
     </script>
 </body>
 </html>
