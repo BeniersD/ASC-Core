@@ -2,7 +2,7 @@ name: ASC-Core Postdoc Scientific LaTeX Division
 
 on:
   issues:
-    types: [opened]
+    types: [opened, edited, reopened]
 
 jobs:
   # 1. Principal Investigator ontwerpt de 10-hoofdstukken structuur & BibTeX
