@@ -166,7 +166,9 @@ def assembleer_manuscript(issue_num: str):
 \\end{{document}}
 """
     os.makedirs("papers", exist_ok=True)
-    master_pad = f"papers/paper_{issue_num}.tex"
+    slug = re.sub(r"[^a-z0-9]+", "_", titel.lower()).strip("_")
+    korte_slug = "_".join(slug.split("_")[:6])
+    master_pad = f"papers/paper_{issue_num}_{korte_slug}.tex" if korte_slug else f"papers/paper_{issue_num}.tex"
     with open(master_pad, "w", encoding="utf-8") as f:
         f.write(master_tex)
 
