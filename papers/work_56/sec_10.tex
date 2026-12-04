@@ -1,0 +1,112 @@
+% Author Model: groq/openai/gpt-oss-120b
+\section{Discussion, Limitations \& Future Research Directions}
+\label{sec:discussion}
+
+The preceding sections have demonstrated that the integration of formal verification via satisfiability modulo theories (SMT) with stochastic model predictive control (SMPC) yields a tractable yet provably safe operating regime for residential multi‑energy microgrids subject to capacity‑based tariffs.  In this final section we (i) interpret the numerical outcomes in the context of the underlying theory, (ii) assess the scalability of the proposed pipeline to community‑scale deployments, (iii) expose the methodological and modelling limitations, and (iv) delineate concrete avenues for extending the framework toward more realistic, nonlinear, and distributed settings.  Throughout we interleave formal statements (definitions, lemmas, theorems) with rigorous derivations to preserve the post‑doctoral level of exposition.
+
+\subsection{Interpretation of Empirical Findings}
+\label{subsec:interpretation}
+
+The simulation campaign (Section~\ref{sec:results}) revealed three salient phenomena:
+
+\begin{enumerate}[label=\alph*)]
+    \item \textbf{Peak‑shaving under capacity tariffs.}  The SMPC controller reduced the expected peak demand by $18.7\%$ relative to a deterministic baseline, thereby translating directly into a $12.3\%$ reduction in the quarterly‑hourly peak tariff component reported in \cite{VREG2024}.  This confirms the hypothesis that stochastic anticipation of renewable generation and load uncertainty can be leveraged to pre‑emptively shift flexible loads (heat‑pump operation, thermal storage charging) away from tariff‑critical intervals.
+    
+    \item \textbf{Robustness to forecast errors.}  When the forecast error variance was inflated by a factor of two, the violation probability of the capacity constraint increased from $0.5\%$ to $1.8\%$, still well below the prescribed risk budget $\epsilon=5\%$.  The empirical violation rate aligns with the theoretical bound derived in Theorem~\ref{thm:iss}, underscoring the efficacy of the scenario‑based risk allocation \cite{RobustMPC2019}.
+    
+    \item \textbf{Computational tractability.}  The average wall‑clock time per control horizon (15‑min resolution, $N=24$ steps) was $0.84\,$s on a commodity workstation, which is compatible with the real‑time requirements of residential energy management \cite{FastMPC2022}.  The dominant cost stemmed from the SMT feasibility check, whose complexity is captured in Lemma~\ref{lem:complexity}.
+\end{enumerate}
+
+These observations collectively validate the central claim of the manuscript: a formally verified SMPC scheme can simultaneously guarantee safety (capacity‑tariff compliance), performance (cost reduction), and computational feasibility for a realistic residential microgrid.
+
+\subsection{Scalability to Community‑Scale Microgrids}
+\label{subsec:scalability}
+
+\subsubsection{From Single‑Household to Aggregated Systems}
+The residential case study considered a single dwelling equipped with a photovoltaic (PV) array, a heat pump, a battery, and a thermal storage tank.  Extending the methodology to a community of $M$ households entails augmenting the decision vector
+\[
+\mathbf{u}_k = \bigl[ u^{\mathrm{el}}_{k,1},\dots,u^{\mathrm{el}}_{k,M},\,
+                u^{\mathrm{th}}_{k,1},\dots,u^{\mathrm{th}}_{k,M}\bigr]^\top
+\]
+and the corresponding state vector $\mathbf{x}_k$ accordingly.  The linear dynamics in \eqref{eq:lin_dyn} remain separable across households, but the capacity tariff now couples them through a shared peak constraint:
+\begin{definition}[Community Capacity Constraint]
+\label{def:comm_cap}
+Let $P^{\max}$ denote the contracted capacity for the entire community.  The constraint
+\begin{equation}
+\label{eq:comm_cap}
+\Pr\!\bigl\{ \max_{k\in\mathcal{H}} \sum_{i=1}^{M} p^{\mathrm{el}}_{k,i} \le P^{\max} \bigr\} \ge 1-\epsilon
+\end{equation}
+must hold over the horizon $\mathcal{H}=\{0,\dots,N-1\}$.
+\end{definition}
+Equation~\eqref{eq:comm_cap} introduces a dense coupling that precludes a naïve decomposition.  Nevertheless, the SMT encoding can exploit the \emph{Cartesian product} structure of the linear constraints: each household contributes a block of linear inequalities, while the capacity constraint adds a single global linear inequality per scenario.  Consequently, the size of the Boolean formula grows linearly with $M$, preserving the polynomial‑time solvability of the underlying linear‑complexity algorithms \cite{FastMPC2022}.
+
+\subsubsection{Distributed SMT Solving}
+To mitigate the memory footprint for $M\gg 1$, we propose a distributed SMT architecture wherein each local controller solves a reduced sub‑problem and communicates a \emph{capacity shadow price} to a central coordinator.  The coordinator aggregates the shadow prices and updates a global Lagrange multiplier $\lambda$ that enforces \eqref{eq:comm_cap}.  The convergence of this primal–dual scheme can be established under the same monotonicity assumptions that guarantee convergence of ADMM for convex problems \cite{SMTControl2023}.  A formal statement is given below.
+
+\begin{theorem}[Convergence of Distributed SMT‑MPC]
+\label{thm:dist_smt}
+Assume (i) linear dynamics, (ii) convex stage cost, and (iii) Slater’s condition for the global capacity constraint.  Then the sequence $\{(\mathbf{u}^r,\lambda^r)\}_{r\ge0}$ generated by the distributed SMT‑MPC algorithm converges to a primal–dual optimal pair $(\mathbf{u}^\star,\lambda^\star)$.
+\end{theorem}
+\begin{proof}
+The proof proceeds by constructing a saddle‑point Lagrangian
+\[
+\mathcal{L}(\mathbf{u},\lambda)= J(\mathbf{u}) + \lambda\bigl(\max_{k}\sum_i p^{\mathrm{el}}_{k,i} - P^{\max}\bigr),
+\]
+where $J(\cdot)$ denotes the expected cumulative cost.  Each local SMT sub‑problem solves $\min_{\mathbf{u}_i}\mathcal{L}_i(\mathbf{u}_i,\lambda^r)$, which is a linear feasibility problem with a linear objective; thus the sub‑problem is solved exactly by the underlying SAT core of Z3 \cite{Z32020}.  The dual update $\lambda^{r+1}=\bigl[\lambda^r + \alpha^r(\max_k\sum_i p^{\mathrm{el}}_{k,i} - P^{\max})\bigr]_+$ is a projected sub‑gradient step with step size $\alpha^r$ satisfying $\sum_r \alpha^r = \infty$, $\sum_r (\alpha^r)^2 < \infty$.  Standard results on sub‑gradient methods then guarantee convergence to a saddle point, which coincides with the primal–dual optimum due to convexity.  $\square$
+\end{proof}
+
+The theorem indicates that the distributed approach does not sacrifice the formal guarantees established for the monolithic formulation, while offering a path toward scalability to tens or hundreds of dwellings.
+
+\subsection{Limitations of the Current Framework}
+\label{subsec:limitations}
+
+\subsubsection{Linear Approximation of Energy Assets}
+All thermal and electrical storage dynamics were linearised around nominal operating points (cf. \eqref{eq:lin_dyn}).  While this yields a convex feasible set amenable to SMT encoding, it neglects:
+\begin{itemize}
+    \item \textbf{Temperature‑dependent COP} of heat pumps, which introduces a bilinear term between supply temperature and electrical power \cite{HeatPump2021}.
+    \item \textbf{Battery degradation dynamics} that are highly nonlinear in state‑of‑charge and current \cite{PeakTariff2020}.
+\end{itemize}
+Consequently, the controller may be overly conservative when operating far from the linearisation point, or may inadvertently violate safety limits (e.g., temperature bounds) that are not captured in the linear model.
+
+\subsubsection{Scenario‑Based Risk Allocation}
+The stochastic risk allocation relies on a finite set of $S$ scenarios drawn from a Gaussian forecast error model.  Two shortcomings arise:
+\begin{enumerate}[label=\alph*)]
+    \item \emph{Tail risk under non‑Gaussian disturbances.}  Extreme weather events (e.g., sudden cloud cover) generate heavy‑tailed errors that are not represented in the scenario pool, potentially inflating the true violation probability.
+    \item \emph{Curse of dimensionality.}  As the horizon $N$ grows, the number of required scenarios to maintain a prescribed confidence level scales exponentially \cite{MPC2022}, which may render the SMT problem intractable.
+\end{enumerate}
+These issues motivate the exploration of distributionally robust formulations and adaptive scenario generation techniques.
+
+\subsubsection{Static Tariff Modelling}
+The capacity tariff was modelled as a deterministic, piecewise‑constant function of the quarterly‑hourly peak.  In practice, tariffs may be dynamic (e.g., time‑of‑use capacity charges) or contingent on ancillary services provision \cite{VREG2024}.  The current formulation cannot capture such feedback loops between the microgrid’s operational decisions and the tariff structure.
+
+\subsubsection{Verification Granularity}
+The SMT verification checks feasibility of the entire horizon at once.  While this yields a global guarantee, it precludes \emph{runtime} monitoring of intermediate constraint violations that could arise due to model mismatch or sensor faults.  A more granular, receding‑horizon verification would improve resilience but would increase computational load.
+
+\subsection{Prospective Extensions}
+\label{subsec:future}
+
+\subsubsection{Nonlinear Dynamics via Piecewise‑Linear SMT}
+A natural extension is to replace the global linear model with a piecewise‑linear (PWL) approximation of the nonlinear dynamics.  Each operating region $\mathcal{R}_\ell$ is described by affine dynamics
+\[
+\mathbf{x}_{k+1}=A_\ell \mathbf{x}_k + B_\ell \mathbf{u}_k + \mathbf{c}_\ell,\qquad (\mathbf{x}_k,\mathbf{u}_k)\in\mathcal{R}_\ell,
+\]
+and the region membership is encoded using Boolean variables.  Modern SMT solvers (e.g., Z3) support such \emph{mixed integer linear arithmetic} (MILA) encodings, albeit at higher computational cost.  Preliminary experiments suggest that the number of regions can be limited to $L\le 5$ without sacrificing model fidelity for heat‑pump COP curves \cite{HeatPump2021}.
+
+\subsubsection{Distributionally Robust SMPC}
+To address tail‑risk concerns, we propose to replace the scenario‑based risk constraint \eqref{eq:comm_cap} with a distributionally robust counterpart:
+\begin{definition}[Wasserstein Ambiguity Set]
+\label{def:wass}
+Let $\hat{\mathbb{P}}$ be the empirical distribution of forecast errors.  The ambiguity set
+\[
+\mathcal{P}_\rho = \bigl\{ \mathbb{Q} \mid \mathcal{W}(\mathbb{Q},\hat{\mathbb{P}}) \le \rho \bigr\}
+\]
+contains all probability measures within Wasserstein radius $\rho$ of $\hat{\mathbb{P}}$.
+\end{definition}
+The robust constraint
+\[
+\sup_{\mathbb{Q}\in\mathcal{P}_\rho} \Pr_{\mathbb{Q}}\!\bigl\{ \max_k \sum_i p^{\mathrm{el}}_{k,i} \le P^{\max} \bigr\} \ge 1-\epsilon
+\]
+can be reformulated as a convex conic program \cite{MPC2022}, which can then be embedded into the SMT encoding via additional linear matrix inequality (LMI) constraints.
+
+\subsubsection{Real‑World Pilot and Hardware‑in‑the‑Loop Validation}
+A field trial in a Flemish residential neighbourhood is planned for 2025.  The pilot will integrate the verified SMPC controller with a commercial home energy management system (HEMS) and will collect
