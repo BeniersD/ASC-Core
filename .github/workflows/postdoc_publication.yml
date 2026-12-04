@@ -83,6 +83,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
+      - name: Installeer AI SDK's
+        run: pip install groq google-genai anthropic openrouter
       - name: Download Plan & Alle 10 Hoofdstukken
         uses: actions/download-artifact@v4
         with:
