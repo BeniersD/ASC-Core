@@ -148,6 +148,9 @@ jobs:
       - name: Integration Architect - Bundel modules tot eindapplicaties (apps/)
         run: python factory/integrator.py || echo "Integratie stap afgerond"
 
+      - name: Chaos QA Engineer - Mutation Testing op alle productiecode
+        run: python factory/chaos_qa.py || echo "Chaos QA afgerond"
+
       - name: Werk CATALOG.md en Live Dashboard bij
         run: |
           python - << 'EOF'
