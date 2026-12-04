@@ -1,21 +1,24 @@
 {
   "task_id": "issue_13",
-  "version": "1.2",
+  "version": "1.0",
+  "criticality_tier": "S2",
   "function_name": "bereken_vakantiegeld",
-  "goal": "Bereken het vakantiegeld op basis van het jaartal, het type werknemer (arbeider of bediende) en het aantal dagen. Voor arbeiders: 15.38% van 108% van het jaartal, vermenigvuldigd met de co\u00ebffici\u00ebnt (aantal_dagen / 30). Voor bedienden: 92% van het maandelijke loon (jaartal/12) vermenigvuldigd met de co\u00ebffici\u00ebnt (aantal_dagen / 30). Retourneer een float afgerond op 2 decimalen. Gooi een ValueError bij ongeldige invoer (negatieve waarden of niet-positief aantal dagen).",
+  "goal": "Bereken het vakantiegeld voor arbeiders of bedienden op basis van jaarloon, werknemertype en aantal dagen, met type-hints (jaarloon: float, is_bediende: bool, aantal_dagen: int) -> float.",
   "constraints": [
-    "jaartal moet een positief getal zijn (> 0), anders ValueError",
-    "aantal_dagen moet een positief geheel getal zijn (> 0), anders ValueError",
-    "is_bediende is een boolean die het berekeningspad bepaalt",
-    "Resultaat moet afgerond zijn op 2 decimalen",
-    "Gebruik geen externe imports, alleen standaard Python logica"
+    "Gooi een ValueError als jaarloon kleiner is dan 0 of aantal_dagen kleiner dan of gelijk aan 0 is.",
+    "Voor bedienden (is_bediende=True): bereken als 0.92 * (jaarloon / 12.0) * (aantal_dagen / 30.0).",
+    "Voor arbeiders (is_bediende=False): bereken als 0.1538 * 1.08 * jaarloon * (aantal_dagen / 30.0).",
+    "Retourneer het resultaat als een float afgerond op exact 2 decimalen."
   ],
   "verification_assertions": [
-    "assert bereken_vakantiegeld(12000.0, False, 30) == 1993.25",
-    "assert bereken_vakantiegeld(12000.0, True, 30) == 920.00",
-    "assert bereken_vakantiegeld(24000.0, False, 30) == 3986.50",
-    "assert bereken_vakantiegeld(12000.0, True, 15) == 460.00",
-    "try:\n    bereken_vakantiegeld(-100.0, False, 30)\n    assert False, 'Expected ValueError'\nexcept ValueError:\n    assert True"
+    "assert bereken_vakantiegeld(36000.0, True, 30) == 2760.0",
+    "assert bereken_vakantiegeld(30000.0, False, 20) == 3322.08",
+    "assert isinstance(bereken_vakantiegeld(25000.0, True, 15), float)",
+    "try:\n    bereken_vakantiegeld(-1000.0, True, 20)\n    assert False\nexcept ValueError:\n    assert True",
+    "try:\n    bereken_vakantiegeld(30000.0, False, 0)\n    assert False\nexcept ValueError:\n    assert True"
   ],
-  "implementation_hint": "Let op de correcte wiskundige volgorde: 0.1538 * (1.08 * jaartal) * (aantal_dagen / 30) voor arbeiders."
+  "z3_formal_check": {
+    "description": "Bewijs dat de berekende vakantiegeldformule voor bedienden strikt positief is bij een positief jaarloon en positief aantal dagen.",
+    "z3_python_script": "import z3\nsolver = z3.Solver()\nj = z3.Real('jaarloon')\nd = z3.Real('aantal_dagen')\nv = z3.Real('vakantiegeld')\n\n# Constraints\nsolver.add(j > 0.0)\nsolver.add(d > 0.0)\nsolver.add(v == 0.92 * (j / 12.0) * (d / 30.0))\n\n# Eigenschap: als invoer positief is, is het vakantiegeld ook positief\nsolver.add(v <= 0.0)\nassert solver.check() == z3.unsat"
+  }
 }
