@@ -81,6 +81,9 @@ def run_mutation_testing():
         if audit.get("release_decision") != "ADMITTED":
             continue
 
+        if "mutation_score_pct" in audit.get("quality_gate", {}):
+            continue
+
         assertions = spec.get("verification_assertions", [])
         if not assertions:
             continue
