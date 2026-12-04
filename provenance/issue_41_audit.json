@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-04T19:29:18.042642+00:00",
+  "timestamp": "2026-12-04T19:41:49.956745+00:00",
   "task_id": "issue_41",
   "criticality_tier": "S2",
   "spec_file": "specs/issue_41.json",
@@ -10,7 +10,7 @@
     {
       "poging": 1,
       "model": "google/gemini-3.5-flash-lite",
-      "code_hash": "aa9b7ffdfb0f5b74db3a31e3bad7ff8b844c299af6143a925b7372caef375336",
+      "code_hash": "d85b9080ce07fab9213c9b84035f7f22bf808d9590453ff37d410fa404eedd9f",
       "verificatie_status": "fail",
       "devsecops_checks": {
         "bandit_security": "PASS",
@@ -22,21 +22,21 @@
     },
     {
       "poging": 2,
-      "model": "groq/openai/gpt-oss-20b",
-      "code_hash": "4c74cff9525cb4c6e5d6e1004f24b2627675a23b97bae43c700a792987925fdf",
+      "model": "openrouter/baidu/ernie-5.5-flash-preview:free",
+      "code_hash": "b2fe2790ea9a92e5d82c7db3ac8e2cb2c265bebbcf6c21b8842363bc96b3c371",
       "verificatie_status": "fail",
       "devsecops_checks": {
         "bandit_security": "PASS",
-        "ruff_quality": "FAIL",
-        "mypy_types": "PASS",
+        "ruff_quality": "PASS",
+        "mypy_types": "FAIL",
         "max_loop_depth": 0
       },
-      "details": "Code Quality / Complexity probleem (Ruff): F401 [*] `typing.Callable` imported but unused\n --> /tmp/tmpnrurqjpa.py:1:20\n  |\n1 | from typing import Callable\n  |                    ^^^^^^^^\n2 |\n3 | try:\n  |\nhelp: Remove unused import: `typing.Callable`\n  |\n  - from typing import Callable\n1 |\n  |\n\nFound 1 error.\n[*] 1 fixable with `--fix`."
+      "details": "Static Type fout (Mypy): /tmp/tmps9aptjkk.py:5: error: Name \"_externe_veilige_deling\" already defined on line 3  [no-redef]\nFound 1 error in 1 file (checked 1 source file)"
     },
     {
       "poging": 3,
-      "model": "groq/openai/gpt-oss-120b",
-      "code_hash": "e90c4af1947a1b3c3ccce5ca200d3f84630ed2ca2c9775fea03d2c30538757b6",
+      "model": "google/gemini-3.5-flash-lite",
+      "code_hash": "7c27ba9fe6ad657e489f074a3a48bee7af865f3a9eabba05ffb2d36f477a2c53",
       "verificatie_status": "fail",
       "devsecops_checks": {
         "bandit_security": "PASS",
@@ -47,5 +47,5 @@
       "details": "Syntax of uitvoering fout: No module named 'src.task_001.veilige_deling'; 'src.task_001' is not a package"
     }
   ],
-  "record_hash": "9f7821d6ed4aa133d9269e9cdd5a16fb4ee8ddbc3a210e4677772c763e8f6ebf"
+  "record_hash": "fab4a80d67f92459d8ba4afd61914b04bc6180f0b3b023f18f3f7cf1897dbbea"
 }
