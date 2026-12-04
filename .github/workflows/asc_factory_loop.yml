@@ -225,35 +225,3 @@ jobs:
             PR_URL=$(gh pr create --base main --head "$BRANCH_NAME" --title "ASC-Core Release #${{ github.run_number }}" --body "Parallel gebouwd door ASC-Core.")
             gh pr merge "$PR_URL" --merge --delete-branch
           fi
-
-      - name: Projectmanager - Sluit opgeloste Issues & Epics
-        run: |
-          python - << 'EOF'
-          import os, glob, json, subprocess
-          for audit_pad in glob.glob("provenance/issue_*_audit.json"):
-              with open(audit_pad, "r", encoding="utf-8") as f:
-                  audit = json.load(f)
-              tid = audit.get("task_id", "")
-              if not tid.startswith("issue_"):
-                  continue
-              issue_num = tid.split("_")[1]
-              res = subprocess.run(["gh", "issue", "view", issue_num, "--json", "state"], capture_output=True, text=True)
-              if res.returncode != 0 or '"OPEN"' not in res.stdout:
-                  continue
-              spec_pad = f"specs/{tid}.json"
-              fn = tid
-              if os.path.exists(spec_pad):
-                  with open(spec_pad, "r", encoding="utf-8") as sf:
-                      fn = json.load(sf).get("function_name", tid)
-              if audit.get("release_decision") == "ADMITTED":
-                  subprocess.run(["gh", "issue", "comment", issue_num, "--body", f"### ✅ ASC-Core Release Gate: ADMITTED\n* **Module:** `src/{fn}.py`\n* **Hash:** `{audit.get('record_hash')}`"])
-                  subprocess.run(["gh", "issue", "close", issue_num])
-          epics_res = subprocess.run(["gh", "issue", "list", "--state", "open", "--search", "[EPIC]", "--json", "number"], capture_output=True, text=True)
-          if epics_res.returncode == 0 and epics_res.stdout.strip():
-              for epic in json.loads(epics_res.stdout):
-                  e_num = str(epic["number"])
-                  open_subs = subprocess.run(["gh", "issue", "list", "--state", "open", "--search", f"[Epic #{e_num} - Deeltaak", "--json", "number"], capture_output=True, text=True)
-                  if open_subs.returncode == 0 and open_subs.stdout.strip() == "[]":
-                      subprocess.run(["gh", "issue", "comment", e_num, "--body", f"### 🎉 ASC-Core Projectmanager: Epic #{e_num} Volledig Opgeleverd"])
-                      subprocess.run(["gh", "issue", "close", e_num])
-          EOF
