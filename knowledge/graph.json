@@ -1,0 +1,198 @@
+{
+  "updated_at": "2026-12-04T21:01:14.313803+00:00",
+  "software_modules": [
+    {
+      "function_name": "bereken_btw",
+      "goal": "Bereken het BTW-bedrag op basis van een gegeven bedrag en percentage (standaard 21.0) en rond het resultaat af op 2 decimalen. Retourneer 0.0 als het bedrag kleiner of gelijk is aan 0.",
+      "big_o": "O(1)",
+      "mutation_score_pct": 50.0,
+      "record_hash": "55795b5e0738762af465517c9176522120325feaab78fdd855113dc7e561ac11"
+    },
+    {
+      "function_name": "valideer_rijksregisternummer",
+      "goal": "Valideer een Belgisch rijksregisternummer (RRN) door te controleren of het bestaat uit exact 11 cijfers en of het controlegetal (laatste 2 cijfers) overeenkomt met 97 - (het eerste 9\u2011cijferige deel modulo 97), of in het geval van personen geboren vanaf 2000, 97 - ((het eerste 9\u2011cijferige deel + 2000000000) modulo 97). Retourneer True als geldig, anders False.",
+      "big_o": "O(1)",
+      "mutation_score_pct": 0.0,
+      "record_hash": "394c689e13c8c0c7e4abab9a5c67059a778726b1d4adc761eb0a27d06817291d"
+    },
+    {
+      "function_name": "bereken_belastbaar_loon",
+      "goal": "Bereken het belastbaar loon door de wettelijke RSZ-aftrek van 13.07% af te trekken van het brutoloon en het resultaat af te ronden op 2 decimalen.",
+      "big_o": "O(1)",
+      "mutation_score_pct": 60.0,
+      "record_hash": "b83ce9c8d8748baaba784fdfd095dd56be3d3f2fea71b4c8b43ed5fff7f97586"
+    },
+    {
+      "function_name": "bereken_vakantiegeld",
+      "goal": "Bereken het vakantiegeld op basis van het jaartal, het type werknemer (arbeider of bediende) en het aantal dagen. Voor arbeiders: 15.38% van 108% van het jaartal, vermenigvuldigd met de co\u00ebffici\u00ebnt (aantal_dagen / 30). Voor bedienden: 92% van het maandelijke loon (jaartal/12) vermenigvuldigd met de co\u00ebffici\u00ebnt (aantal_dagen / 30). Retourneer een float afgerond op 2 decimalen. Gooi een ValueError bij ongeldige invoer (negatieve waarden of niet-positief aantal dagen).",
+      "big_o": "O(1)",
+      "mutation_score_pct": 0.0,
+      "record_hash": "e46b96f7461586e08c1a4f0a9c2e2547475d91802d7456d6965809dbe3ca523b"
+    },
+    {
+      "function_name": "bereken_fietsvergoeding",
+      "goal": "Berekent de netto fietsvergoeding op basis van kilometers per enkele reis, aantal gewerkte dagen en een jaarlijks plafond. De vergoeding is 0.35 euro per kilometer voor de heen-en-terug reis per dag. Retourneert een float.",
+      "big_o": "O(1)",
+      "mutation_score_pct": 80.0,
+      "record_hash": "e0acf7f1c89e6bd1da0fbe820c5be21c36688e67aea6d79d2ff5bd214f739859"
+    },
+    {
+      "function_name": "bereken_maaltijdcheques",
+      "goal": "Berekent de totale inhouding voor de werknemer en de totale kost voor de werkgever voor een gegeven aantal maaltijdcheques, met validatie van de wettelijke Belgische maxima voor de bijdragen.",
+      "big_o": "O(1)",
+      "mutation_score_pct": 71.4,
+      "record_hash": "d92526542ef512c8d00a1addc8607603e1b74abd310433e1d488947398f093c3"
+    },
+    {
+      "function_name": "bereken_overuren_toeslag",
+      "goal": "Berekent de totale bruto toeslag voor overuren waarbij weekdagentoestanden 50% extra en weekendtoestanden 100% extra worden vergoed, gebaseerd op het uurloon. Retourneert het resultaat afgerond op 2 decimalen.",
+      "big_o": "O(1)",
+      "mutation_score_pct": 100.0,
+      "record_hash": "5a8ff8c0badf8c1b535bc9a7c0dd1af6c86862da904d405592e49f4a380ae805"
+    },
+    {
+      "function_name": "valideer_rijksregisternummer",
+      "goal": "Schrijf een Python functie 'valideer_rijksregisternummer(rrn: str) -> bool' die True retourneert als 'rrn' een geldig Belgisch rijksregisternummer is volgens de modulo-97 controlesom, en anders False.",
+      "big_o": "O(1)",
+      "mutation_score_pct": 0.0,
+      "record_hash": "13e59917de6023820a5f57fb206ab80d2639c64f9cbe96636e993cd90e2b109e"
+    },
+    {
+      "function_name": "valideer_iban",
+      "goal": "Valideer een Belgische IBAN door eerst alle witruimte te verwijderen, te controleren of de string begint met 'BE', en te verifi\u00ebren dat de totale lengte exact 16 tekens is waarbij de laatste 14 tekens cijfers zijn.",
+      "big_o": "O(1)",
+      "mutation_score_pct": 0.0,
+      "record_hash": "48fb76888c25fb5ef80f05b07d1c849b6052dc868588ebc3b4545bba0e29e8bb"
+    },
+    {
+      "function_name": "maak_factuur_overzicht",
+      "goal": "Valideer een IBAN en bereken het factuuroverzicht (netto, btw, totaal) op basis van het netto bedrag en het BTW-percentage.",
+      "big_o": "O(1)",
+      "mutation_score_pct": 100.0,
+      "record_hash": "054729e5edfd6c1dccd23b545ddcbb3e0622a584e173dfe5628d31c4a5e88fb1"
+    },
+    {
+      "function_name": "bereken_capaciteitstarief",
+      "goal": "Berekent het jaarlijkse capaciteitstarief op basis van een lijst van kwartierpieken in kW en een tarief per kW, volgens de VREG-regels (gemiddelde van de 12 hoogste maandpieken met een minimum van 2.5 kW per maand).",
+      "big_o": "O(n)",
+      "mutation_score_pct": 100.0,
+      "record_hash": "0b6d308abc0165f68a05ea316d1d71082a15176decca2d44b8f30dcc99031dd9"
+    },
+    {
+      "function_name": "bereken_tvr",
+      "goal": "Bereken de terugverdientijd in jaren van een zonnepaneleninstallatie. De functie neemt de investering in euro, jaarlijkse opbrengst in kWh, zelfverbruikpercentage als breuk (0.6 = 60%), afnameprijs per kWh en injectietarief per kWh. Bereken zelfverbruik_kwh = jaaropbrengst_kwh * zelfverbruik_pct en injectie_kwh = jaaropbrengst_kwh * (1.0 - zelfverbruik_pct). Bereken de jaarlijkse besparing als (zelfverbruik_kwh * afnameprijs_kwh) + (injectie_kwh * injectietarief_kwh). Als de jaarlijkse besparing <= 0.0 is, retourneer -1.0. Anders retourneer investering_euro / jaarlijkse_besparing, afgerond op \u00e9\u00e9n decimaal.",
+      "big_o": "O(1)",
+      "mutation_score_pct": 100.0,
+      "record_hash": "0c5b6665121868c3927155dc54762d724e0e75333b9944eee29460dc7dc9f3c1"
+    },
+    {
+      "function_name": "simuleer_thuisbatterij_dag",
+      "goal": "Simuleer 24 uur in O(n) tijd waarbij overmatige zonneproductie de batterij oplaadt en tekorten worden aangevuld vanuit de batterij, en retourneer een dictionary met totale zelfverbruik, netafname en netinjectie in kWh.",
+      "big_o": "O(n)",
+      "mutation_score_pct": 60.0,
+      "record_hash": "3b333238fcc888c175560b69f5556dc840ccaa91ada1ceb8001a7553ef79c471"
+    },
+    {
+      "function_name": "valideer_ean_code",
+      "goal": "Valideert of een string een geldige 18-cijferige Belgische energie-EAN-code is die begint met '54' en voldoet aan het offici\u00eble GS1 modulo-10 controlegetal. Type hints: ean: str -> bool",
+      "big_o": "O(1)",
+      "mutation_score_pct": 25.0,
+      "record_hash": "beac6a010df8b04102f5a2c1ce0482559be91d1d5033a0fcfbf304f8ae808ced"
+    },
+    {
+      "function_name": "bereken_mijnverbouwpremie_warmtepomp",
+      "goal": "Bereken de Vlaamse warmtepomppremie voor inkomenscategorie 'laag', 'midden' of 'hoog' inclusief wettelijke maximumplafonds en eventuele toeslagen voor beschermde afnemers. Functie accepteert inkomenscategorie (str), factuurbedrag_excl_btw (float), beschrijvende_afnemer (bool) en retourneert premie (float).",
+      "big_o": "O(1)",
+      "mutation_score_pct": 33.3,
+      "record_hash": "0160c45104b7799270c921b593b4eea7c9e475c1b7101ad4020e5660b85db613"
+    },
+    {
+      "function_name": "optimize_microgrid_smpc",
+      "goal": "Write a publication-grade function 'optimize_microgrid_smpc(power_demand: float, battery_soc: float, tariff_limit: float) -> float' that computes optimal residential battery and heat-pump scheduling under capacity-based tariffs with O(n) complexity and type hints.",
+      "big_o": "O(1)",
+      "mutation_score_pct": 0.0,
+      "record_hash": "32182d4633752740417fc3147421782f39ea9e1ded021074810355138491248e"
+    },
+    {
+      "function_name": "bereken_veilige_offerte",
+      "goal": "Bereken een veilige offerte met harde margegarantie. Valideer IBAN en invoer, pas volumekorting toe, garandeer minimale brutomarge van 8% boven inkoopprijs, en bereken BTW via bestaande modules. Retourneer een dict met status, prijzen en margeflag.",
+      "big_o": "O(1)",
+      "mutation_score_pct": 100.0,
+      "record_hash": "9c3c071a7933e835331da04e718b33cdd67dd698d370441abe23f67a078c562a"
+    },
+    {
+      "function_name": "task_001",
+      "goal": "Schrijf een Python functie 'veilige_deling(a: float, b: float) -> float' die a deelt door b. Als b gelijk is aan 0, moet de functie 0.0 teruggeven in plaats van een crash.",
+      "big_o": "O(1)",
+      "mutation_score_pct": 100.0,
+      "record_hash": "cb2ed13c6db4cf269dd682e5029c4281dbb1a0fa6dd3b3f4bbd4e5eaca6034e7"
+    }
+  ],
+  "integrated_suites": [
+    {
+      "suite_name": "belgische_hr_payroll_suite",
+      "title": "Belgische Loon & HR Suite",
+      "included_functions": [
+        "bereken_belastbaar_loon",
+        "bereken_vakantiegeld",
+        "bereken_overuren_toeslag",
+        "bereken_maaltijdcheques"
+      ]
+    },
+    {
+      "suite_name": "belgische_hr_suite",
+      "title": "Belgische HR & Loonadministratie Suite",
+      "included_functions": [
+        "valideer_rijksregisternummer",
+        "bereken_belastbaar_loon",
+        "bereken_vakantiegeld",
+        "bereken_fietsvergoeding",
+        "bereken_maaltijdcheques",
+        "bereken_overuren_toeslag"
+      ]
+    },
+    {
+      "suite_name": "belgische_identiteits_voordeelen_suite",
+      "title": "Belgische Identiteits- & Voordeelen Suite",
+      "included_functions": [
+        "valideer_rijksregisternummer",
+        "valideer_iban",
+        "valideer_ean_code"
+      ]
+    },
+    {
+      "suite_name": "financiele_facturatie_suite",
+      "title": "Financi\u00eble Facturatie & Veilige Offertes Suite",
+      "included_functions": [
+        "bereken_btw",
+        "valideer_iban",
+        "maak_factuur_overzicht",
+        "bereken_veilige_offerte",
+        "veilige_deling"
+      ]
+    },
+    {
+      "suite_name": "vlaamse_energie_suite",
+      "title": "Vlaamse Energie en Duurzaamheidssuite",
+      "included_functions": [
+        "bereken_capaciteitstarief",
+        "bereken_tvr",
+        "simuleer_thuisbatterij_dag",
+        "valideer_ean_code",
+        "bereken_mijnverbouwpremie_warmtepomp",
+        "optimize_microgrid_smpc"
+      ]
+    },
+    {
+      "suite_name": "vlaamse_premie_suite",
+      "title": "Vlaamse Premie & Fietsvergoeding Suite",
+      "included_functions": [
+        "bereken_mijnverbouwpremie_warmtepomp",
+        "bereken_fietsvergoeding"
+      ]
+    }
+  ],
+  "research_dossiers": [],
+  "published_papers": [],
+  "knowledge_hash": "bfd045ee6ba68fc2d3e7cdaaf1e74f047d9bc420b31168a5636b4fbebecac4c7"
+}
