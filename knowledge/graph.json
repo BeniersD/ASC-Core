@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-04T21:32:46.499494+00:00",
+  "updated_at": "2026-12-04T21:41:45.622723+00:00",
   "software_modules": [
     {
       "function_name": "bereken_btw",
@@ -141,14 +141,14 @@
     },
     {
       "suite_name": "belgische_hr_suite",
-      "title": "Belgische HR & Loonadministratie Suite",
+      "title": "Belgische HR en Loonadministratie Suite",
       "included_functions": [
-        "valideer_rijksregisternummer",
         "bereken_belastbaar_loon",
         "bereken_vakantiegeld",
         "bereken_fietsvergoeding",
         "bereken_maaltijdcheques",
-        "bereken_overuren_toeslag"
+        "bereken_overuren_toeslag",
+        "valideer_rijksregisternummer"
       ]
     },
     {
@@ -199,5 +199,5 @@
     }
   ],
   "published_papers": [],
-  "knowledge_hash": "044af06add7faf69be9ea05e14c51795c3c8895751e5b29b891846a8135d3e2e"
+  "knowledge_hash": "7bb23ee805f0cc970f74e5b09365a2b2fbc3e12263756bb9882be77b7460b9b3"
 }
