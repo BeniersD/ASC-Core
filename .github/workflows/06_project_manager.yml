@@ -1,11 +1,10 @@
 name: ASC-Core Projectmanager (Issues & Epics Sync)
 
 on:
-  push:
-    branches: [main]
-    paths:
-      - 'provenance/**'
-      - 'papers/**'
+  workflow_run:
+    workflows: ["ASC-Core Stage 2 - Autonomous Software Factory"]
+    types:
+      - completed
   workflow_dispatch:
 
 jobs:
