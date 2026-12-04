@@ -15,7 +15,10 @@
     "sonarqube_rating": "A",
     "time_complexity": "O(n)",
     "space_complexity": "O(1)",
-    "code_review": "Geen optimalisatie nodig, algoritme is optimaal. (Big-O: O(n) tijd / O(1) ruimte, door groq/openai/gpt-oss-120b)"
+    "code_review": "Geen optimalisatie nodig, algoritme is optimaal. (Big-O: O(n) tijd / O(1) ruimte, door groq/openai/gpt-oss-120b)",
+    "mutation_score_pct": 100.0,
+    "mutants_killed": "0/0",
+    "chaos_qa_timestamp": "2026-12-04T20:13:24.495300+00:00"
   },
   "attempts": [
     {

@@ -13,5 +13,10 @@
       "details": "Alle 4 spec-assertions en Z3 checks geslaagd (100% pass)."
     }
   ],
-  "record_hash": "9c3c071a7933e835331da04e718b33cdd67dd698d370441abe23f67a078c562a"
+  "record_hash": "9c3c071a7933e835331da04e718b33cdd67dd698d370441abe23f67a078c562a",
+  "quality_gate": {
+    "mutation_score_pct": 100.0,
+    "mutants_killed": "7/7",
+    "chaos_qa_timestamp": "2026-12-04T20:13:24.568328+00:00"
+  }
 }

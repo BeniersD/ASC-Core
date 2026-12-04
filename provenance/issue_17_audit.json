@@ -15,7 +15,10 @@
     "sonarqube_rating": "A",
     "time_complexity": "O(1)",
     "space_complexity": "O(1)",
-    "code_review": "Geen optimalisatie nodig, algoritme is optimaal. (Big-O: O(1) tijd / O(1) ruimte, door openrouter/nvidia/nemotron-3.5-lightning:free)"
+    "code_review": "Geen optimalisatie nodig, algoritme is optimaal. (Big-O: O(1) tijd / O(1) ruimte, door openrouter/nvidia/nemotron-3.5-lightning:free)",
+    "mutation_score_pct": 0.0,
+    "mutants_killed": "0/1",
+    "chaos_qa_timestamp": "2026-12-04T20:13:24.490635+00:00"
   },
   "attempts": [
     {

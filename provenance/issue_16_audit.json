@@ -28,5 +28,10 @@
       "details": "Tier S2 verificatie geslaagd: 4 assertions + Z3 formeel bewijs."
     }
   ],
-  "record_hash": "5a8ff8c0badf8c1b535bc9a7c0dd1af6c86862da904d405592e49f4a380ae805"
+  "record_hash": "5a8ff8c0badf8c1b535bc9a7c0dd1af6c86862da904d405592e49f4a380ae805",
+  "quality_gate": {
+    "mutation_score_pct": 100.0,
+    "mutants_killed": "2/2",
+    "chaos_qa_timestamp": "2026-12-04T20:13:24.488560+00:00"
+  }
 }
