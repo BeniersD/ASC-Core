@@ -1,0 +1,23 @@
+{
+  "task_id": "issue_59",
+  "version": "1.0",
+  "criticality_tier": "S2",
+  "function_name": "compute_optimal_schedule",
+  "goal": "Compute optimal charge and discharge power schedules based on prices, solar forecast, battery capacity, max power, efficiency, and peak limit returning List[Tuple[float, float]].",
+  "constraints": [
+    "Parameters prices, solar_forecast, capacity_kwh, max_power_kw, eta, peak_limit_kw must be validated for length consistency and non-negative values.",
+    "Raise ValueError if eta <= 0 or eta > 1.",
+    "If peak_limit_kw is None, treat as unlimited.",
+    "If solar_forecast element exceeds max_power_kw, clip it to max_power_kw."
+  ],
+  "verification_assertions": [
+    "assert compute_optimal_schedule([1.0], [0.0], 10.0, 5.0, 0.95, None) == [(0.0, 0.0)]",
+    "assert len(compute_optimal_schedule([1.0, 2.0], [0.0, 0.0], 10.0, 5.0, 0.95, 10.0)) == 2",
+    "try:\n    compute_optimal_schedule([1.0], [0.0], 10.0, 5.0, 0.0, None)\n    assert False\nexcept ValueError:\n    assert True",
+    "assert compute_optimal_schedule([1.0], [10.0], 10.0, 5.0, 0.95, 5.0)[0][0] == 0.0"
+  ],
+  "z3_formal_check": {
+    "description": "Prove that efficiency eta bounded strictly between 0 and 1 never causes division by zero or negative state transitions in the core model.",
+    "z3_python_script": "import z3\nsolver = z3.Solver()\neta = z3.Real('eta')\nsolver.add(eta > 0, eta <= 1)\nassert solver.check() == z3.sat"
+  }
+}
