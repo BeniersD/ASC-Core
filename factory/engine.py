@@ -197,6 +197,9 @@ def verifieer_code(code: str, spec: dict) -> tuple[bool, str, dict]:
 
     if not is_opt:
         return False, f"Big-O Performance Optimalisatie vereist ({t_comp}): {advies}", sec_rapport
+    
+    if rating not in ("A",):
+        return False, f"SonarQube Rating {rating} (streefdoel A): {advies}", sec_rapport
 
     tier = spec.get("criticality_tier", "S2")
     return True, f"Tier {tier} + DevSecOps & Big-O ({t_comp}) geslaagd in {exec_ms:.2f} ms (Rating {rating}).", sec_rapport
