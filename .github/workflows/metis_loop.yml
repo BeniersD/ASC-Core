@@ -206,7 +206,6 @@ jobs:
               if res.returncode != 0 or '"OPEN"' not in res.stdout:
                   continue
               spec_pad = f"specs/{tid}.json"
-                         spec_pad = f"specs/{tid}.json"
               fn = tid
               if os.path.exists(spec_pad):
                   with open(spec_pad, "r", encoding="utf-8") as sf:
