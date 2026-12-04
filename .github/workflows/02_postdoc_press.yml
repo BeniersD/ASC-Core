@@ -3,7 +3,13 @@ name: ASC-Core Postdoc Scientific LaTeX Division
 on:
   issues:
     types: [opened, edited, reopened]
-
+    
+permissions:
+     contents: write
+     issues: write
+     pull-requests: write
+     models: read
+     
 jobs:
   # 1. Principal Investigator ontwerpt de 10-hoofdstukken structuur & BibTeX
   principal-investigator:
@@ -24,6 +30,9 @@ jobs:
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          MISTRAL_API_KEY: ${{ secrets.MISTRAL_API_KEY }}
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}          
           ISSUE_TITLE: ${{ github.event.issue.title }}
           ISSUE_BODY: ${{ github.event.issue.body }}
         run: python factory/postdoc_writer.py plan "${{ github.event.issue.number }}"
