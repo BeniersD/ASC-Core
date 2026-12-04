@@ -1,11 +1,15 @@
 {
-  "timestamp": "2026-12-04T20:27:53.451081+00:00",
+  "timestamp": "2026-12-04T20:33:53.134080+00:00",
   "suite_name": "financiele_facturatie_suite",
-  "title": "Financi\u00eble Facturatie & Rekenkunde Suite",
+  "title": "Financi\u00eble Facturatie & Veilige Offertes Suite",
   "included_functions": [
-    "task_001"
+    "bereken_btw",
+    "valideer_iban",
+    "maak_factuur_overzicht",
+    "bereken_veilige_offerte",
+    "veilige_deling"
   ],
-  "architect_model": "google/gemini-3.5-flash-lite",
+  "architect_model": "openrouter/particle-ai/particle-1:free",
   "integration_status": "VERIFIED",
-  "app_hash": "5f06e1d76c4e8c7aab79cb2ad2cee2752863ea8a2a5d329d81f65e79d5f6da2a"
+  "app_hash": "6e8e2ae602f7a091eb734b220ea02a27ed2538740d8b473c68e86b3f449a4a65"
 }

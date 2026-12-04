@@ -1,12 +1,15 @@
 {
-  "timestamp": "2026-12-04T20:27:48.395983+00:00",
+  "timestamp": "2026-12-04T20:33:53.136341+00:00",
   "suite_name": "vlaamse_energie_suite",
-  "title": "Vlaamse Energie & Zonnepanelen Suite",
+  "title": "Vlaamse Energie, Zonnepanelen & Premies Suite",
   "included_functions": [
+    "bereken_capaciteitstarief",
     "bereken_tvr",
-    "simuleer_thuisbatterij_dag"
+    "simuleer_thuisbatterij_dag",
+    "valideer_ean_code",
+    "bereken_mijnverbouwpremie_warmtepomp"
   ],
-  "architect_model": "openrouter/nvidia/nemotron-3.5-lightning:free",
+  "architect_model": "openrouter/particle-ai/particle-1:free",
   "integration_status": "VERIFIED",
-  "app_hash": "1350c7d2772d2250ce7ca2932e3e58cebc27853bc782026c5a85bf32cb1b7ab5"
+  "app_hash": "1010a099bd4a41f37d0d273512a74b6f684f2fc2f4eda0eaaeb1e2ea56544c8a"
 }

@@ -18,7 +18,7 @@
     "code_review": "Geen optimalisatie nodig, algoritme is optimaal. (Big-O: O(1) tijd / O(1) ruimte, door openrouter/nvidia/nemotron-3.5-super-vl:free)",
     "mutation_score_pct": 33.3,
     "mutants_killed": "1/3",
-    "chaos_qa_timestamp": "2026-12-04T20:27:53.960576+00:00"
+    "chaos_qa_timestamp": "2026-12-04T20:33:53.706146+00:00"
   },
   "attempts": [
     {

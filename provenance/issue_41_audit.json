@@ -18,7 +18,7 @@
     "code_review": "Geen optimalisatie nodig, algoritme is optimaal. (Big-O: O(1) tijd / O(1) ruimte, door openrouter/liquid/lfm-3-1.7b:free)",
     "mutation_score_pct": 100.0,
     "mutants_killed": "7/7",
-    "chaos_qa_timestamp": "2026-12-04T20:27:53.925764+00:00"
+    "chaos_qa_timestamp": "2026-12-04T20:33:53.683880+00:00"
   },
   "attempts": [
     {
