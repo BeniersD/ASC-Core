@@ -158,6 +158,7 @@ def genereer_dashboard():
         <div class="card"><h3>Architectuur</h3><p style="color:#818cf8">Zero-Cost Multi-AI ✓</p></div>
     </div>
     <h2 class="sec">Geïntegreerde Eindapplicaties (apps/)</h2><div class="grid-2">{apps_cards}</div>
+    <h2 class="sec">Academic Press & Postdoc Publicaties (papers/)</h2><div class="grid-2">{papers_cards}</div>
     <h2 class="sec">Wetenschappelijke Onderzoeksdossiers (research/)</h2><div class="grid-2">{research_cards}</div>
     <h2 class="sec">Geverifieerde Productie-Modules & Live Sandbox (src/)</h2>
     <table><thead><tr><th>Taak ID</th><th>Tier</th><th>Functie & Live Test</th><th>Specificatie Doel</th><th>Quality, Security, Big-O & Chaos Gate</th><th>Generator Model</th><th>Provenance Hashes</th></tr></thead><tbody>{rijen_html}</tbody></table>
