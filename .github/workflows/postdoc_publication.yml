@@ -90,6 +90,15 @@ jobs:
           path: papers/work_${{ github.event.issue.number }}/
       - name: Assembleer Master LaTeX Manuscript (.tex)
         run: python factory/postdoc_writer.py assemble "${{ github.event.issue.number }}"
+      - name: Installeer AI SDK's voor Peer Review Board
+        run: pip install groq google-genai anthropic openrouter
+      - name: Adversarial Peer-Review Board (3 Referees + Rebuttal Appendix)
+        env:
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: python factory/peer_reviewer.py "${{ github.event.issue.number }}"
       - name: Installeer TeX Live & Compileer LaTeX naar PDF
         continue-on-error: true
         run: |
