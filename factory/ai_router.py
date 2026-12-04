@@ -5,6 +5,8 @@ from groq import Groq
 from google import genai
 from openrouter import OpenRouter
 import anthropic
+import socket
+socket.setdefaulttimeout(30)
 
 UITGESCHAKELDE_AANBIEDERS = set()
 
