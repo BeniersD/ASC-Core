@@ -1,0 +1,32 @@
+{
+  "task_id": "issue_17",
+  "version": "1.3",
+  "function_name": "valideer_rijksregisternummer",
+  "goal": "Schrijf een Python functie 'valideer_rijksregisternummer(rrn: str) -> bool' die True retourneert als 'rrn' een geldig Belgisch rijksregisternummer is volgens de modulo-97 controlesom, en anders False.",
+  "constraints": [
+    "De functie accepteert exact \u00e9\u00e9n argument 'rrn' met type-hint str en retourneert een bool.",
+    "Retourneer False als 'rrn' geen str is (bijv. None of een getal); controleer dit met isinstance(rrn, str).",
+    "Retourneer False als de lengte van 'rrn' niet exact 11 is of als niet alle tekens ASCII-cijfers zijn (rrn.isdigit()).",
+    "Noem de eerste 9 tekens 'basis_str' en de laatste 2 tekens 'controle_str'; zet beide om met int().",
+    "Bereken het verwachte controlegetal volgens de regel voor geboorte v\u00f3\u00f3r 2000: verwacht_1900 = 97 - (basis % 97).",
+    "Bereken het verwachte controlegetal volgens de regel voor geboorte vanaf 2000: verwacht_2000 = 97 - (int('2' + basis_str) % 97).",
+    "Retourneer True als het berekende controlegetal gelijk is aan verwacht_1900 OF aan verwacht_2000; anders False.",
+    "De implementatie moet vlak en eenvoudig zijn: maximaal twee return-statements (\u00e9\u00e9n vroege False-return en \u00e9\u00e9n finale bool-return), geen geneste if/else-bomen en geen try/except. Dit is verplicht om de Ruff complexiteitscheck (C901/PLR0911) te halen."
+  ],
+  "verification_assertions": [
+    "assert valideer_rijksregisternummer('12345678904') == False",
+    "assert valideer_rijksregisternummer('12345678905') == False",
+    "assert valideer_rijksregisternummer('20000101021') == True",
+    "assert valideer_rijksregisternummer('70123100141') == True",
+    "assert valideer_rijksregisternummer('1234567890') == False",
+    "assert valideer_rijksregisternummer('123456789ab') == False"
+  ],
+  "implementation_hint": "Houd de functie bewust triviaal en vlak: (1) \u00e9\u00e9n guard-clause 'if not isinstance(rrn, str) or len(rrn) != 11 or not rrn.isdigit(): return False'; (2) basis = int(rrn[:9]) en controlegetal = int(rrn[9:]); (3) verwacht_1900 = 97 - (basis % 97) en verwacht_2000 = 97 - (int('2' + rrn[:9]) % 97); (4) return controlegetal in (verwacht_1900, verwacht_2000). Vermijd extra lokale variabelen, geneste voorwaarden, meervoudige returns buiten deze twee en try/except, zodat de cyclomatische complexiteit laag blijft en Ruff slaagt. Verzin of herreken nooit zelf controlegetallen in de tests; gebruik uitsluitend de hierboven vermelde, met de hand geverifieerde assertions (basis 701231001 -> 41; basis 200001010 -> 21; basis 123456789 -> 58 of 87).",
+  "spec_history_hashes": [
+    "f56a2181db9888b3e5cb34fd058a68f5967cf81262d77f760a818347a40d4244",
+    "dbf0f6e9e9c47e614562a0ec99297bddf97ae3a01fa8b9623f47eb8b48dc54c6"
+  ],
+  "evolution_log": [
+    "v1.3 (openrouter/baidu/ernie-5.5-flash-preview:free): Twee echte oorzaken aangepakt plus \u00e9\u00e9n dubbelzinnigheid weggenomen. (1) Rekenfout in de vorige assertions: '70123100148' werd als True geclaimd, maar voor basis '701231001' is het juiste controlegetal 97-(701231001 % 97)=41 (de >=2000-tak geeft 70), dus een geldig nummer eindigt op 41, niet op 48. Deze foute assertion is vervangen door '70123100141' == True en ALLE assertions zijn met de hand geverifieerd tegen de referentie. (2) De herhaalde ruff_quality/complexiteitsfails (C901/PLR0911) kwamen doordat de oude hint 'bereken beide controlegetallen en vergelijk' modellen verleidde tot geneste if/else en meerdere returns. De constraints en hint schrijven nu een vlakke structuur voor met exact twee returns en \u00e9\u00e9n finale bool-return via 'in (verwacht_1900, verwacht_2000)', en verbieden expliciet geneste bomen en try/except. (3) Dubbelzinnigheid over niet-string invoer is weggenomen met een expliciete isinstance-guard en een eis van exact 11 ASCII-cijfers. Resultaat: een glasheldere, 100% oplosbare spec die zowel de tests als de complexiteitscheck haalt."
+  ]
+}
