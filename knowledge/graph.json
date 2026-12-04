@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-04T23:19:08.998525+00:00",
+  "updated_at": "2026-12-04T23:19:12.007964+00:00",
   "software_modules": [
     {
       "function_name": "bereken_btw",
@@ -220,5 +220,5 @@
     }
   ],
   "published_papers": [],
-  "knowledge_hash": "bcb9e71aa5200d260f00f58871c1ac77499e46bafe1d1f319e23c87e60cd78fb"
+  "knowledge_hash": "acdf33f5f7828c360d132612a5f800a9b1e21c5cacd448ac51c7cee26c8b7149"
 }
