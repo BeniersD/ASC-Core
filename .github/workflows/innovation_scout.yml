@@ -1,0 +1,36 @@
+name: ASC-Core Nightly Innovation Scout
+
+on:
+  schedule:
+    - cron: '0 2 * * *'
+  workflow_dispatch:
+
+jobs:
+  scout:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+      OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Installeer AI SDK's
+        run: pip install groq google-genai anthropic openrouter
+      - name: Zoek nieuwe R&D & Productkansen
+        run: python factory/innovation_scout.py
+      - name: Sla bijgewerkte kennisgraaf op
+        run: |
+          git config --global user.name "ASC-Core Innovation Scout"
+          git config --global user.email "asc-scout@https://github.com"
+          if [[ -n $(git status --porcelain) ]]; then
+            git add knowledge/
+            git commit -m "ASC-Core: Kennisgraaf bijgewerkt" || echo "Niets te committen"
+            git push
+          fi
