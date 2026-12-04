@@ -1,48 +1,51 @@
 name: METIS Stage 1 - Architect Agent (Issue naar Spec)
 
 on:
-  workflow_dispatch:
   issues:
-    types: [opened, reopened]
+    types: [opened, edited]
 
 jobs:
-  create-spec-from-issue:
-    if: "!startsWith(github.event.issue.title, '[Epic #')"
+  analyseer-en-routeer:
+    if: ${{ !startsWith(github.event.issue.title, '[Epic #') && !startsWith(github.event.issue.title, '[Research #') }}
     runs-on: ubuntu-latest
     steps:
-      - name: Haal repository op
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          ref: main
 
-      - name: Installeer Python en AI SDK's
-        uses: actions/setup-python@v5
+      - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
 
-      - name: Installeer bibliotheken
+      - name: Installeer AI SDK's
         run: pip install groq google-genai anthropic openrouter
 
-      - name: Voer Hoofd-Architect (Epic) of Domein-Architect (Enkele Taak) uit
+      - name: Routeer Issue naar Research Agent, Hoofd-Architect of Domein-Architect
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           ISSUE_NUMBER: ${{ github.event.issue.number }}
           ISSUE_TITLE: ${{ github.event.issue.title }}
           ISSUE_BODY: ${{ github.event.issue.body }}
         run: |
-          if [[ "$ISSUE_TITLE" == *"[EPIC]"* || "$GITHUB_EVENT_NAME" == "workflow_dispatch" ]]; then
-            echo "Hoofd-Architect zoekt openstaande Epic of deeltaken..."
+          if [[ "$ISSUE_TITLE" == *"[RESEARCH]"* ]]; then
+            python factory/researcher.py
+          elif [[ "$ISSUE_TITLE" == *"[EPIC]"* ]]; then
             python factory/epic_splitter.py
           else
-            echo "Enkele taak gedetecteerd! Domein-Architect bevriest spec..."
             python factory/architect.py
           fi
 
-      - name: Commit bevroren specs (triggert de 20-parallelle verificatie-loop)
+      - name: Sla nieuwe specificaties & onderzoeksdossiers op
         run: |
-          git config --global user.name "METIS Architect Agent"
-          git config --global user.email "metis-architect@users.noreply.github.com"
-          git add specs/
-          git commit -m "METIS Specs Frozen" || echo "Geen nieuwe specs"
-          git push
+          mkdir -p specs research
+          git config --global user.name "ASC-Core Architect"
+          git config --global user.email "asc-architect@https://github.com"
+          if [[ -n $(git status --porcelain) ]]; then
+            git add specs/ research/
+            git commit -m "ASC-Core Stage 1: Spec & Research voor Issue #${{ github.event.issue.number }}" || echo "Niets te committen"
+            git push
+          fi
