@@ -14,38 +14,76 @@ UITGESCHAKELDE_AANBIEDERS = set()
 
 def is_definitieve_krediet_fout(fout_tekst: str) -> bool:
     t = fout_tekst.lower()
-    # Let op: 'request too large' is modelspecifiek, geen lege sleutel!
-    if "request too large" in t or "tokens per minute" in t:
+    if "429" in t or "rate limit" in t or "tokens per minute" in t or "request too large" in t:
         return False
-    indicatoren = ["401", "402", "403", "quota", "credit", "balance", "exceeded", "insufficient", "invalid"]
+    indicatoren = ["401", "402", "403", "quota", "credit", "balance", "insufficient", "invalid"]
     return any(woord in t for woord in indicatoren)
 
-def _roep_mistral(prompt: str) -> tuple[str, str]:
-    key = os.environ.get("MISTRAL_API_KEY", "").strip()
-    if not key:
-        raise RuntimeError("401 Geen MISTRAL_API_KEY")
-    for model in ("codestral-latest", "mistral-large-latest"):
+def _roep_openai_compatibel(url: str, api_key: str, modellen: list[str], prefix: str, prompt: str) -> tuple[str, str]:
+    if not api_key:
+        raise RuntimeError(f"401 Geen API key voor {prefix}")
+    laatste = ""
+    for model in modellen:
         try:
             req = urllib.request.Request(
-                "https://mistral.ai",
+                url,
                 data=json.dumps({
                     "model": model,
                     "messages": [{"role": "user", "content": prompt}],
-                    "temperature": 0.2
+                    "temperature": 0.15
                 }).encode("utf-8"),
                 headers={
-                    "Authorization": f"Bearer {key}",
+                    "Authorization": f"Bearer {api_key}",
                     "Content-Type": "application/json"
                 }
             )
             with urllib.request.urlopen(req, timeout=30) as resp:
                 data = json.loads(resp.read().decode("utf-8"))
-            return data["choices"][0]["message"]["content"], f"mistral/{model}"
+            return data["choices"][0]["message"]["content"], f"{prefix}/{model}"
         except Exception as e:
             laatste = str(e)
             continue
     raise RuntimeError(laatste)
 
+def _roep_mistral(prompt: str) -> tuple[str, str]:
+    key = os.environ.get("MISTRAL_API_KEY", "").strip()
+    return _roep_openai_compatibel(
+        "https://mistral.ai",
+        key,
+        ["mistral-small-latest", "open-mistral-nemo", "codestral-latest"],
+        "mistral",
+        prompt
+    )
+
+def _roep_zhipu(prompt: str) -> tuple[str, str]:
+    key = os.environ.get("ZHIPU_API_KEY", "").strip()
+    return _roep_openai_compatibel(
+        "https://bigmodel.cn",
+        key,
+        ["glm-4-flash"],
+        "zhipu",
+        prompt
+    )
+
+def _roep_cerebras(prompt: str) -> tuple[str, str]:
+    key = os.environ.get("CEREBRAS_API_KEY", "").strip()
+    return _roep_openai_compatibel(
+        "https://cerebras.ai",
+        key,
+        ["llama-3.3-70b", "qwen-3-32b"],
+        "cerebras",
+        prompt
+    )
+
+def _roep_siliconflow(prompt: str) -> tuple[str, str]:
+    key = os.environ.get("SILICONFLOW_API_KEY", "").strip()
+    return _roep_openai_compatibel(
+        "https://siliconflow.cn",
+        key,
+        ["Qwen/Qwen2.5-7B-Instruct", "deepseek-ai/DeepSeek-R1-Distill-Qwen-7B"],
+        "siliconflow",
+        prompt
+    )
 def _roep_groq(prompt: str) -> tuple[str, str]:
     key = os.environ.get("GROQ_API_KEY", "").strip()
     if not key:
@@ -55,10 +93,8 @@ def _roep_groq(prompt: str) -> tuple[str, str]:
         m.id for m in client.models.list().data
         if "whisper" not in m.id and "guard" not in m.id and "tts" not in m.id and "vision" not in m.id
     ]
-    # Geef voorkeur aan modellen met ruime limieten
-    kandidaten = [m for m in modellen if "llama-3.3" in m or "llama-3.1" in m or "gpt-oss" in m] or modellen
+    kandidaten = [m for m in modellen if "llama-3.3" in m or "llama-3.1" in m] or modellen
     random.shuffle(kandidaten)
-
     laatste_err = ""
     for gekozen in kandidaten[:2]:
         try:
@@ -72,42 +108,26 @@ def _roep_groq(prompt: str) -> tuple[str, str]:
             laatste_err = str(e)
             continue
     raise RuntimeError(laatste_err)
-    
+
 def _roep_github_models(prompt: str) -> tuple[str, str]:
     token = (os.environ.get("GH_TOKEN") or os.environ.get("GITHUB_TOKEN") or "").strip()
-    if not token:
-        raise RuntimeError("401 Geen GITHUB_TOKEN")
-    for model in ("gpt-4o", "Meta-Llama-3.3-70B-Instruct", "Mistral-Large-2411"):
-        try:
-            req = urllib.request.Request(
-                "https://azure.com",
-                data=json.dumps({"model": model, "messages": [{"role": "user", "content": prompt}], "temperature": 0.15}).encode("utf-8"),
-                headers={"Authorization": f"Bearer {token}", "Content-Type": "application/json"}
-            )
-            with urllib.request.urlopen(req, timeout=30) as resp:
-                data = json.loads(resp.read().decode("utf-8"))
-            return data["choices"][0]["message"]["content"], f"github/{model}"
-        except Exception as e:
-            laatste = str(e)
-    raise RuntimeError(laatste)
+    return _roep_openai_compatibel(
+        "https://github.ai",
+        token,
+        ["openai/gpt-4o-mini", "meta/Llama-3.3-70B-Instruct", "mistral-ai/Mistral-Small"],
+        "github",
+        prompt
+    )
 
 def _roep_huggingface(prompt: str) -> tuple[str, str]:
     token = os.environ.get("HF_TOKEN", "").strip()
-    if not token:
-        raise RuntimeError("401 Geen HF_TOKEN")
-    for model in ("Qwen/Qwen2.5-Coder-32B-Instruct", "meta-llama/Llama-3.3-70B-Instruct"):
-        try:
-            req = urllib.request.Request(
-                "https://huggingface.co",
-                data=json.dumps({"model": model, "messages": [{"role": "user", "content": prompt}], "temperature": 0.15}).encode("utf-8"),
-                headers={"Authorization": f"Bearer {token}", "Content-Type": "application/json"}
-            )
-            with urllib.request.urlopen(req, timeout=30) as resp:
-                data = json.loads(resp.read().decode("utf-8"))
-            return data["choices"][0]["message"]["content"], f"huggingface/{model}"
-        except Exception as e:
-            laatste = str(e)
-    raise RuntimeError(laatste)
+    return _roep_openai_compatibel(
+        "https://huggingface.co",
+        token,
+        ["Qwen/Qwen2.5-Coder-32B-Instruct", "meta-llama/Llama-3.3-70B-Instruct"],
+        "huggingface",
+        prompt
+    )
 
 def _roep_openrouter(prompt: str) -> tuple[str, str]:
     key = os.environ.get("OPENROUTER_API_KEY", "").strip()
@@ -126,11 +146,15 @@ def _roep_gemini(prompt: str) -> tuple[str, str]:
     if not key:
         raise RuntimeError("401 Geen GEMINI_API_KEY")
     client = genai.Client(api_key=key)
-    resp = client.models.generate_content(
-        model="gemini-3.5-flash-lite",
-        contents=prompt
-    )
-    return resp.text, "google/gemini-3.5-flash-lite"
+    laatste = ""
+    for model in ("gemini-3.5-flash-lite", "gemini-2.5-flash", "gemini-2.0-flash"):
+        try:
+            resp = client.models.generate_content(model=model, contents=prompt)
+            return resp.text, f"google/{model}"
+        except Exception as e:
+            laatste = str(e)
+            continue
+    raise RuntimeError(laatste)
 
 def _roep_claude(prompt: str) -> tuple[str, str]:
     key = os.environ.get("ANTHROPIC_API_KEY", "").strip()
@@ -147,10 +171,13 @@ def _roep_claude(prompt: str) -> tuple[str, str]:
 def vraag_ai_met_failover(prompt: str, voorkeur_shufflen: bool = True) -> tuple[str, str]:
     aanbieders = [
         ("mistral", _roep_mistral),
+        ("zhipu", _roep_zhipu),
+        ("cerebras", _roep_cerebras),
+        ("siliconflow", _roep_siliconflow),
         ("groq", _roep_groq),
-        ("openrouter", _roep_openrouter),
-        ("github", _roep_github_models), 
+        ("github", _roep_github_models),
         ("huggingface", _roep_huggingface),
+        ("openrouter", _roep_openrouter),
         ("gemini", _roep_gemini),
         ("claude", _roep_claude),
     ]
