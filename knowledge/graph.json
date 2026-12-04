@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-04T21:55:51.213743+00:00",
+  "updated_at": "2026-12-04T23:19:08.998525+00:00",
   "software_modules": [
     {
       "function_name": "bereken_btw",
@@ -24,7 +24,7 @@
     },
     {
       "function_name": "bereken_vakantiegeld",
-      "goal": "Bereken het vakantiegeld op basis van het jaartal, het type werknemer (arbeider of bediende) en het aantal dagen. Voor arbeiders: 15.38% van 108% van het jaartal, vermenigvuldigd met de co\u00ebffici\u00ebnt (aantal_dagen / 30). Voor bedienden: 92% van het maandelijke loon (jaartal/12) vermenigvuldigd met de co\u00ebffici\u00ebnt (aantal_dagen / 30). Retourneer een float afgerond op 2 decimalen. Gooi een ValueError bij ongeldige invoer (negatieve waarden of niet-positief aantal dagen).",
+      "goal": "Bereken het vakantiegeld voor arbeiders of bedienden op basis van jaarloon, werknemertype en aantal dagen, met type-hints (jaarloon: float, is_bediende: bool, aantal_dagen: int) -> float.",
       "big_o": "O(1)",
       "mutation_score_pct": 0.0,
       "record_hash": "e46b96f7461586e08c1a4f0a9c2e2547475d91802d7456d6965809dbe3ca523b"
@@ -114,6 +114,27 @@
       "record_hash": "32182d4633752740417fc3147421782f39ea9e1ded021074810355138491248e"
     },
     {
+      "function_name": "compute_optimal_schedule",
+      "goal": "Implementeer een functie compute_optimal_schedule(prices: List[float], solar_forecast: List[float], capacity_kwh: float, max_power_kw: float, eta: float, peak_limit_kw: Optional[float]) -> List[Tuple[float, float]] die per 15\u2011min interval (len = N) een tuple (charge_power_kw, discharge_power_kw) teruggeeft. De functie valideert invoerlengtes, niet\u2011negativiteit, eta\u2208(0,1], behandelt een None\u2011peak\u2011limit als onbeperkt, clipt solar_forecast op max_power_kw en voert een greedy arbitrage\u2011 en peak\u2011shaving\u2011algoritme uit met behoud van een geldige state\u2011of\u2011charge.",
+      "big_o": "O(n)",
+      "mutation_score_pct": 18.2,
+      "record_hash": "e463d05cc5ff865169dcee4cb37f18068bb31a326982fef08a094c5dc89a9f17"
+    },
+    {
+      "function_name": "simulate_peak_shaving",
+      "goal": "Simuleert het totale netverbruik per interval en berekent de maximale kwartierpiek (kW) op basis van een schema, zonne-forecast en basislaad. Retourneert (max_peak_kw, net_load_series). Negatieve vermogens worden gekanteld naar nul; ongelijke lijstlengtes veroorzaken een AssertionError.",
+      "big_o": "O(N)",
+      "mutation_score_pct": 25.0,
+      "record_hash": "69a670a6d572e2c7645152efaa8fedc8c07adb4ae35a10b44e12c3910bbb9d0c"
+    },
+    {
+      "function_name": "verify_schedule_with_z3",
+      "goal": "Bouwt een Z3-model met variabelen S_t, L_t, D_t op basis van schedule: List[Tuple[float, float]], capacity_kwh: float, max_power_kw: float, eta: float, peak_limit_kw: float en retourneert True als het schema voldoet aan alle lineaire re\u00eble constraints, anders False. Raise ValueError bij NaN of oneindige waarden.",
+      "big_o": "O(N)",
+      "mutation_score_pct": 11.1,
+      "record_hash": "b26cfb72ae411f560fa441d228ec60e0c3ff860c435dfe375e68f3b1a3417212"
+    },
+    {
       "function_name": "bereken_veilige_offerte",
       "goal": "Bereken een veilige offerte met harde margegarantie. Valideer IBAN en invoer, pas volumekorting toe, garandeer minimale brutomarge van 8% boven inkoopprijs, en bereken BTW via bestaande modules. Retourneer een dict met status, prijzen en margeflag.",
       "big_o": "O(1)",
@@ -199,5 +220,5 @@
     }
   ],
   "published_papers": [],
-  "knowledge_hash": "1b25eb6b5832fe3d451a1ed9e9e118a313a2d17343994b62a6da0c4a51097a58"
+  "knowledge_hash": "bcb9e71aa5200d260f00f58871c1ac77499e46bafe1d1f319e23c87e60cd78fb"
 }

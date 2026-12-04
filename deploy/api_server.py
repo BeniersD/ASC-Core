@@ -23,6 +23,9 @@ from src.simuleer_thuisbatterij_dag import simuleer_thuisbatterij_dag
 from src.valideer_ean_code import valideer_ean_code
 from src.bereken_mijnverbouwpremie_warmtepomp import bereken_mijnverbouwpremie_warmtepomp
 from src.optimize_microgrid_smpc import optimize_microgrid_smpc
+from src.compute_optimal_schedule import compute_optimal_schedule
+from src.simulate_peak_shaving import simulate_peak_shaving
+from src.verify_schedule_with_z3 import verify_schedule_with_z3
 from src.bereken_veilige_offerte import bereken_veilige_offerte
 
 app = FastAPI(
@@ -33,7 +36,7 @@ app = FastAPI(
 
 @app.get("/health")
 def health_check():
-    return {"status": "healthy", "active_endpoints": 17}
+    return {"status": "healthy", "active_endpoints": 20}
 
 
 @app.post("/api/v1/bereken_btw", summary="bereken_btw")
@@ -65,7 +68,7 @@ def endpoint_bereken_belastbaar_loon(payload: dict = Body(...)):
 
 @app.post("/api/v1/bereken_vakantiegeld", summary="bereken_vakantiegeld")
 def endpoint_bereken_vakantiegeld(payload: dict = Body(...)):
-    """Bereken het vakantiegeld op basis van het jaartal, het type werknemer (arbeider of bediende) en het aantal dagen. Voor arbeiders: 15.38% van 108% van het jaartal, vermenigvuldigd met de coëfficiënt (aantal_dagen / 30). Voor bedienden: 92% van het maandelijke loon (jaartal/12) vermenigvuldigd met de coëfficiënt (aantal_dagen / 30). Retourneer een float afgerond op 2 decimalen. Gooi een ValueError bij ongeldige invoer (negatieve waarden of niet-positief aantal dagen)."""
+    """Bereken het vakantiegeld voor arbeiders of bedienden op basis van jaarloon, werknemertype en aantal dagen, met type-hints (jaarloon: float, is_bediende: bool, aantal_dagen: int) -> float."""
     try:
         res = bereken_vakantiegeld(**payload)
         return {"status": "ok", "function": "bereken_vakantiegeld", "result": res}
@@ -177,6 +180,33 @@ def endpoint_optimize_microgrid_smpc(payload: dict = Body(...)):
     try:
         res = optimize_microgrid_smpc(**payload)
         return {"status": "ok", "function": "optimize_microgrid_smpc", "result": res}
+    except Exception as e:
+        raise HTTPException(status_code=400, detail=str(e))
+
+@app.post("/api/v1/compute_optimal_schedule", summary="compute_optimal_schedule")
+def endpoint_compute_optimal_schedule(payload: dict = Body(...)):
+    """Implementeer een functie compute_optimal_schedule(prices: List[float], solar_forecast: List[float], capacity_kwh: float, max_power_kw: float, eta: float, peak_limit_kw: Optional[float]) -> List[Tuple[float, float]] die per 15‑min interval (len = N) een tuple (charge_power_kw, discharge_power_kw) teruggeeft. De functie valideert invoerlengtes, niet‑negativiteit, eta∈(0,1], behandelt een None‑peak‑limit als onbeperkt, clipt solar_forecast op max_power_kw en voert een greedy arbitrage‑ en peak‑shaving‑algoritme uit met behoud van een geldige state‑of‑charge."""
+    try:
+        res = compute_optimal_schedule(**payload)
+        return {"status": "ok", "function": "compute_optimal_schedule", "result": res}
+    except Exception as e:
+        raise HTTPException(status_code=400, detail=str(e))
+
+@app.post("/api/v1/simulate_peak_shaving", summary="simulate_peak_shaving")
+def endpoint_simulate_peak_shaving(payload: dict = Body(...)):
+    """Simuleert het totale netverbruik per interval en berekent de maximale kwartierpiek (kW) op basis van een schema, zonne-forecast en basislaad. Retourneert (max_peak_kw, net_load_series). Negatieve vermogens worden gekanteld naar nul; ongelijke lijstlengtes veroorzaken een AssertionError."""
+    try:
+        res = simulate_peak_shaving(**payload)
+        return {"status": "ok", "function": "simulate_peak_shaving", "result": res}
+    except Exception as e:
+        raise HTTPException(status_code=400, detail=str(e))
+
+@app.post("/api/v1/verify_schedule_with_z3", summary="verify_schedule_with_z3")
+def endpoint_verify_schedule_with_z3(payload: dict = Body(...)):
+    """Bouwt een Z3-model met variabelen S_t, L_t, D_t op basis van schedule: List[Tuple[float, float]], capacity_kwh: float, max_power_kw: float, eta: float, peak_limit_kw: float en retourneert True als het schema voldoet aan alle lineaire reële constraints, anders False. Raise ValueError bij NaN of oneindige waarden."""
+    try:
+        res = verify_schedule_with_z3(**payload)
+        return {"status": "ok", "function": "verify_schedule_with_z3", "result": res}
     except Exception as e:
         raise HTTPException(status_code=400, detail=str(e))
 
