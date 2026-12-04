@@ -40,7 +40,7 @@
                 <h1>METIS Autonomous Software Factory</h1>
                 <p style="color:#94a3b8; margin:0.3rem 0 0 0;">DevSecOps, Big-O Performance & Live Interactive Python Sandbox</p>
             </div>
-            <div style="color:#94a3b8; font-size:0.85rem;">Laatste update: <strong>2026-12-04 19:46 UTC</strong></div>
+            <div style="color:#94a3b8; font-size:0.85rem;">Laatste update: <strong>2026-12-04 19:56 UTC</strong></div>
         </header>
 
         <div class="stats">
@@ -376,17 +376,36 @@
             document.getElementById('runnerModal').style.display = 'none';
         }
 
+        function laadPyodideScript(url) {
+            return new Promise((resolve, reject) => {
+                const s = document.createElement('script');
+                s.src = url;
+                s.onload = resolve;
+                s.onerror = reject;
+                document.head.appendChild(s);
+            });
+        }
+
         async function runPythonLive() {
             const out = document.getElementById('modalOutput');
             out.style.color = '#38bdf8';
             out.innerText = 'Python runtime laden in browser (eenmalig ~2 sec)...';
             try {
+                if (typeof loadPyodide === 'undefined') {
+                    try {
+                        await laadPyodideScript('https://jsdelivr.net');
+                    } catch (e) {
+                        await laadPyodideScript('https://unpkg.com');
+                    }
+                }
                 if (!pyodideInstance) {
-                    pyodideInstance = await loadPyodide();
+                    pyodideInstance = await loadPyodide({
+                        indexURL: 'https://jsdelivr.net'
+                    });
                 }
                 const code = document.getElementById('modalCode').value;
                 const callExpr = document.getElementById('modalCall').value;
-                const fullScript = code + "\nimport json\n_res = " + callExpr + "\nrepr(_res)";
+                const fullScript = code + "\n_res = " + callExpr + "\nrepr(_res)";
                 const result = await pyodideInstance.runPythonAsync(fullScript);
                 out.style.color = '#34d399';
                 out.innerText = result;
