@@ -17,17 +17,17 @@ def genereer_paper_architectuur(issue_num: str, titel: str, beschrijving: str):
     """Stap 1: Principal Investigator ontwerpt de 10-delige postdoc-structuur + BibTeX."""
     prompt = f"""
 You are a Tenured Professor and Principal Investigator leading a postdoc research group at ASC-Core.
-Design a comprehensive, publication-grade academic paper outline (target length: ~40 pages when compiled in LaTeX, IEEE/Springer journal standard) for this research topic:
+Design an academic paper outline (target length: ~40 pages when compiled in LaTeX, IEEE/Springer journal standard) for:
 
 Title: {titel}
 Research Scope: {beschrijving}
 
-Return ONLY valid JSON (no markdown fences) with:
+Return ONLY valid JSON (no markdown fences, keep strings concise so the JSON never truncates) with:
 1. "paper_title": Formal academic title
-2. "abstract": Rigorous 250-word academic abstract in clean LaTeX
+2. "abstract": Rigorous 200-word academic abstract in clean LaTeX
 3. "keywords": Comma-separated academic keywords
-4. "bibtex": A rich BibTeX string containing 15-20 realistic, foundational academic references (@article, @inproceedings, @book) relevant to this domain with citation keys (e.g., Smith2023, VREG2024).
-5. "sections": An array of exactly 10 deep academic sections covering:
+4. "bibtex": A clean BibTeX string with 10 foundational academic references (@article, @inproceedings) and citation keys (e.g., Smith2023, VREG2024). Escape newlines as \\n.
+5. "sections": An array of 10 deep academic sections:
    - Section 1: Introduction & Motivation
    - Section 2: Related Work & State-of-the-Art Survey
    - Section 3: Mathematical Preliminaries & System Model
@@ -38,13 +38,25 @@ Return ONLY valid JSON (no markdown fences) with:
    - Section 8: Experimental Setup & Benchmark Scenarios
    - Section 9: Empirical Results, Sensitivity & Ablation Study
    - Section 10: Discussion, Limitations & Future Research Directions
-   Each item in "sections" must have: {{"index": 1, "title": "...", "objectives": "Detailed list of theorems, equations, tables, and subsections this postdoc author must write"}}.
+   Each item in "sections" must have: {{"index": 1, "title": "...", "objectives": "Key theorems, equations, and subsections to write"}}.
 """
-    raw, model_id = vraag_ai_met_failover(prompt, voorkeur_shufflen=True)
-    raw = re.sub(r"^```json\s*|\s*```$", "", raw, flags=re.MULTILINE).strip()
-    plan = json.loads(raw)
-    plan["_pi_model"] = model_id
+    plan = None
+    model_id = "AI-PI"
+    for poging in range(1, 4):
+        try:
+            raw, model_id = vraag_ai_met_failover(prompt, voorkeur_shufflen=True)
+            raw = re.sub(r"^```json\s*|\s*```$", "", raw, flags=re.MULTILINE).strip()
+            plan = json.loads(raw, strict=False)
+            if isinstance(plan, dict) and "sections" in plan:
+                break
+        except Exception as e:
+            print(f"[PI Poging {poging}] JSON parse retry: {e}")
+            plan = None
 
+    if not plan:
+        raise RuntimeError("Kon geen geldig paper-plan genereren na 3 pogingen.")
+
+    plan["_pi_model"] = model_id
     os.makedirs(f"papers/work_{issue_num}", exist_ok=True)
     with open(f"papers/work_{issue_num}/plan.json", "w", encoding="utf-8") as f:
         json.dump(plan, f, indent=2)
