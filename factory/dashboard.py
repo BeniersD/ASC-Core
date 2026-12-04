@@ -80,6 +80,20 @@ def genereer_dashboard():
         research_cards += f'<div class="card"><span class="badge" style="background:#a78bfa">R&D DOSSIER</span><h4 style="margin:0.5rem 0 0.3rem 0">{html_lib.escape(eerste_regel)}</h4><p style="font-size:0.82rem;color:#94a3b8;font-weight:normal">Archief: <code>research/{naam}</code></p></div>'
     if not research_cards:
         research_cards = '<div class="card"><p style="font-size:0.9rem;color:#94a3b8;font-weight:normal">Open een Issue met <code>[RESEARCH]</code> in de titel om te starten.</p></div>'
+        papers_cards = ""
+    for tex_pad in sorted(glob.glob("papers/paper_*.tex")):
+        base = os.path.basename(tex_pad).replace(".tex", "")
+        pdf_pad = f"papers/{base}.pdf"
+        titel_paper = base
+        with open(tex_pad, "r", encoding="utf-8") as tf:
+            inhoud = tf.read()
+            if "\\title{" in inhoud:
+                titel_paper = inhoud.split("\\title{")[1].split("}")[0].replace("\\textbf{", "").strip()
+        pdf_link = f'<a href="https://github.com{pdf_pad}" target="_blank" style="color:#38bdf8;font-weight:bold;text-decoration:none;">📄 Open PDF</a> · ' if os.path.exists(pdf_pad) else ""
+        tex_link = f'<a href="https://github.com{tex_pad}" target="_blank" style="color:#a78bfa;text-decoration:none;">📐 LaTeX (.tex)</a>'
+        papers_cards += f'<div class="card"><span class="badge" style="background:#f59e0b">POSTDOC MONOGRAPH</span><h4 style="margin:0.5rem 0 0.4rem 0">{html_lib.escape(titel_paper)}</h4><div style="font-size:0.85rem">{pdf_link}{tex_link}</div></div>'
+    if not papers_cards:
+        papers_cards = '<div class="card"><p style="font-size:0.9rem;color:#94a3b8;font-weight:normal">Kies bij Issues voor <strong>Postdoc Scientific Paper</strong> om een 40-pagina LaTeX manuscript te publiceren.</p></div>'
     totaal = len(modules)
     goedgekeurd = sum(1 for m in modules if m["status"] == "ADMITTED")
     a_ratings = sum(1 for m in modules if m["status"] == "ADMITTED" and m["rating"] == "A")
