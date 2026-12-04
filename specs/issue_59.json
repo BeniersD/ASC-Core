@@ -3,21 +3,25 @@
   "version": "1.0",
   "criticality_tier": "S2",
   "function_name": "compute_optimal_schedule",
-  "goal": "Compute optimal charge and discharge power schedules based on prices, solar forecast, battery capacity, max power, efficiency, and peak limit returning List[Tuple[float, float]].",
+  "goal": "Implementeer een Python\u2011functie compute_optimal_schedule(prices: List[float], solar_forecast: List[float], capacity_kwh: float, max_power_kw: float, eta: float, peak_limit_kw: Optional[float]) -> List[Tuple[float, float]] die per 15\u2011min interval een (charge_power_kw, discharge_power_kw) tuple teruggeeft, rekening houdend met validatie, clipping, effici\u00ebntie\u2011factor eta, en een optionele pieklimiet.",
   "constraints": [
-    "Parameters prices, solar_forecast, capacity_kwh, max_power_kw, eta, peak_limit_kw must be validated for length consistency and non-negative values.",
-    "Raise ValueError if eta <= 0 or eta > 1.",
-    "If peak_limit_kw is None, treat as unlimited.",
-    "If solar_forecast element exceeds max_power_kw, clip it to max_power_kw."
+    "prices en solar_forecast moeten dezelfde lengte N hebben",
+    "Alle invoerwaarden moeten niet\u2011negatief zijn",
+    "eta moet strikt > 0 en <= 1 zijn; anders ValueError",
+    "Als peak_limit_kw None is, wordt geen pieklimiet toegepast",
+    "solar_forecast\u2011waarden worden geclippt naar max_power_kw",
+    "charge_power_kw en discharge_power_kw per interval moeten binnen [0, max_power_kw] liggen",
+    "State\u2011of\u2011charge mag nooit onder 0 of boven capacity_kwh komen"
   ],
   "verification_assertions": [
-    "assert compute_optimal_schedule([1.0], [0.0], 10.0, 5.0, 0.95, None) == [(0.0, 0.0)]",
-    "assert len(compute_optimal_schedule([1.0, 2.0], [0.0, 0.0], 10.0, 5.0, 0.95, 10.0)) == 2",
-    "try:\n    compute_optimal_schedule([1.0], [0.0], 10.0, 5.0, 0.0, None)\n    assert False\nexcept ValueError:\n    assert True",
-    "assert compute_optimal_schedule([1.0], [10.0], 10.0, 5.0, 0.95, 5.0)[0][0] == 0.0"
+    "assert compute_optimal_schedule([0.1], [0.0], 1.0, 1.0, 1.0, None) == [(1.0, 0.0)]",
+    "assert compute_optimal_schedule([0.5], [2.0], 1.0, 1.0, 1.0, None) == [(0.0, 0.0)]",
+    "assert compute_optimal_schedule([0.1, 0.9], [0.0, 0.0], 2.0, 1.0, 1.0, None) == [(1.0, 0.0), (0.0, 1.0)]",
+    "import pytest; with pytest.raises(ValueError): compute_optimal_schedule([0.1], [0.0], 1.0, 1.0, 0.0, None)",
+    "assert compute_optimal_schedule([0.2, 0.2], [0.5, 0.5], 1.0, 0.8, 0.9, 0.5) == [(0.0, 0.0), (0.0, 0.0)]"
   ],
   "z3_formal_check": {
-    "description": "Prove that efficiency eta bounded strictly between 0 and 1 never causes division by zero or negative state transitions in the core model.",
-    "z3_python_script": "import z3\nsolver = z3.Solver()\neta = z3.Real('eta')\nsolver.add(eta > 0, eta <= 1)\nassert solver.check() == z3.sat"
+    "description": "Bewijs dat de state\u2011of\u2011charge (SoC) gedurende alle intervallen binnen de grenzen [0, capacity_kwh] blijft, gegeven eta > 0 en <= 1.",
+    "z3_python_script": "import z3\nN = 3\ncapacity = z3.Real('capacity')\neta = z3.Real('eta')\ncharge = [z3.Real(f'c{i}') for i in range(N)]\ndischarge = [z3.Real(f'd{i}') for i in range(N)]\nstate = [z3.Real(f's{i}') for i in range(N+1)]\nsolver = z3.Solver()\nsolver.add(capacity >= 0, eta > 0, eta <= 1)\nsolver.add(state[0] == 0)\nfor i in range(N):\n    solver.add(state[i+1] == state[i] + eta*charge[i] - discharge[i]/eta)\n    solver.add(state[i+1] >= 0, state[i+1] <= capacity)\nassert solver.check() == z3.sat"
   }
 }
