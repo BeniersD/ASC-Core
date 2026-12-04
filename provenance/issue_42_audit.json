@@ -1,0 +1,51 @@
+{
+  "timestamp": "2026-12-04T01:23:56.956725+00:00",
+  "task_id": "issue_42",
+  "criticality_tier": "S2",
+  "spec_file": "specs/issue_42.json",
+  "spec_hash": "53bdc786d68524d90ad6ad5315de68a9bc75763492cfc155dbd4f67272b01d19",
+  "release_decision": "REJECTED",
+  "quality_gate": {},
+  "attempts": [
+    {
+      "poging": 1,
+      "model": "groq/openai/gpt-oss-20b",
+      "code_hash": "cbda19ecef999352e4989bf8406055a99ba33d8a10c44d142c5dc2b3ef8eb376",
+      "verificatie_status": "fail",
+      "devsecops_checks": {
+        "bandit_security": "PASS",
+        "ruff_quality": "PASS",
+        "mypy_types": "FAIL",
+        "max_loop_depth": 1
+      },
+      "details": "Static Type fout (Mypy): /tmp/tmplwg1n69p.py:25: error: Name \"net_afname\" already defined on line 19  [no-redef]\n/tmp/tmplwg1n69p.py:26: error: Name \"net_injectie\" already defined on line 18  [no-redef]\n/tmp/tmplwg1n69p.py:27: error: Name \"zelfverbruik\" already defined on line 20  [no-redef]\n/tmp/tmplwg1n69p.py:29: error: Name \"net_afname\" already defined on line 19  [no-redef]\n/tmp/tmplwg1n69p.py:30: error: Name \"net_injectie\" already defined on line 18  [no-redef]\n/tmp/tmplwg1n69p.py:31: error: Name \"zelfverbruik\" already defined on line 20  [no-redef]\nFound 6 errors in 1 file (checked 1 source file)"
+    },
+    {
+      "poging": 2,
+      "model": "openrouter/recursive/flint-v1.1:free",
+      "code_hash": "ba5bf88ece842f6b5bfeb2304cf6cd114e3cfbe5cdbacd76e1c9e52a2f3c3777",
+      "verificatie_status": "fail",
+      "devsecops_checks": {
+        "bandit_security": "PASS",
+        "ruff_quality": "FAIL",
+        "mypy_types": "PASS",
+        "max_loop_depth": 1
+      },
+      "details": "Code Quality / Complexity probleem (Ruff): E501 Line too long (125 > 88)\n --> /tmp/tmp7x_e1beu.py:3:89\n  |\n1 | from typing import List, Dict\n2 |\n3 | def simuleer_thuisbatterij_dag(producties: List[float], consumpties: List[float], capaciteit_kwh: float) -> Dict[str, float]:\n  |                                                                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n4 |     direct = 0.0\n5 |     over = 0.0\n  |\n\nFound 1 error."
+    },
+    {
+      "poging": 3,
+      "model": "google/gemini-3.5-flash-lite",
+      "code_hash": "41dcc21f011d2c006a764dc32882ff3a2ea7994e35bd273228385e9d4052d5cd",
+      "verificatie_status": "fail",
+      "devsecops_checks": {
+        "bandit_security": "PASS",
+        "ruff_quality": "PASS",
+        "mypy_types": "PASS",
+        "max_loop_depth": 1
+      },
+      "details": "Verificatie-eis gefaald: assert simuleer_thuisbatterij_dag([1.0]*24, [0.0]*24, 5.0) == {'totaal_zelfverbruik': 0.0, 'totale_netafname': 24.0, 'totale_netinjectie': 0.0}"
+    }
+  ],
+  "record_hash": "eeea57a64c86c4a40dafa86027f7997201ce795b043f2cb6581cc8f55e6fa9f7"
+}
