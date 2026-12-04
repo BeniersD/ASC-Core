@@ -1,0 +1,24 @@
+{
+  "task_id": "issue_41",
+  "version": "1.0",
+  "criticality_tier": "S2",
+  "function_name": "bereken_tvr",
+  "goal": "Bereken de terugverdientijd in jaren van een zonnepaneleninstallatie. De functie neemt de investering in euro, jaarlijkse opbrengst in kWh, zelfverbruikpercentage, afnameprijs per kWh, en injectietarief per kWh. Het berekent de jaarlijkse besparing als (zelfverbruik_kwh * afnameprijs) + (injectie_kwh * injectietarief) en deelt de investering door deze besparing. Retourneert de terugverdientijd afgerond op \u00e9\u00e9n decimaal, of -1.0 als de jaarlijkse besparing 0 of negatief is.",
+  "constraints": [
+    "Gebruik de bestaande module src.task_001.veilige_deling voor deling.",
+    "De functie moet type-hints gebruiken: (investering_euro: float, jaaropbrengst_kwh: float, zelfverbruik_pct: float, afnameprijs_kwh: float, injectietarief_kwh: float) -> float.",
+    "De terugverdientijd moet afgerond worden op \u00e9\u00e9n decimaal.",
+    "Als de jaarlijkse besparing <= 0, moet de functie -1.0 retourneren."
+  ],
+  "verification_assertions": [
+    "assert bereken_tvr(10000, 5000, 0.6, 0.30, 0.10) == 9.1",
+    "assert bereken_tvr(5000, 1000, 0.0, 0.20, 0.0) == -1.0",
+    "assert bereken_tvr(2000, 800, 0.5, -0.10, 0.15) == -1.0",
+    "assert bereken_tvr(1000, 1000, 0.5, 0.25, 0.25) == 4.0",
+    "assert bereken_tvr(1000000, 200000, 0.8, 0.35, 0.15) == 16.1"
+  ],
+  "z3_formal_check": {
+    "description": "Bewijs dat als de jaarlijkse besparing <= 0, de functie -1.0 retourneert, en anders de investering gedeeld door de besparing (afgerond) wordt.",
+    "z3_python_script": "solver = z3.Solver()\ninv = z3.Real('inv')\nsavings = z3.Real('savings')\nresult = z3.Real('result')\nsolver.add(inv > 0, savings <= 0, result != -1.0)\nassert solver.check() == z3.unsat"
+  }
+}

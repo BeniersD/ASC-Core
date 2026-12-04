@@ -1,0 +1,24 @@
+{
+  "task_id": "issue_44",
+  "version": "1.0",
+  "criticality_tier": "S2",
+  "function_name": "bereken_mijnverbouwpremie_warmtepomp",
+  "goal": "Bereken de Vlaamse warmtepomppremie voor inkomenscategorie\u00ebn 'laag', 'midden' of 'hoog' inclusief wettelijke maximumplafonds en eventuele toeslagen voor beschermde afnemers. Functie accepteert inkomenscategorie (str), factuurbedrag_excl_btw (float), beschermde_afnemer (bool) en retourneert premie (float).",
+  "constraints": [
+    "Inkomenscategorie moet 'laag', 'midden' of 'hoog' zijn.",
+    "Factuurbedrag_excl_btw moet positief zijn.",
+    "Premie mag niet hoger zijn dan het wettelijke maximumplafond per categorie.",
+    "Als beschermde_afnemer True, wordt een toeslag van 10% van de basispremie toegevoegd."
+  ],
+  "verification_assertions": [
+    "assert bereken_mijnverbouwpremie_warmtepomp('laag', 1000.0, False) == 500.0",
+    "assert bereken_mijnverbouwpremie_warmtepomp('laag', 5000.0, False) == 2000.0",
+    "assert bereken_mijnverbouwpremie_warmtepomp('midden', 2000.0, True) == 1100.0",
+    "assert bereken_mijnverbouwpremie_warmtepomp('hoog', 3000.0, False) == 1000.0",
+    "assert bereken_mijnverbouwpremie_warmtepomp('laag', 1000.0, True) == 550.0"
+  ],
+  "z3_formal_check": {
+    "description": "Bewijzen dat de geretourneerde premie nooit hoger is dan het maximumplafond voor de gegeven inkomenscategorie.",
+    "z3_python_script": "solver = z3.Solver()\nx = z3.Real('x')\ny = z3.Real('y')\nsolver.add(x > y)\nassert solver.check() == z3.unsat"
+  }
+}

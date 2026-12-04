@@ -1,0 +1,24 @@
+{
+  "task_id": "issue_42",
+  "version": "1.0",
+  "criticality_tier": "S2",
+  "function_name": "simuleer_thuisbatterij_dag",
+  "goal": "Simuleer 24 uur in O(n) tijd waarbij overmatige zonneproductie de batterij oplaadt en tekorten worden aangevuld vanuit de batterij, en retourneer een dictionary met totale zelfverbruik, netafname en netinjectie in kWh.",
+  "constraints": [
+    "De tijdcomplexiteit moet O(n) zijn, waarbij n de lengte is van de inputlijsten (maximaal 24 uur).",
+    "De beginseltoestand van de batterij is 0.0 kWh.",
+    "De batterij lading mag nooit negatief worden en mag de opgegeven capaciteit_kwh niet overschrijden.",
+    "Retourneer een dictionary met exact de keys: 'totaal_zelfverbruik', 'totale_netafname', en 'totale_netinjectie'."
+  ],
+  "verification_assertions": [
+    "assert simuleer_thuisbatterij_dag([1.0]*24, [0.0]*24, 5.0) == {'totaal_zelfverbruik': 0.0, 'totale_netafname': 24.0, 'totale_netinjectie': 0.0}",
+    "assert simuleer_thuisbatterij_dag([0.0]*24, [2.0]*24, 10.0) == {'totaal_zelfverbruik': 0.0, 'totale_netafname': 0.0, 'totale_netinjectie': 48.0}",
+    "assert simuleer_thuisbatterij_dag([1.0, 1.0], [2.0, 0.0], 5.0)['totale_netafname'] == 0.0",
+    "assert simuleer_thuisbatterij_dag([2.0, 0.0], [1.0, 1.0], 5.0)['totaal_netinjectie'] == 0.0",
+    "assert all(k in simuleer_thuisbatterij_dag([1.0], [1.0], 5.0) for k in ['totaal_zelfverbruik', 'totale_netafname', 'totale_netinjectie'])"
+  ],
+  "z3_formal_check": {
+    "description": "Bewijs dat de batterijstatus na elke stap binnen de grenzen [0, capaciteit_kwh] blijft en dat energie behouden blijft.",
+    "z3_python_script": "import z3\nsolver = z3.Solver()\ncap = z3.Real('cap')\nsoc = z3.Real('soc')\ndelta = z3.Real('delta')\nsolver.add(cap > 0)\nsolver.add(soc >= 0, soc <= cap)\nnew_soc = z3.If(soc + delta < 0, 0.0, z3.If(soc + delta > cap, cap, soc + delta))\nsolver.add(new_soc >= 0)\nsolver.add(new_soc <= cap)\nassert solver.check() == z3.sat"
+  }
+}

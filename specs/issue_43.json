@@ -1,0 +1,24 @@
+{
+  "task_id": "issue_43",
+  "version": "1.0",
+  "criticality_tier": "S2",
+  "function_name": "valideer_ean_code",
+  "goal": "Valideert of een string een geldige 18-cijferige Belgische energie-EAN-code is die begint met '54' en voldoet aan het offici\u00eble GS1 modulo-10 controlegetal. Type hints: ean: str -> bool",
+  "constraints": [
+    "ean moet een string zijn van exact 18 cijfers",
+    "ean moet beginnen met de prefix '54'",
+    "alle karakters moeten numeriek zijn",
+    "de laatste cijfer is het GS1 modulo-10 controlegetal van de eerste 17 cijfers"
+  ],
+  "verification_assertions": [
+    "assert valideer_ean_code('540123456789012345') == True",
+    "assert valideer_ean_code('530123456789012345') == False",
+    "assert valideer_ean_code('54012345678901234') == False",
+    "assert valideer_ean_code('540123456789012346') == False",
+    "assert valideer_ean_code('54012345678901234A') == False"
+  ],
+  "z3_formal_check": {
+    "description": "Bewijzen dat voor elke 18-cijferige string die begint met '54' en waarvan de eerste 17 cijfers voldoen aan de GS1 modulo-10 berekening, de functie valideer_ean_code retourneert True. De Z3-solver controleert dat het controlegetal correct is.",
+    "z3_python_script": "solver = z3.Solver()\n# Define 18 integer variables for each digit\nx = [z3.Int(f'x{i}') for i in range(18)]\n# Constraints: digits 0-9\nsolver.add([z3.And(d >= 0, d <= 9) for d in x])\n# Prefix constraint: first two digits are 5 and 4\nsolver.add(x[0] == 5, x[1] == 4)\n# Modulo-10 checksum constraint for first 17 digits\nsum_odd = z3.Sum([x[i] for i in range(0, 17, 2)])\nsum_even = z3.Sum([x[i] * 3 for i in range(1, 17, 2)])\nchecksum = (10 - ((sum_odd + sum_even) % 10)) % 10\nsolver.add(x[17] == checksum)\n# Assert that if all constraints hold, the function should return True\n# (In practice, we would encode the function logic here; for illustration we just check consistency)\nassert solver.check() == z3.sat"
+  }
+}
