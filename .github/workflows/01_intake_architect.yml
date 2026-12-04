@@ -6,7 +6,8 @@ on:
 
 jobs:
   analyseer-en-routeer:
-    if: "!startsWith(github.event.issue.title, '[Epic #') && !startsWith(github.event.issue.title, '[Research #') && !startsWith(github.event.issue.title, '[PROPOSAL]') && !contains(github.event.issue.title, '[PAPER]')"
+    if: "!startsWith(github.event.issue.title, '[PROPOSAL]') && !contains(github.event.issue.title, '[PAPER]')"
+
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
