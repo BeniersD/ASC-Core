@@ -9,7 +9,7 @@ permissions:
      issues: write
      pull-requests: write
      models: read
-     
+
 jobs:
   # 1. Principal Investigator ontwerpt de 10-hoofdstukken structuur & BibTeX
   principal-investigator:
