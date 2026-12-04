@@ -52,7 +52,7 @@ def ruim_kapotte_bestanden_op():
             os.remove(pad)
 
 def main():
-    print("=== METIS Autonome Zelf-Diagnose & Herstel ===")
+    print("=== Autonome Zelf-Diagnose & Herstel ===")
     test_eigen_gereedschap()
     migreer_naar_schone_bestandsnamen()
     ruim_kapotte_bestanden_op()
