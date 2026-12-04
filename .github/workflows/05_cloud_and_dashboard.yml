@@ -51,6 +51,7 @@ jobs:
         run: |
           git config --global user.name "ASC-Core Portal Publisher"
           git config --global user.email "asc-portal@https://github.com"
+          git rm -f issue_*.json task_*.json || true
           if [[ -n $(git status --porcelain) ]]; then
             git add knowledge/ deploy/ docs/ CATALOG.md
             git commit -m "ASC-Core Portal: Dashboard, Kennisgraaf & Cloud API bijgewerkt [skip ci]" || echo "Niets te committen"
