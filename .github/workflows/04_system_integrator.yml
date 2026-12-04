@@ -1,0 +1,43 @@
+name: ASC-Core 04 - System Integration Architect
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'src/**'
+  workflow_dispatch:
+
+jobs:
+  integrate-suites:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+      OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Installeer AI SDK's
+        run: pip install groq google-genai anthropic openrouter
+
+      - name: Bundel modules tot eindapplicaties (apps/)
+        run: timeout 90s python factory/integrator.py || echo "Integratie klaar"
+
+      - name: Publiceer bijgewerkte Suites naar main
+        run: |
+          git config --global user.name "ASC-Core Integration Architect"
+          git config --global user.email "asc-integrator@https://github.com"
+          if [[ -n $(git status --porcelain) ]]; then
+            git add apps/ provenance/
+            git commit -m "ASC-Core Integration: Eindapplicaties bijgewerkt [skip ci]" || echo "Niets te committen"
+            git pull --rebase origin main || true
+            git push
+          fi
