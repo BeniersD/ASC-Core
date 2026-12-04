@@ -213,15 +213,19 @@ jobs:
         run: |
           git config --global user.name "ASC-Core Release Controller"
           git config --global user.email "asc-bot@https://github.com"
+          rm -f issue_*.json task_*.json
           if [[ -n $(git status --porcelain) ]]; then
             BRANCH_NAME="asc/batch-release-${{ github.run_number }}"
             git checkout -b "$BRANCH_NAME"
             git add -A
             git commit -m "ASC-Core Parallel Release #${{ github.run_number }}" || echo "Niets te committen"
+            git fetch origin main
+            git merge -X theirs origin/main -m "Sync met laatste main" || true
             git push -u origin "$BRANCH_NAME"
             PR_URL=$(gh pr create --base main --head "$BRANCH_NAME" --title "ASC-Core Release #${{ github.run_number }}" --body "Parallel gebouwd door ASC-Core.")
             gh pr merge "$PR_URL" --merge --delete-branch
           fi
+
       - name: Projectmanager - Sluit opgeloste Issues & Epics
         run: |
           python - << 'EOF'
