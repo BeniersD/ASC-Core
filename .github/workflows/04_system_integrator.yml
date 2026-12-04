@@ -41,11 +41,12 @@ jobs:
 
       - name: Publiceer bijgewerkte Suites naar main
         run: |
+          find . -type d -name "__pycache__" -exec rm -rf {} + 2>/dev/null || true
           git config --global user.name "ASC-Core Integration Architect"
           git config --global user.email "asc-integrator@https://github.com"
           if [[ -n $(git status --porcelain) ]]; then
             git add apps/ provenance/
             git commit -m "ASC-Core Integration: Eindapplicaties bijgewerkt [skip ci]" || echo "Niets te committen"
-            git pull --rebase origin main || true
+            git pull --rebase -X ours origin main || true
             git push
           fi
