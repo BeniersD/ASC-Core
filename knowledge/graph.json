@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-04T21:01:14.313803+00:00",
+  "updated_at": "2026-12-04T21:31:59.214687+00:00",
   "software_modules": [
     {
       "function_name": "bereken_btw",
@@ -192,7 +192,12 @@
       ]
     }
   ],
-  "research_dossiers": [],
+  "research_dossiers": [
+    {
+      "file": "research/research_52.md",
+      "title": "\ud83d\udd2c ASC-Core Scientific Research Report 52"
+    }
+  ],
   "published_papers": [],
-  "knowledge_hash": "bfd045ee6ba68fc2d3e7cdaaf1e74f047d9bc420b31168a5636b4fbebecac4c7"
+  "knowledge_hash": "993ef2cc5b0955df2a3da5bf536b8d3ab290daabdbbee9e3ba93c4b95a953918"
 }
