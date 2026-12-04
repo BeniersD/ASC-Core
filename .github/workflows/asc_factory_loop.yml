@@ -1,4 +1,4 @@
-name: METIS Generation-Verification-Provenance Loop
+name: ASC-Core Stage 2 - Autonomous Software Factory
 
 on:
   workflow_dispatch:
@@ -6,7 +6,7 @@ on:
     paths:
       - 'specs/**'
   workflow_run:
-    workflows: ["METIS Stage 1 - Architect Agent (Issue naar Spec)"]
+    workflows: ["ASC-Core Stage 1 - Intake & Architecture"]
     types:
       - completed
 
