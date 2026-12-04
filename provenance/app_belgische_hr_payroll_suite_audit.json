@@ -1,0 +1,14 @@
+{
+  "timestamp": "2026-12-04T20:27:48.394732+00:00",
+  "suite_name": "belgische_hr_payroll_suite",
+  "title": "Belgische Loon & HR Suite",
+  "included_functions": [
+    "bereken_belastbaar_loon",
+    "bereken_vakantiegeld",
+    "bereken_overuren_toeslag",
+    "bereken_maaltijdcheques"
+  ],
+  "architect_model": "openrouter/nvidia/nemotron-3.5-lightning:free",
+  "integration_status": "VERIFIED",
+  "app_hash": "e9ce041425bca7a993bf02967c2b70224ed2e70d238ca174c2a35521dec14cc0"
+}

@@ -1,0 +1,12 @@
+{
+  "timestamp": "2026-12-04T20:27:48.395983+00:00",
+  "suite_name": "vlaamse_energie_suite",
+  "title": "Vlaamse Energie & Zonnepanelen Suite",
+  "included_functions": [
+    "bereken_tvr",
+    "simuleer_thuisbatterij_dag"
+  ],
+  "architect_model": "openrouter/nvidia/nemotron-3.5-lightning:free",
+  "integration_status": "VERIFIED",
+  "app_hash": "1350c7d2772d2250ce7ca2932e3e58cebc27853bc782026c5a85bf32cb1b7ab5"
+}

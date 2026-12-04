@@ -13,7 +13,7 @@
     "code_review": "Code is functionally correct, but lacks documentation and uses Dutch variable names, which may reduce readability for non\u2011Dutch developers. (door groq/openai/gpt-oss-20b)",
     "mutation_score_pct": 0.0,
     "mutants_killed": "0/2",
-    "chaos_qa_timestamp": "2026-12-04T20:13:24.470162+00:00"
+    "chaos_qa_timestamp": "2026-12-04T20:27:53.901250+00:00"
   },
   "attempts": [
     {
