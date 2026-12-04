@@ -51,10 +51,16 @@ Geef UITSLUITEND geldig JSON terug (geen markdown, geen uitleg) met exact deze s
 }}
 Zorg dat 'verification_assertions' 4 tot 6 concrete Python assert-regels bevatten (inclusief randgevallen).
 """
-    raw, model_id = vraag_ai_met_failover(prompt, voorkeur_shufflen=True)
-    raw = re.sub(r"^```json\s*|\s*```$", "", raw, flags=re.MULTILINE).strip()
-    print(f"Specificatie opgesteld door: {model_id}")
-    return json.loads(raw)
+    for poging in range(1, 4):
+        try:
+            raw, model_id = vraag_ai_met_failover(prompt, voorkeur_shufflen=True)
+            raw = re.sub(r"^```json\s*|\s*```$", "", raw, flags=re.MULTILINE).strip()
+            print(f"Specificatie opgesteld door: {model_id}")
+            return json.loads(raw, strict=False)
+        except Exception as e:
+            print(f"[Architect Poging {poging}] Ongeldige JSON, opnieuw proberen: {e}")
+    raise RuntimeError("Kon geen geldige JSON-specificatie genereren na 3 pogingen.")
+
 
 def main():
     issue_num = os.environ.get("ISSUE_NUMBER", "0")
