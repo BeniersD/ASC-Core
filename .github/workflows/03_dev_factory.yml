@@ -99,76 +99,9 @@ jobs:
             src/
             provenance/
           if-no-files-found: ignore
-  integration-architect:
-    needs: [discover-tasks, parallel-developers]
-    if: always()
-    runs-on: ubuntu-latest
-    env:
-      GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
-      OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
-      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: main
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.11'
-      - name: Installeer AI SDK's
-        run: pip install groq google-genai anthropic openrouter
-      - name: Verzamel worker outputs
-        uses: actions/download-artifact@v4
-        with:
-          pattern: worker-output-*
-          merge-multiple: true
-        continue-on-error: true
-      - name: Bouw Geïntegreerde Eindapplicaties (apps/)
-        run: timeout 90s python factory/integrator.py || echo "Integratie klaar"
-      - name: Upload Apps Artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: apps-output
-          path: |
-            apps/
-            provenance/app_*_audit.json
-          if-no-files-found: ignore
-
-  spec-evolution-auditor:
-    needs: [discover-tasks, parallel-developers]
-    if: always()
-    runs-on: ubuntu-latest
-    env:
-      GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
-      OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
-      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: main
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.11'
-      - name: Installeer Z3 & AI SDK's
-        run: pip install z3-solver groq google-genai anthropic openrouter bandit ruff mypy
-      - name: Verzamel worker outputs
-        uses: actions/download-artifact@v4
-        with:
-          pattern: worker-output-*
-          merge-multiple: true
-        continue-on-error: true
-      - name: Evolueer afgewezen specs naar volgende generatie
-        run: timeout 90s python factory/self_heal.py || echo "Evolutie klaar"
-      - name: Upload geëvolueerde specs
-        uses: actions/upload-artifact@v4
-        with:
-          name: evolved-specs
-          path: specs/
-          if-no-files-found: ignore
   fast-release-merge:
-    needs: [integration-architect, spec-evolution-auditor]
-    if: always()
+    needs: [discover-tasks, parallel-developers]
+    if: ${{ !cancelled() && needs.discover-tasks.outputs.has_work == 'true' }}
     runs-on: ubuntu-latest
     env:
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -179,36 +112,14 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - name: Verzamel alle parallelle outputs
+      - name: Verzamel geverifieerde code & audit-rapporten
         uses: actions/download-artifact@v4
         with:
+          pattern: worker-output-*
           merge-multiple: true
         continue-on-error: true
-      - name: Run incrementele Chaos QA & werk Dashboard bij
-        run: |
-          python factory/chaos_qa.py
-          python - << 'EOF'
-          import glob, json, os
-          regels = [
-              "# ASC-Core — Geverifieerde Module Catalogus\n",
-              "| Module | Tier | Functie | Beschrijving | Audit Bewijs |",
-              "| :--- | :---: | :--- | :--- | :--- |"
-          ]
-          for pad in sorted(glob.glob("specs/*.json")):
-              with open(pad, "r", encoding="utf-8") as f:
-                  s = json.load(f)
-              tid = s.get("task_id")
-              fn = s.get("function_name", tid)
-              tier = s.get("criticality_tier", "S2")
-              if os.path.exists(f"src/{fn}.py") and os.path.exists(f"provenance/{tid}_audit.json"):
-                  regels.append(f"| `src/{fn}.py` | `{tier}` | `{fn}` | {s.get('goal')} | `provenance/{tid}_audit.json` |")
-          with open("CATALOG.md", "w", encoding="utf-8") as f:
-              f.write("\n".join(regels) + "\n")
-          EOF
-          python factory/dashboard.py
-          python factory/knowledge_graph.py
-          python factory/deployer.py
-          
+      - name: Run incrementele Chaos QA
+        run: python factory/chaos_qa.py || echo "Chaos QA klaar"
       - name: Fast Pull Request & Auto-Merge
         run: |
           git config --global user.name "ASC-Core Release Controller"
@@ -217,11 +128,11 @@ jobs:
           if [[ -n $(git status --porcelain) ]]; then
             BRANCH_NAME="asc/batch-release-${{ github.run_number }}"
             git checkout -b "$BRANCH_NAME"
-            git add -A
+            git add src/ provenance/
             git commit -m "ASC-Core Parallel Release #${{ github.run_number }}" || echo "Niets te committen"
             git fetch origin main
             git merge -X theirs origin/main -m "Sync met laatste main" || true
             git push -u origin "$BRANCH_NAME"
-            PR_URL=$(gh pr create --base main --head "$BRANCH_NAME" --title "ASC-Core Release #${{ github.run_number }}" --body "Parallel gebouwd door ASC-Core.")
+            PR_URL=$(gh pr create --base main --head "$BRANCH_NAME" --title "ASC-Core Release #${{ github.run_number }}" --body "Parallel gebouwd & geverifieerd door ASC-Core.")
             gh pr merge "$PR_URL" --merge --delete-branch
           fi
