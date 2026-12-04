@@ -1,0 +1,55 @@
+{
+  "timestamp": "2026-12-04T00:31:14.312182+00:00",
+  "task_id": "issue_40",
+  "criticality_tier": "S2",
+  "spec_file": "specs/issue_40.json",
+  "spec_hash": "37016a9b2f5622819938a2433ab3b80bc75379039a07199f9dd28e5cd0219835",
+  "release_decision": "ADMITTED",
+  "quality_gate": {
+    "bandit_security": "PASS",
+    "ruff_quality": "PASS",
+    "mypy_types": "PASS",
+    "max_loop_depth": 1,
+    "execution_ms": 10.593,
+    "peak_memory_kb": 283.24,
+    "sonarqube_rating": "A",
+    "time_complexity": "O(n)",
+    "space_complexity": "O(1)",
+    "code_review": "Geen optimalisatie nodig, algoritme is optimaal. (Big-O: O(n) tijd / O(1) ruimte, door groq/openai/gpt-oss-120b)"
+  },
+  "attempts": [
+    {
+      "poging": 1,
+      "model": "google/gemini-3.5-flash-lite",
+      "code_hash": "d0562543d402c9784f48c2b98fcb81225998e09724684edd649f23c309b20501",
+      "verificatie_status": "fail",
+      "devsecops_checks": {
+        "bandit_security": "PASS",
+        "ruff_quality": "FAIL",
+        "mypy_types": "PASS",
+        "max_loop_depth": 1
+      },
+      "details": "Code Quality / Complexity probleem (Ruff): E501 Line too long (101 > 88)\n --> /tmp/tmpkppa92h2.py:4:89\n  |\n4 | def bereken_capaciteitstarief(kwartierpieken_kw: List[float], tarief_per_kw: float = 41.50) -> float:\n  |                                                                                         ^^^^^^^^^^^^^\n5 |     aantal_kwartieren = len(kwartierpieken_kw)\n6 |     kwartieren_per_maand = 35040 // 12\n  |\n\nFound 1 error."
+    },
+    {
+      "poging": 2,
+      "model": "openrouter/baidu/ernie-5.5-flash-preview:free",
+      "code_hash": "892a344b81598cf8ab972b9e9df73d565c48308cfaa2aee23ec263bb4b61646a",
+      "verificatie_status": "pass",
+      "devsecops_checks": {
+        "bandit_security": "PASS",
+        "ruff_quality": "PASS",
+        "mypy_types": "PASS",
+        "max_loop_depth": 1,
+        "execution_ms": 10.593,
+        "peak_memory_kb": 283.24,
+        "sonarqube_rating": "A",
+        "time_complexity": "O(n)",
+        "space_complexity": "O(1)",
+        "code_review": "Geen optimalisatie nodig, algoritme is optimaal. (Big-O: O(n) tijd / O(1) ruimte, door groq/openai/gpt-oss-120b)"
+      },
+      "details": "Tier S2 + DevSecOps & Big-O (O(n)) geslaagd in 10.59 ms (Rating A)."
+    }
+  ],
+  "record_hash": "0b6d308abc0165f68a05ea316d1d71082a15176decca2d44b8f30dcc99031dd9"
+}

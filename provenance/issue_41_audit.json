@@ -1,0 +1,51 @@
+{
+  "timestamp": "2026-12-04T01:09:52.135211+00:00",
+  "task_id": "issue_41",
+  "criticality_tier": "S2",
+  "spec_file": "specs/issue_41.json",
+  "spec_hash": "bf2cd05e7ad1e04d7694fdc713880e3d140699aa0a6cf477045c961fe327efe4",
+  "release_decision": "REJECTED",
+  "quality_gate": {},
+  "attempts": [
+    {
+      "poging": 1,
+      "model": "google/gemini-3.5-flash-lite",
+      "code_hash": "27cd1064c205e1c3efbf9d071619fa2f6582579e56c94220b93e0973576690e6",
+      "verificatie_status": "fail",
+      "devsecops_checks": {
+        "bandit_security": "PASS",
+        "ruff_quality": "FAIL",
+        "mypy_types": "PASS",
+        "max_loop_depth": 0
+      },
+      "details": "Code Quality / Complexity probleem (Ruff): E501 Line too long (101 > 88)\n  --> /tmp/tmpuja7mpwb.py:12:89\n   |\n10 |     zelfverbruik_kwh = jaaropbrengst_kwh * zelfverbruik_pct\n11 |     injectie_kwh = jaaropbrengst_kwh - zelfverbruik_kwh\n12 |     jaarlijkse_besparing = (zelfverbruik_kwh * afnameprijs_kwh) + (injectie_kwh * injectietarief_kwh)\n   |                                                                                         ^^^^^^^^^^^^^\n13 |     \n14 |     if jaarlijkse_besparing <= 0.0:\n   |\n\nFound 1 error."
+    },
+    {
+      "poging": 2,
+      "model": "openrouter/nvidia/nemotron-3.5-lightning:free",
+      "code_hash": "933dee4dc792dcaa99fce187ea50c3fafe8ffb3bc671ffc32d3d68a4a0bc3ba5",
+      "verificatie_status": "fail",
+      "devsecops_checks": {
+        "bandit_security": "PASS",
+        "ruff_quality": "PASS",
+        "mypy_types": "PASS",
+        "max_loop_depth": 0
+      },
+      "details": "Syntax of uitvoering fout: No module named 'src.task_001.veilige_deling'; 'src.task_001' is not a package"
+    },
+    {
+      "poging": 3,
+      "model": "google/gemini-3.5-flash-lite",
+      "code_hash": "ee58b685329157ba68cb2f587f63ea37ed600ba9af4873bda46ac444cc6eff28",
+      "verificatie_status": "fail",
+      "devsecops_checks": {
+        "bandit_security": "PASS",
+        "ruff_quality": "FAIL",
+        "mypy_types": "PASS",
+        "max_loop_depth": 0
+      },
+      "details": "Code Quality / Complexity probleem (Ruff): F401 [*] `typing.Union` imported but unused\n --> /tmp/tmpl_62x9gc.py:1:20\n  |\n1 | from typing import Union\n  |                    ^^^^^\n2 |\n3 | def bereken_tvr(\n  |\nhelp: Remove unused import: `typing.Union`\n  |\n  - from typing import Union\n1 |\n  |\n\nE501 Line too long (108 > 88)\n  --> /tmp/tmpl_62x9gc.py:12:89\n   |\n10 |     zelfverbruik_kwh: float = jaaropbrengst_kwh * zelfverbruik_pct\n11 |     injectie_kwh: float = jaaropbrengst_kwh * (1.0 - zelfverbruik_pct)\n12 |     jaarlijkse_besparing: float = (zelfverbruik_kwh * afnameprijs_kwh) + (injectie_kwh * injectietarief_kwh)\n   |                                                                                         ^^^^^^^^^^^^^^^^^^^^\n13 |     \n14 |     if jaarlijkse_besparing <= 0.0:\n   |\n\nFound 2 errors.\n[*] 1 fixable with `--fix`."
+    }
+  ],
+  "record_hash": "0c9f52ba983e971de91748e1b5e4b8fc5fd1241f77d54a3d40ec3f2320ef73b9"
+}
