@@ -1,0 +1,59 @@
+name: ASC-Core 05 - Cloud API, Knowledge Graph & Live Dashboard
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'src/**'
+      - 'apps/**'
+      - 'papers/**'
+      - 'research/**'
+      - 'provenance/**'
+  workflow_dispatch:
+
+jobs:
+  update-portal-and-cloud:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Werk Kennisgraaf, Cloud API (FastAPI/SQL), Catalogus & Dashboard bij
+        run: |
+          python factory/knowledge_graph.py
+          python factory/deployer.py
+          python - << 'EOF'
+          import glob, json, os
+          regels = [
+              "# ASC-Core — Geverifieerde Module Catalogus\n",
+              "| Module | Tier | Functie | Beschrijving | Audit Bewijs |",
+              "| :--- | :---: | :--- | :--- | :--- |"
+          ]
+          for pad in sorted(glob.glob("specs/*.json")):
+              with open(pad, "r", encoding="utf-8") as f:
+                  s = json.load(f)
+              tid = s.get("task_id")
+              fn = s.get("function_name", tid)
+              tier = s.get("criticality_tier", "S2")
+              if os.path.exists(f"src/{fn}.py") and os.path.exists(f"provenance/{tid}_audit.json"):
+                  regels.append(f"| `src/{fn}.py` | `{tier}` | `{fn}` | {s.get('goal')} | `provenance/{tid}_audit.json` |")
+          with open("CATALOG.md", "w", encoding="utf-8") as f:
+              f.write("\n".join(regels) + "\n")
+          EOF
+          python factory/dashboard.py
+
+      - name: Publiceer Portal & Cloud-artefacten naar main
+        run: |
+          git config --global user.name "ASC-Core Portal Publisher"
+          git config --global user.email "asc-portal@https://github.com"
+          if [[ -n $(git status --porcelain) ]]; then
+            git add knowledge/ deploy/ docs/ CATALOG.md
+            git commit -m "ASC-Core Portal: Dashboard, Kennisgraaf & Cloud API bijgewerkt [skip ci]" || echo "Niets te committen"
+            git pull --rebase origin main || true
+            git push
+          fi
