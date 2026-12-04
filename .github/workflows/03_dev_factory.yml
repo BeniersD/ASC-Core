@@ -144,7 +144,7 @@ jobs:
             git commit -m "ASC-Core Parallel Release #${{ github.run_number }}" || echo "Niets te committen"
             git fetch origin main
             git merge -X theirs origin/main -m "Sync met laatste main" || true
-            git push -u origin "$BRANCH_NAME"
+            git push --force-with-lease -u origin "$BRANCH_NAME"
             PR_URL=$(gh pr create --base main --head "$BRANCH_NAME" --title "ASC-Core Release #${{ github.run_number }}" --body "Parallel gebouwd & geverifieerd door ASC-Core.")
             gh pr merge "$PR_URL" --merge --delete-branch
           fi
