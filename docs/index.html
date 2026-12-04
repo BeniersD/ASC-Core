@@ -3,10 +3,10 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>METIS Autonomous Software Factory — DevSecOps & Provenance</title>
+    <title>METIS Autonomous Software Factory — DevSecOps & Performance</title>
     <style>
         body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #0f172a; color: #f8fafc; margin: 0; padding: 2rem; }
-        .container { max-width: 1320px; margin: 0 auto; }
+        .container { max-width: 1380px; margin: 0 auto; }
         header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #334155; padding-bottom: 1.5rem; margin-bottom: 2rem; flex-wrap: wrap; gap: 1rem; }
         h1 { margin: 0; font-size: 1.8rem; color: #38bdf8; }
         .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; margin-bottom: 2rem; }
@@ -22,6 +22,7 @@
         .pill { padding: 0.12rem 0.4rem; border-radius: 0.25rem; font-size: 0.7rem; font-weight: 600; }
         .pill.ok { background: rgba(16, 185, 129, 0.15); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.3); }
         .pill.fail { background: rgba(239, 68, 68, 0.15); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.3); }
+        .pill.perf { background: rgba(56, 189, 248, 0.15); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.3); }
         .tier { background: #334155; color: #e2e8f0; padding: 0.2rem 0.5rem; border-radius: 0.35rem; font-weight: bold; font-size: 0.78rem; }
     </style>
 </head>
@@ -30,15 +31,15 @@
         <header>
             <div>
                 <h1>METIS Autonomous Software Factory</h1>
-                <p style="color:#94a3b8; margin:0.3rem 0 0 0;">DevSecOps & Verified Generation–Verification–Provenance Loop</p>
+                <p style="color:#94a3b8; margin:0.3rem 0 0 0;">DevSecOps, Big-O Performance & Verified Generation–Verification–Provenance Loop</p>
             </div>
-            <div style="color:#94a3b8; font-size:0.85rem;">Laatste update: <strong>2026-12-04 00:09 UTC</strong></div>
+            <div style="color:#94a3b8; font-size:0.85rem;">Laatste update: <strong>2026-12-04 00:20 UTC</strong></div>
         </header>
 
         <div class="stats">
-            <div class="card"><h3>Geverifieerde Releases</h3><p style="color:#10b981">9 / 9</p></div>
-            <div class="card"><h3>SonarQube A-Rating</h3><p style="color:#38bdf8">8 Modules</p></div>
-            <div class="card"><h3>DevSecOps Gate</h3><p>Bandit · Ruff · Mypy · Z3</p></div>
+            <div class="card"><h3>Geverifieerde Releases</h3><p style="color:#10b981">12 / 12</p></div>
+            <div class="card"><h3>SonarQube A-Rating</h3><p style="color:#38bdf8">11 Modules</p></div>
+            <div class="card"><h3>Quality & Perf Gate</h3><p>Bandit · Ruff · Mypy · Z3 · Big-O</p></div>
             <div class="card"><h3>Governance</h3><p>PR + SHA-256 Audit</p></div>
         </div>
 
@@ -49,7 +50,7 @@
                     <th>Tier</th>
                     <th>Functie</th>
                     <th>Specificatie Doel</th>
-                    <th>Quality & Security Gate</th>
+                    <th>Quality, Security & Big-O Gate</th>
                     <th>Generator Model</th>
                     <th>Provenance Hashes</th>
                 </tr>
@@ -66,7 +67,7 @@
                     <span class="rating-box" style="background:#10b981" title="Formeel geverifieerd door Z3 &amp; Unit-tests.">A</span>
                     <span class="badge" style="background:#10b981">ADMITTED</span>
                 </div>
-                <div style="display:flex; gap:0.25rem; flex-wrap:wrap;"><span class="pill ok">Bandit ✓</span><span class="pill ok">Ruff ✓</span><span class="pill ok">Mypy ✓</span><span class="pill ok">Z3 ✓</span></div>
+                <div style="display:flex; gap:0.25rem; flex-wrap:wrap;"><span class="pill ok">Bandit ✓</span><span class="pill ok">Ruff ✓</span><span class="pill ok">Mypy ✓</span><span class="pill ok">Z3 ✓</span><span class="pill perf">O(1) · -ms</span></div>
             </td>
             <td><code>groq/qwen/qwen3.8-27b</code><br><small style="color:#94a3b8">Pogingen: 1</small></td>
             <td><code title="Spec Hash">S: 0081c64fa5e02e...</code><br><code title="Record Hash">R: cb2ed13c6db4cf...</code></td>
@@ -82,7 +83,7 @@
                     <span class="rating-box" style="background:#10b981" title="Formeel geverifieerd door Z3 &amp; Unit-tests.">A</span>
                     <span class="badge" style="background:#10b981">ADMITTED</span>
                 </div>
-                <div style="display:flex; gap:0.25rem; flex-wrap:wrap;"><span class="pill ok">Bandit ✓</span><span class="pill ok">Ruff ✓</span><span class="pill ok">Mypy ✓</span><span class="pill ok">Z3 ✓</span></div>
+                <div style="display:flex; gap:0.25rem; flex-wrap:wrap;"><span class="pill ok">Bandit ✓</span><span class="pill ok">Ruff ✓</span><span class="pill ok">Mypy ✓</span><span class="pill ok">Z3 ✓</span><span class="pill perf">O(1) · -ms</span></div>
             </td>
             <td><code>groq/qwen/qwen3.8-27b</code><br><small style="color:#94a3b8">Pogingen: 1</small></td>
             <td><code title="Spec Hash">S: c3d222f47a7971...</code><br><code title="Record Hash">R: 9c3c071a7933e8...</code></td>
@@ -98,7 +99,7 @@
                     <span class="rating-box" style="background:#10b981" title="Formeel geverifieerd door Z3 &amp; Unit-tests.">A</span>
                     <span class="badge" style="background:#10b981">ADMITTED</span>
                 </div>
-                <div style="display:flex; gap:0.25rem; flex-wrap:wrap;"><span class="pill ok">Bandit ✓</span><span class="pill ok">Ruff ✓</span><span class="pill ok">Mypy ✓</span><span class="pill ok">Z3 ✓</span></div>
+                <div style="display:flex; gap:0.25rem; flex-wrap:wrap;"><span class="pill ok">Bandit ✓</span><span class="pill ok">Ruff ✓</span><span class="pill ok">Mypy ✓</span><span class="pill ok">Z3 ✓</span><span class="pill perf">O(1) · -ms</span></div>
             </td>
             <td><code>groq/qwen/qwen3.8-27b</code><br><small style="color:#94a3b8">Pogingen: 1</small></td>
             <td><code title="Spec Hash">S: 6550922f45e4ed...</code><br><code title="Record Hash">R: 054729e5edfd6c...</code></td>
@@ -114,10 +115,26 @@
                     <span class="rating-box" style="background:#10b981" title="Formeel geverifieerd door Z3 &amp; Unit-tests.">A</span>
                     <span class="badge" style="background:#10b981">ADMITTED</span>
                 </div>
-                <div style="display:flex; gap:0.25rem; flex-wrap:wrap;"><span class="pill ok">Bandit ✓</span><span class="pill ok">Ruff ✓</span><span class="pill ok">Mypy ✓</span><span class="pill ok">Z3 ✓</span></div>
+                <div style="display:flex; gap:0.25rem; flex-wrap:wrap;"><span class="pill ok">Bandit ✓</span><span class="pill ok">Ruff ✓</span><span class="pill ok">Mypy ✓</span><span class="pill ok">Z3 ✓</span><span class="pill perf">O(1) · -ms</span></div>
             </td>
             <td><code>groq/qwen/qwen3.8-27b</code><br><small style="color:#94a3b8">Pogingen: 1</small></td>
             <td><code title="Spec Hash">S: f420b3b0b41559...</code><br><code title="Record Hash">R: 48fb76888c25fb...</code></td>
+        </tr>
+        
+        <tr>
+            <td><strong>issue_17</strong><br><small style="color:#94a3b8">2026-12-04 00:20:03 UTC</small></td>
+            <td><span class="tier">S2</span></td>
+            <td><code>valideer_rijksregisternummer()</code></td>
+            <td>Schrijf een Python functie &#x27;valideer_rijksregisternummer(rrn: str) -&gt; bool&#x27; die True retourneert als &#x27;rrn&#x27; een geldig Belgisch rijksregisternummer is volgens de modulo-97 controlesom, en anders False.</td>
+            <td>
+                <div style="display:flex; align-items:center; gap:0.4rem; margin-bottom:0.35rem;">
+                    <span class="rating-box" style="background:#10b981" title="Geen optimalisatie nodig, algoritme is optimaal. (Big-O: O(1) tijd / O(1) ruimte, door openrouter/nvidia/nemotron-3.5-lightning:free)">A</span>
+                    <span class="badge" style="background:#10b981">ADMITTED</span>
+                </div>
+                <div style="display:flex; gap:0.25rem; flex-wrap:wrap;"><span class="pill ok">Bandit ✓</span><span class="pill ok">Ruff ✓</span><span class="pill ok">Mypy ✓</span><span class="pill ok">Z3 ✓</span><span class="pill perf">O(1) · 0.553ms</span></div>
+            </td>
+            <td><code>openrouter/recursive/flint-v1.1:free</code><br><small style="color:#94a3b8">Pogingen: 1</small></td>
+            <td><code title="Spec Hash">S: 375b9ec98949f0...</code><br><code title="Record Hash">R: 13e59917de6023...</code></td>
         </tr>
         
         <tr>
@@ -130,7 +147,7 @@
                     <span class="rating-box" style="background:#10b981" title="Formeel geverifieerd door Z3 &amp; Unit-tests.">A</span>
                     <span class="badge" style="background:#10b981">ADMITTED</span>
                 </div>
-                <div style="display:flex; gap:0.25rem; flex-wrap:wrap;"><span class="pill ok">Bandit ✓</span><span class="pill ok">Ruff ✓</span><span class="pill ok">Mypy ✓</span><span class="pill ok">Z3 ✓</span></div>
+                <div style="display:flex; gap:0.25rem; flex-wrap:wrap;"><span class="pill ok">Bandit ✓</span><span class="pill ok">Ruff ✓</span><span class="pill ok">Mypy ✓</span><span class="pill ok">Z3 ✓</span><span class="pill perf">O(1) · -ms</span></div>
             </td>
             <td><code>openrouter/recursive/flint-v1.1:free</code><br><small style="color:#94a3b8">Pogingen: 3</small></td>
             <td><code title="Spec Hash">S: 3aaafcd339b918...</code><br><code title="Record Hash">R: 5a8ff8c0badf8c...</code></td>
@@ -146,7 +163,7 @@
                     <span class="rating-box" style="background:#10b981" title="Formeel geverifieerd door Z3 &amp; Unit-tests.">A</span>
                     <span class="badge" style="background:#10b981">ADMITTED</span>
                 </div>
-                <div style="display:flex; gap:0.25rem; flex-wrap:wrap;"><span class="pill ok">Bandit ✓</span><span class="pill ok">Ruff ✓</span><span class="pill ok">Mypy ✓</span><span class="pill ok">Z3 ✓</span></div>
+                <div style="display:flex; gap:0.25rem; flex-wrap:wrap;"><span class="pill ok">Bandit ✓</span><span class="pill ok">Ruff ✓</span><span class="pill ok">Mypy ✓</span><span class="pill ok">Z3 ✓</span><span class="pill perf">O(1) · -ms</span></div>
             </td>
             <td><code>groq/qwen/qwen3.8-27b</code><br><small style="color:#94a3b8">Pogingen: 3</small></td>
             <td><code title="Spec Hash">S: a870048db77476...</code><br><code title="Record Hash">R: d92526542ef512...</code></td>
@@ -162,7 +179,7 @@
                     <span class="rating-box" style="background:#10b981" title="Formeel geverifieerd door Z3 &amp; Unit-tests.">A</span>
                     <span class="badge" style="background:#10b981">ADMITTED</span>
                 </div>
-                <div style="display:flex; gap:0.25rem; flex-wrap:wrap;"><span class="pill ok">Bandit ✓</span><span class="pill ok">Ruff ✓</span><span class="pill ok">Mypy ✓</span><span class="pill ok">Z3 ✓</span></div>
+                <div style="display:flex; gap:0.25rem; flex-wrap:wrap;"><span class="pill ok">Bandit ✓</span><span class="pill ok">Ruff ✓</span><span class="pill ok">Mypy ✓</span><span class="pill ok">Z3 ✓</span><span class="pill perf">O(1) · -ms</span></div>
             </td>
             <td><code>openrouter/nvidia/nemotron-3.5-lightning:free</code><br><small style="color:#94a3b8">Pogingen: 1</small></td>
             <td><code title="Spec Hash">S: 42c6b1dda3d8cc...</code><br><code title="Record Hash">R: e0acf7f1c89e6b...</code></td>
@@ -178,10 +195,42 @@
                     <span class="rating-box" style="background:#f59e0b" title="Code is functionally correct, but lacks documentation and uses Dutch variable names, which may reduce readability for non‑Dutch developers. (door groq/openai/gpt-oss-20b)">B</span>
                     <span class="badge" style="background:#10b981">ADMITTED</span>
                 </div>
-                <div style="display:flex; gap:0.25rem; flex-wrap:wrap;"><span class="pill ok">Bandit ✓</span><span class="pill ok">Ruff ✓</span><span class="pill ok">Mypy ✓</span><span class="pill ok">Z3 ✓</span></div>
+                <div style="display:flex; gap:0.25rem; flex-wrap:wrap;"><span class="pill ok">Bandit ✓</span><span class="pill ok">Ruff ✓</span><span class="pill ok">Mypy ✓</span><span class="pill ok">Z3 ✓</span><span class="pill perf">O(1) · -ms</span></div>
             </td>
             <td><code>google/gemini-3.5-flash-lite</code><br><small style="color:#94a3b8">Pogingen: 2</small></td>
             <td><code title="Spec Hash">S: b2188cb5ca3ad7...</code><br><code title="Record Hash">R: e46b96f7461586...</code></td>
+        </tr>
+        
+        <tr>
+            <td><strong>issue_12</strong><br><small style="color:#94a3b8">2026-12-04 00:18:26 UTC</small></td>
+            <td><span class="tier">S2</span></td>
+            <td><code>bereken_belastbaar_loon()</code></td>
+            <td>Bereken het belastbaar loon door de wettelijke RSZ-aftrek van 13.07% af te trekken van het brutoloon en het resultaat af te ronden op 2 decimalen.</td>
+            <td>
+                <div style="display:flex; align-items:center; gap:0.4rem; margin-bottom:0.35rem;">
+                    <span class="rating-box" style="background:#10b981" title="Geen optimalisatie nodig, algoritme is optimaal. (Big-O: O(1) tijd / O(1) ruimte, door google/gemini-3.5-flash-lite)">A</span>
+                    <span class="badge" style="background:#10b981">ADMITTED</span>
+                </div>
+                <div style="display:flex; gap:0.25rem; flex-wrap:wrap;"><span class="pill ok">Bandit ✓</span><span class="pill ok">Ruff ✓</span><span class="pill ok">Mypy ✓</span><span class="pill ok">Z3 ✓</span><span class="pill perf">O(1) · 0.367ms</span></div>
+            </td>
+            <td><code>google/gemini-3.5-flash-lite</code><br><small style="color:#94a3b8">Pogingen: 1</small></td>
+            <td><code title="Spec Hash">S: f622d61d00e642...</code><br><code title="Record Hash">R: b83ce9c8d8748b...</code></td>
+        </tr>
+        
+        <tr>
+            <td><strong>issue_10</strong><br><small style="color:#94a3b8">2026-12-04 00:19:03 UTC</small></td>
+            <td><span class="tier">S2</span></td>
+            <td><code>valideer_rijksregisternummer()</code></td>
+            <td>Valideer een Belgisch rijksregisternummer (RRN) door te controleren of het bestaat uit exact 11 cijfers en of het controlegetal (laatste 2 cijfers) overeenkomt met 97 - (het eerste 9‑cijferige deel modulo 97), of in het geval van personen geboren vanaf 2000, 97 - ((het eerste 9‑cijferige deel + 2000000000) modulo 97). Retourneer True als geldig, anders False.</td>
+            <td>
+                <div style="display:flex; align-items:center; gap:0.4rem; margin-bottom:0.35rem;">
+                    <span class="rating-box" style="background:#10b981" title="Geen optimalisatie nodig, algoritme is optimaal. (Big-O: O(1) tijd / O(1) ruimte, door openrouter/nvidia/nemotron-3-ultra-550b-a55b:free)">A</span>
+                    <span class="badge" style="background:#10b981">ADMITTED</span>
+                </div>
+                <div style="display:flex; gap:0.25rem; flex-wrap:wrap;"><span class="pill ok">Bandit ✓</span><span class="pill ok">Ruff ✓</span><span class="pill ok">Mypy ✓</span><span class="pill ok">Z3 ✓</span><span class="pill perf">O(1) · 0.279ms</span></div>
+            </td>
+            <td><code>openrouter/nvidia/nemotron-3.5-lightning:free</code><br><small style="color:#94a3b8">Pogingen: 1</small></td>
+            <td><code title="Spec Hash">S: 045b1ad5c43790...</code><br><code title="Record Hash">R: 394c689e13c8c0...</code></td>
         </tr>
         
         <tr>
@@ -194,7 +243,7 @@
                     <span class="rating-box" style="background:#10b981" title="Formeel geverifieerd door Z3 &amp; Unit-tests.">A</span>
                     <span class="badge" style="background:#10b981">ADMITTED</span>
                 </div>
-                <div style="display:flex; gap:0.25rem; flex-wrap:wrap;"><span class="pill ok">Bandit ✓</span><span class="pill ok">Ruff ✓</span><span class="pill ok">Mypy ✓</span><span class="pill ok">Z3 ✓</span></div>
+                <div style="display:flex; gap:0.25rem; flex-wrap:wrap;"><span class="pill ok">Bandit ✓</span><span class="pill ok">Ruff ✓</span><span class="pill ok">Mypy ✓</span><span class="pill ok">Z3 ✓</span><span class="pill perf">O(1) · -ms</span></div>
             </td>
             <td><code>groq/qwen/qwen3.8-27b</code><br><small style="color:#94a3b8">Pogingen: 1</small></td>
             <td><code title="Spec Hash">S: 45aafb1e98a317...</code><br><code title="Record Hash">R: 55795b5e073876...</code></td>

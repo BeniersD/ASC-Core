@@ -1,16 +1,10 @@
 def valideer_rijksregisternummer(rrn: str) -> bool:
     if not isinstance(rrn, str) or len(rrn) != 11 or not rrn.isdigit():
         return False
-
-    basis = int(rrn[:9])
-    controle = int(rrn[9:])
-
-    checksum1 = 97 - (basis % 97)
-    if checksum1 == controle:
+    first9 = int(rrn[:9])
+    last2 = int(rrn[9:])
+    if last2 == 97 - (first9 % 97):
         return True
-
-    checksum2 = 97 - ((basis + 2000000000) % 97)
-    if checksum2 == controle:
+    if last2 == 97 - ((first9 + 2000000000) % 97):
         return True
-
     return False
