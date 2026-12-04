@@ -13,8 +13,10 @@ def haal_bestaande_modules_op() -> str:
         with open(pad, "r", encoding="utf-8") as f:
             s = json.load(f)
         tid = s.get("task_id")
-        if os.path.exists(f"src/{tid}.py"):
-            overzicht.append(f"- from src.{tid} import {s.get('function_name')}  # {s.get('goal')}")
+        fn = s.get("function_name", tid)
+        if os.path.exists(f"src/{fn}.py"):
+            overzicht.append(f"- from src.{fn} import {fn}  # {s.get('goal')}")
+
     return "\n".join(overzicht) if overzicht else "Nog geen bestaande modules."
 
 def vraag_ai_spec(issue_nummer: str, titel: str, beschrijving: str) -> dict:
