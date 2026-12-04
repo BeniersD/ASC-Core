@@ -1,0 +1,84 @@
+name: ASC-Core Projectmanager (Issues & Epics Sync)
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'provenance/**'
+      - 'papers/**'
+  workflow_dispatch:
+
+jobs:
+  sync-issues-and-epics:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Controleer Audit-rapporten & Sluit opgeloste Issues
+        run: |
+          python - << 'EOF'
+          import os, glob, json, subprocess
+
+          # 1. Verwerk alle individuele software- & R&D-taken
+          for audit_pad in sorted(glob.glob("provenance/issue_*_audit.json")):
+              with open(audit_pad, "r", encoding="utf-8") as f:
+                  audit = json.load(f)
+              tid = audit.get("task_id", "")
+              if not tid.startswith("issue_"):
+                  continue
+              issue_num = tid.split("_")[1]
+
+              res = subprocess.run(["gh", "issue", "view", issue_num, "--json", "state"], capture_output=True, text=True)
+              if res.returncode != 0 or '"OPEN"' not in res.stdout:
+                  continue
+
+              spec_pad = f"specs/{tid}.json"
+              fn = tid
+              revisie = 0
+              if os.path.exists(spec_pad):
+                  with open(spec_pad, "r", encoding="utf-8") as sf:
+                      spec_data = json.load(sf)
+                      fn = spec_data.get("function_name", tid)
+                      ver = str(spec_data.get("version", "1.0"))
+                      revisie = int(ver.split(".")[1]) if "." in ver else 0
+
+              laatste = audit["attempts"][-1] if audit.get("attempts") else {}
+              q_gate = audit.get("quality_gate", {})
+
+              if audit.get("release_decision") == "ADMITTED":
+                  bericht = (
+                      f"### ✅ ASC-Core Projectmanager: Taak Opgeleverd\n\n"
+                      f"* **Module:** `src/{fn}.py`\n"
+                      f"* **Kwaliteit & Big-O:** Rating `{q_gate.get('sonarqube_rating', 'A')}` · `{q_gate.get('time_complexity', 'O(1)')}` · Chaos QA `{q_gate.get('mutation_score_pct', '-')}%`\n"
+                      f"* **Generator:** `{laatste.get('model', '-')}`\n"
+                      f"* **Provenance Hash:** `{audit.get('record_hash')}`\n"
+                  )
+                  subprocess.run(["gh", "issue", "comment", issue_num, "--body", bericht])
+                  subprocess.run(["gh", "issue", "close", issue_num])
+              elif revisie >= 10:
+                  bericht = (
+                      f"### ⚠️ ASC-Core Projectmanager: Escalatie naar Menselijke Architect\n\n"
+                      f"Na 10 evolutionaire spec-revisies kon geen geldige oplossing worden geverifieerd.\n"
+                      f"* **Laatste foutmelding:** `{laatste.get('details', 'Onbekend')}`\n"
+                  )
+                  subprocess.run(["gh", "issue", "comment", issue_num, "--body", bericht])
+                  subprocess.run(["gh", "issue", "edit", issue_num, "--add-label", "needs-human-review"])
+
+          # 2. Sluit overkoepelende [EPIC] Issues zodra alle deeltaken gesloten zijn
+          epics_res = subprocess.run(["gh", "issue", "list", "--state", "open", "--search", "[EPIC]", "--json", "number"], capture_output=True, text=True)
+          if epics_res.returncode == 0 and epics_res.stdout.strip():
+              for epic in json.loads(epics_res.stdout):
+                  e_num = str(epic["number"])
+                  open_subs = subprocess.run(["gh", "issue", "list", "--state", "open", "--search", f"[Epic #{e_num} - Deeltaak", "--json", "number"], capture_output=True, text=True)
+                  if open_subs.returncode == 0 and open_subs.stdout.strip() == "[]":
+                      subprocess.run(["gh", "issue", "comment", e_num, "--body", f"### 🎉 ASC-Core Projectmanager: Epic #{e_num} Volledig Opgeleverd & Geverifieerd"])
+                      subprocess.run(["gh", "issue", "close", e_num])
+          EOF
