@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-04T21:01:14.313803+00:00",
+  "updated_at": "2026-12-04T21:32:05.310700+00:00",
   "software_modules": [
     {
       "function_name": "bereken_btw",
@@ -141,14 +141,12 @@
     },
     {
       "suite_name": "belgische_hr_suite",
-      "title": "Belgische HR & Loonadministratie Suite",
+      "title": "Belgische HR en Salaris Suite",
       "included_functions": [
-        "valideer_rijksregisternummer",
         "bereken_belastbaar_loon",
         "bereken_vakantiegeld",
         "bereken_fietsvergoeding",
-        "bereken_maaltijdcheques",
-        "bereken_overuren_toeslag"
+        "bereken_maaltijdcheques"
       ]
     },
     {
@@ -173,14 +171,12 @@
     },
     {
       "suite_name": "vlaamse_energie_suite",
-      "title": "Vlaamse Energie en Duurzaamheidssuite",
+      "title": "Vlaamse Energie en Duurzaamheid Platform",
       "included_functions": [
         "bereken_capaciteitstarief",
         "bereken_tvr",
         "simuleer_thuisbatterij_dag",
-        "valideer_ean_code",
-        "bereken_mijnverbouwpremie_warmtepomp",
-        "optimize_microgrid_smpc"
+        "bereken_mijnverbouwpremie_warmtepomp"
       ]
     },
     {
@@ -192,7 +188,12 @@
       ]
     }
   ],
-  "research_dossiers": [],
+  "research_dossiers": [
+    {
+      "file": "research/research_52.md",
+      "title": "\ud83d\udd2c ASC-Core Scientific Research Report 52"
+    }
+  ],
   "published_papers": [],
-  "knowledge_hash": "bfd045ee6ba68fc2d3e7cdaaf1e74f047d9bc420b31168a5636b4fbebecac4c7"
+  "knowledge_hash": "2f88530fb9db45902c55a33fd136ad2e2137d5baae12e04f7b5e867a471dd984"
 }

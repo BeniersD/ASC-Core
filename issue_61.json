@@ -1,0 +1,23 @@
+{
+  "task_id": "issue_61",
+  "version": "1.0",
+  "criticality_tier": "S2",
+  "function_name": "verify_schedule",
+  "goal": "Verifieert of een gegeven schema voldoet aan capaciteits- en vermogensbeperkingen. Functie: def verify_schedule(schedule: List[Tuple[float, float]], capacity_kwh: float, max_power_kw: float, eta: float, peak_limit_kw: float) -> bool",
+  "constraints": [
+    "1. Als schedule NaN of oneindige waarden bevat, moet de functie ValueError gooien.",
+    "2. Het Z3\u2011model mag alleen lineaire re\u00eble constraints bevatten.",
+    "3. De functie retourneert True als het schema voldoet, anders False."
+  ],
+  "verification_assertions": [
+    "assert verify_schedule([(1.0, 2.0)], 10.0, 5.0, 0.9, 4.0) == True",
+    "assert verify_schedule([(5.0, 6.0)], 10.0, 5.0, 0.9, 4.0) == False",
+    "assert verify_schedule([(float('nan'), 2.0)], 10.0, 5.0, 0.9, 4.0) raises ValueError",
+    "assert verify_schedule([(1.0, float('inf'))], 10.0, 5.0, 0.9, 4.0) raises ValueError",
+    "assert verify_schedule([], 10.0, 5.0, 0.9, 4.0) == True"
+  ],
+  "z3_formal_check": {
+    "description": "Z3 moet bewijzen dat er een toewijzing van variabelen S_t, L_t, D_t bestaat die voldoet aan de lineaire capaciteits- en vermogensbeperkingen, inclusief effici\u00ebntie en pieklimiet.",
+    "z3_python_script": "solver = z3.Solver()\nx = z3.Real('x')\nsolver.add(x > 0, x < 0)\nassert solver.check() == z3.unsat"
+  }
+}

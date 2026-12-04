@@ -1,16 +1,14 @@
 {
-  "timestamp": "2026-12-04T21:00:55.594258+00:00",
+  "timestamp": "2026-12-04T21:31:53.729000+00:00",
   "suite_name": "vlaamse_energie_suite",
-  "title": "Vlaamse Energie en Duurzaamheidssuite",
+  "title": "Vlaamse Energie en Duurzaamheid Platform",
   "included_functions": [
     "bereken_capaciteitstarief",
     "bereken_tvr",
     "simuleer_thuisbatterij_dag",
-    "valideer_ean_code",
-    "bereken_mijnverbouwpremie_warmtepomp",
-    "optimize_microgrid_smpc"
+    "bereken_mijnverbouwpremie_warmtepomp"
   ],
   "architect_model": "google/gemini-3.5-flash-lite",
   "integration_status": "VERIFIED",
-  "app_hash": "e8a7fb7886d4687883876876cd9cf42a8b5beb39a2420d1bddbaac02276c0f34"
+  "app_hash": "69cbfbab168907e9a55815651c6ddc437961f3676372bbfe713a2da23da9719a"
 }
