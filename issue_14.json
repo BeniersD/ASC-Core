@@ -1,0 +1,19 @@
+{
+  "task_id": "issue_14",
+  "version": "1.0",
+  "function_name": "bereken_fietsvergoeding",
+  "goal": "Berekent de netto fietsvergoeding op basis van kilometers per enkele reis, aantal gewerkte dagen en een jaarlijks plafond. De vergoeding is 0.35 euro per kilometer voor de heen-en-terug reis per dag. Retourneert een float.",
+  "constraints": [
+    "De functie moet een ValueError werpen als kilometers_enkele_reis negatief is.",
+    "De functie moet een ValueError werpen als aantal_dagen_gewerkt negatief is.",
+    "De berekening is: (kilometers_enkele_reis * 2) * aantal_dagen_gewerkt * 0.35.",
+    "Het resultaat mag het jaarlijks_plafond niet overschrijden; als het berekende bedrag hoger is, wordt het plafond teruggegeven.",
+    "De standaardwaarde voor jaarlijks_plafond is 2500.0."
+  ],
+  "verification_assertions": [
+    "assert bereken_fietsvergoeding(10.0, 10) == 70.0",
+    "assert bereken_fietsvergoeding(100.0, 100) == 2500.0",
+    "assert bereken_fietsvergoeding(10.0, 10, 50.0) == 50.0",
+    "assert bereken_fietsvergoeding(0.0, 10) == 0.0"
+  ]
+}

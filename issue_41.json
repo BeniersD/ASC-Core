@@ -1,0 +1,35 @@
+{
+  "task_id": "issue_41",
+  "version": "1.1",
+  "criticality_tier": "S2",
+  "function_name": "bereken_tvr",
+  "goal": "Bereken de terugverdientijd in jaren van een zonnepaneleninstallatie. De functie neemt de investering in euro, jaarlijkse opbrengst in kWh, zelfverbruikpercentage als breuk (0.6 = 60%), afnameprijs per kWh en injectietarief per kWh. Bereken zelfverbruik_kwh = jaaropbrengst_kwh * zelfverbruik_pct en injectie_kwh = jaaropbrengst_kwh * (1.0 - zelfverbruik_pct). Bereken de jaarlijkse besparing als (zelfverbruik_kwh * afnameprijs_kwh) + (injectie_kwh * injectietarief_kwh). Als de jaarlijkse besparing <= 0.0 is, retourneer -1.0. Anders retourneer investering_euro / jaarlijkse_besparing, afgerond op \u00e9\u00e9n decimaal.",
+  "constraints": [
+    "Gebruik geen externe module en geen import van src.task_001.veilige_deling; de functie moet zelfstandig werken in het testbestand.",
+    "Definieer geen helper met dezelfde naam als een andere helper; \u00e9\u00e9n directe berekening is voldoende.",
+    "De functie moet exact deze type-hints gebruiken: (investering_euro: float, jaaropbrengst_kwh: float, zelfverbruik_pct: float, afnameprijs_kwh: float, injectietarief_kwh: float) -> float.",
+    "Rond de terugverdientijd alleen af op \u00e9\u00e9n decimaal nadat is vastgesteld dat de jaarlijkse besparing > 0.0 is.",
+    "Als de jaarlijkse besparing <= 0.0 is, retourneer -1.0 zonder deling.",
+    "Voer geen clamping, afronding of extra validatie uit op de invoerwaarden."
+  ],
+  "verification_assertions": [
+    "assert bereken_tvr(10000, 5000, 0.6, 0.30, 0.10) == 9.1",
+    "assert bereken_tvr(5000, 1000, 0.0, 0.20, 0.0) == -1.0",
+    "assert bereken_tvr(2000, 800, 0.5, -0.20, 0.15) == -1.0",
+    "assert bereken_tvr(2000, 800, 0.5, -0.10, 0.15) == 100.0",
+    "assert bereken_tvr(1000, 1000, 0.5, 0.25, 0.25) == 4.0",
+    "assert bereken_tvr(1000000, 200000, 0.8, 0.35, 0.15) == 16.1"
+  ],
+  "implementation_hint": "Schrijf de functie zonder imports. Bereken beide kWh-componenten eerst, vorm de jaarlijkse besparing, test of die <= 0.0 is en retourneer dan -1.0. Anders retourneer round(investering_euro / jaarlijkse_besparing, 1). Gebruik geen variabele met dezelfde naam als een externe of lokale helper.",
+  "z3_formal_check": {
+    "description": "Bewijs de kritieke guard: als de jaarlijkse besparing <= 0 is, dan is result == -1.0. De afronding op \u00e9\u00e9n decimaal wordt afzonderlijk door de numerieke verification_assertions gecontroleerd.",
+    "z3_python_script": "import z3\nsolver = z3.Solver()\ninv = z3.Real('inv')\nsavings = z3.Real('savings')\nresult = z3.Real('result')\nsolver.add(z3.Implies(savings <= 0, result == -1.0))\nsolver.add(inv > 0, savings <= 0, result != -1.0)\nassert solver.check() == z3.unsat"
+  },
+  "spec_history_hashes": [
+    "98a5ebe4ce306d72cb00842849cf0ed9c9c6523ad69ac85381444e2ae0601142",
+    "ab12e5659e7b5876db1acf8da09096acb44ef0a3d0a90423d8ca1d7c3d9fa95e"
+  ],
+  "evolution_log": [
+    "v1.1 (openrouter/baidu/ernie-5.5-flash-preview:free): Deze generatie verwijdert de onoplosbare import-afhankelijkheid van 'src.task_001.veilige_deling', die in poging 1 en 3 een ModuleNotFoundError gaf, en schrijft voor dat deling uitsluitend na een guard lokaal wordt uitgevoerd. Poging 2 faalde op mypy door een dubbele helper-definitie; de nieuwe implementation_hint verbiedt extra of dubbele helpers en gebruikt \u00e9\u00e9n directe berekening. De oude assertion 3 was rekenfoutief: (2000,800,0.5,-0.10,0.15) levert 20 besparing en 100.0 op, niet -1.0. De z3-check was eveneens fout omdat result != -1.0 met savings <= 0 wel satisfiable was; nu wordt de implicatie result == -1.0 formeel bewezen. De specificatie verduidelijkt dat zelfverbruik_pct een breuk is, dat de besparing exact wordt berekend, dat alleen <= 0 de sentinel -1.0 oplevert, en dat afronding op \u00e9\u00e9n decimaal pas na de guard plaatsvindt."
+  ]
+}

@@ -1,6 +1,4 @@
-# METIS Software Factory — Geverifieerde Module Catalogus
-
-Alle onderstaande modules zijn formeel en functioneel geverifieerd door de METIS Release Gate.
+# ASC-Core — Geverifieerde Module Catalogus
 
 | Module | Tier | Functie | Beschrijving | Audit Bewijs |
 | :--- | :---: | :--- | :--- | :--- |

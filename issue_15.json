@@ -1,0 +1,21 @@
+{
+  "task_id": "issue_15",
+  "version": "1.0",
+  "function_name": "bereken_maaltijdcheques",
+  "goal": "Berekent de totale inhouding voor de werknemer en de totale kost voor de werkgever voor een gegeven aantal maaltijdcheques, met validatie van de wettelijke Belgische maxima voor de bijdragen.",
+  "constraints": [
+    "De functie moet de parameters 'aantal_cheques' (int), 'eigen_bijdrage' (float) en 'werkgevers_bijdrage' (float) accepteren.",
+    "Valideer dat 'aantal_cheques' een positief geheel getal is.",
+    "Valideer dat 'eigen_bijdrage' en 'werkgevers_bijdrage' niet-negatieve floats zijn.",
+    "Valideer dat de som van 'eigen_bijdrage' en 'werkgevers_bijdrage' niet groter is dan de wettelijke maximale nominale waarde van een maaltijdcheque (bijv. 8.00 EUR, aanpasbaar maar strikt gedefinieerd in de implementatie).",
+    "Retourneer een dictionary met de sleutels 'werknemer_totaal' en 'werkgever_totaal', waarbij de waarden afgerond zijn op 2 decimalen.",
+    "Gooi een ValueError als de validatie faalt."
+  ],
+  "verification_assertions": [
+    "assert bereken_maaltijdcheques(10, 1.0, 7.0) == {'werknemer_totaal': 10.0, 'werkgever_totaal': 70.0}",
+    "assert bereken_maaltijdcheques(5, 0.5, 7.5) == {'werknemer_totaal': 2.5, 'werkgever_totaal': 37.5}",
+    "assert bereken_maaltijdcheques(1, 0.0, 8.0) == {'werknemer_totaal': 0.0, 'werkgever_totaal': 8.0}",
+    "assert bereken_maaltijdcheques(0, 1.0, 7.0) == {'werknemer_totaal': 0.0, 'werkgever_totaal': 0.0}",
+    "assert bereken_maaltijdcheques(10, 2.0, 7.0) == {'werknemer_totaal': 20.0, 'werkgever_totaal': 70.0}"
+  ]
+}
