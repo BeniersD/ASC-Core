@@ -1,0 +1,33 @@
+{
+  "org_version": "1.0.0",
+  "maturity_level": "Phase 3 - Autonomous & Self-Evolving",
+  "quality_policy": {
+    "min_sonarqube_rating": "A",
+    "target_mutation_score_pct": 85.0,
+    "require_z3_proof": true,
+    "max_parallel_workers": 20
+  },
+  "active_roles": [
+    {
+      "role_id": "chief_architect",
+      "title": "Chief System & Domain Architect",
+      "mandate": "Triages complex Epics to R&D and decomposes specifications into O(1)/O(n) verifiable modules."
+    },
+    {
+      "role_id": "principal_rd_scientist",
+      "title": "Principal R&D Scientist",
+      "mandate": "Produces mathematical proofs, research dossiers, and feeds verified models back into engineering."
+    },
+    {
+      "role_id": "postdoc_press_board",
+      "title": "Postdoc Academic Press & 3-Referee Peer Review Board",
+      "mandate": "Authors 40-page LaTeX monographs and enforces adversarial peer review before PDF publication."
+    },
+    {
+      "role_id": "devsecops_verifier",
+      "title": "DevSecOps, Z3 & Chaos QA Engineer",
+      "mandate": "Enforces Bandit, Ruff, Mypy, Z3 formal verification, Big-O bounds, and AST mutation resilience."
+    }
+  ],
+  "auto_approve_proposals": false
+}
