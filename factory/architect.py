@@ -7,6 +7,15 @@ import re
 sys.path.insert(0, os.path.dirname(__file__))
 from ai_router import vraag_ai_met_failover
 
+def laad_organisatie_context() -> str:
+    if os.path.exists("org/organization.json"):
+        with open("org/organization.json", "r", encoding="utf-8") as f:
+            org = json.load(f)
+        rollen = "\n".join(f"- {r['title']}: {r['mandate']}" for r in org.get("active_roles", []))
+        beleid = org.get("quality_policy", {})
+        return f"Organisatie v{org.get('org_version')} | Streef-mutatiescore: {beleid.get('target_mutation_score_pct', 85)}%\nActieve Rollen:\n{rollen}"
+    return "Standaard ASC-Core Organisatie"
+
 def haal_bestaande_modules_op() -> str:
     overzicht = []
     for pad in sorted(glob.glob("specs/*.json")):
@@ -21,6 +30,7 @@ def haal_bestaande_modules_op() -> str:
 
 def vraag_ai_spec(issue_nummer: str, titel: str, beschrijving: str) -> dict:
     bestaande = haal_bestaande_modules_op()
+    org_ctx = laad_organisatie_context()
     prompt = f"""
 Je bent de METIS Specification Architect (Stage 1).
 Vertaal de gebruikerswens naar een strikte, formeel verifieerbare JSON-specificatie voor een Python-module.
