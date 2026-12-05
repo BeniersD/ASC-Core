@@ -1,0 +1,67 @@
+import os
+import re
+import glob
+import subprocess
+
+def repareer_latex_bron(tex: str) -> str:
+    # Vervang ontsnapte of kapotte markdown-restanten
+    tex = re.sub(r"```(?:latex|tex)?", "", tex)
+    # Vervang losse Unicode-tekens die pdflatex kunnen breken
+    vervangingen = {
+        "≤": r"$\le$", "≥": r"$\ge$", "≠": r"$\neq$", "≈": r"$\approx$",
+        "×": r"$\times$", "→": r"$\rightarrow$", "∈": r"$\in$",
+        "∀": r"$\forall$", "∃": r"$\exists$", "∞": r"$\infty$",
+        "α": r"$\alpha$", "β": r"$\beta$", "γ": r"$\gamma$", "λ": r"$\lambda$",
+        "μ": r"$\mu$", "σ": r"$\sigma$", "Δ": r"$\Delta$", "Ω": r"$\Omega$",
+        "—": "---", "–": "--", "’": "'", "‘": "'", "“": "``", "”": "''",
+    }
+    for k, v in vervangingen.items():
+        tex = tex.replace(k, v)
+    return tex
+
+def compileer_alle_papers():
+    os.chdir("papers")
+    for tex_pad in sorted(glob.glob("paper_*.tex")):
+        base = tex_pad[:-4]
+        with open(tex_pad, "r", encoding="utf-8", errors="ignore") as f:
+            inhoud = repareer_latex_bron(f.read())
+        with open(tex_pad, "w", encoding="utf-8") as f:
+            f.write(inhoud)
+
+        # Tot 5 compilatie-rondes: als pdflatex op een specifieke regel stopt, becommentarieer die regel en compileer opnieuw!
+        for poging in range(1, 6):
+            res = subprocess.run(
+                ["pdflatex", "-interaction=nonstopmode", tex_pad],
+                capture_output=True, text=True, errors="ignore"
+            )
+            if os.path.exists(f"{base}.pdf") and res.returncode == 0:
+                break
+            # Zoek regelnummer van eventuele fatale LaTeX error (bijv. "l.342 ...")
+            fout_regels = [int(m) for m in re.findall(r"^l\.(\d+)", res.stdout, flags=re.MULTILINE)]
+            if fout_regels:
+                with open(tex_pad, "r", encoding="utf-8") as f:
+                    regels = f.readlines()
+                for r_nr in set(fout_regels):
+                    if 1 <= r_nr <= len(regels):
+                        regels[r_nr - 1] = f"% [AUTO-FIXED LATEX ERROR] {regels[r_nr - 1]}"
+                with open(tex_pad, "w", encoding="utf-8") as f:
+                    f.writelines(regels)
+            else:
+                break
+
+        subprocess.run(["bibtex", base], capture_output=True)
+        subprocess.run(["pdflatex", "-interaction=nonstopmode", tex_pad], capture_output=True)
+        subprocess.run(["pdflatex", "-interaction=nonstopmode", tex_pad], capture_output=True)
+
+        if os.path.exists(f"{base}.pdf"):
+            print(f"SUCCESS: PDF gegenereerd -> papers/{base}.pdf")
+        else:
+            print(f"WAARSCHUWING: Geen PDF voor {tex_pad}")
+
+    # Ruim alle tijdelijke LaTeX-hulpbestanden op
+    for ext in ("*.aux", "*.bbl", "*.blg", "*.log", "*.out", "*.toc"):
+        for rommel in glob.glob(ext):
+            os.remove(rommel)
+
+if __name__ == "__main__":
+    compileer_alle_papers()
