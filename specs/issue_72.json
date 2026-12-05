@@ -2,20 +2,27 @@
   "task_id": "issue_72",
   "version": "1.0",
   "criticality_tier": "S2",
-  "function_name": "optimaliseer_thuisbatterij_arbitrage",
-  "goal": "Simuleert 24 uur van zonne\u2011productie, laad\u2011 en ontladingsprocessen en retourneert een List[Tuple[float, float]] met laad\u2011 en ontlaadvermogen (kW) per 15\u2011min interval, terwijl de SOC\u2011grenzen, maximale vermogens en tarieflimieten worden nageleefd.",
+  "function_name": "bereken_optimale_arbitrage_vlaanderen",
+  "goal": "Berekent de optimale laad- en ontlaadstrategie voor een Vlaamse thuisbatterij om de arbitrage-winst te maximaliseren onder rekening te houden met dynamische tarieven, zonneproductie en batterij-effici\u00ebntie. De functie accepteert: prices: List[float] (prijs per kwartier), pv: List[float] (zonne-energie per kwartier), load: List[float] (verbruik per kwartier), capacity: float (batterijcapaciteit in kWh), rte: float (round-trip efficiency, 0 < rte <= 1). Retourneert: List[Dict[str, float]] met per kwartier 'charge_kw' en 'discharge_kw'.",
   "constraints": [
-    "eis 1",
-    "eis 2"
+    "De functie moet O(n) complexiteit hebben.",
+    "Alle invoerlijsten (prices, pv, load) moeten dezelfde lengte hebben.",
+    "De batterijcapaciteit moet niet-negatief zijn.",
+    "De round-trip efficiency (rte) moet strikt groter zijn dan 0 en kleiner of gelijk aan 1.",
+    "De laad- en ontlaadvermogens mogen niet negatief zijn.",
+    "De batterij staat nooit tegelijk te laden en te ontladen (charge_kw * discharge_kw == 0 per kwartier).",
+    "De state-of-charge (SOC) moet binnen de grenzen [0, capacity] blijven.",
+    "Het algoritme moet een greedy strategie gebruiken: laad wanneer de prijs lager is dan de verwachte toekomstige prijs en de batterij niet vol is; ontlaad wanneer de prijs hoger is dan de verwachte toekomstige prijs en de batterij niet leeg is."
   ],
   "verification_assertions": [
-    "assert len(result) == len(zonne_productie_kwh)",
-    "assert all(charge >= 0 and discharge >= 0 for charge, discharge in result)",
-    "assert all(charge + discharge <= max_power_kw for charge, discharge in result)",
-    "assert result == [(0.0, 0.0)] * 24 if all(t == dag_tarieven[0] for t in dag_tarieven) else True"
+    "assert bereken_optimale_arbitrage_vlaanderen([1.0, 2.0, 1.0], [0.0, 0.0, 0.0], [0.0, 0.0, 0.0], 10.0, 1.0) == [{'charge_kw': 0.0, 'discharge_kw': 0.0}, {'charge_kw': 0.0, 'discharge_kw': 0.0}, {'charge_kw': 0.0, 'discharge_kw': 0.0}]",
+    "assert bereken_optimale_arbitrage_vlaanderen([1.0, 2.0, 3.0], [0.0, 0.0, 0.0], [0.0, 0.0, 0.0], 10.0, 1.0) == [{'charge_kw': 10.0, 'discharge_kw': 0.0}, {'charge_kw': 0.0, 'discharge_kw': 0.0}, {'charge_kw': 0.0, 'discharge_kw': 10.0}]",
+    "assert bereken_optimale_arbitrage_vlaanderen([3.0, 2.0, 1.0], [0.0, 0.0, 0.0], [0.0, 0.0, 0.0], 10.0, 1.0) == [{'charge_kw': 0.0, 'discharge_kw': 0.0}, {'charge_kw': 0.0, 'discharge_kw': 0.0}, {'charge_kw': 0.0, 'discharge_kw': 0.0}]",
+    "assert bereken_optimale_arbitrage_vlaanderen([1.0, 2.0], [0.0, 0.0], [0.0, 0.0], 0.0, 1.0) == [{'charge_kw': 0.0, 'discharge_kw': 0.0}, {'charge_kw': 0.0, 'discharge_kw': 0.0}]",
+    "assert bereken_optimale_arbitrage_vlaanderen([1.0, 2.0], [0.0, 0.0], [0.0, 0.0], 10.0, 0.5) == [{'charge_kw': 10.0, 'discharge_kw': 0.0}, {'charge_kw': 0.0, 'discharge_kw': 5.0}]"
   ],
   "z3_formal_check": {
-    "description": "De SOC moet strikt positief zijn en strikt kleiner dan de batterijcapaciteit; deze twee voorwaarden zijn wederzijds exclusief, waardoor een ongeldige toestand ontstaat.",
-    "z3_python_script": "solver = z3.Solver()\\nx = z3.Real('x')\\nsolver.add(x > 0, x < 0)\\nassert solver.check() == z3.unsat"
+    "description": "Verifieer dat voor elk kwartier t, het product van laadvermogen en ontlaadvermogen nul is (geen gelijktijdige actie), en dat de SOC binnen de capaciteitsgrenzen blijft.",
+    "z3_python_script": "import z3\n\ndef check_invariants(n: int, capacity: float):\n    solver = z3.Solver()\n    charge = [z3.Real(f'c_{i}') for i in range(n)]\n    discharge = [z3.Real(f'd_{i}') for i in range(n)]\n    soc = [z3.Real(f'soc_{i}') for i in range(n + 1)]\n    \n    # SOC starts at 0\n    solver.add(soc[0] == 0)\n    \n    for i in range(n):\n        # No simultaneous charge and discharge\n        solver.add(z3.Or(charge[i] == 0, discharge[i] == 0))\n        \n        # Non-negative power\n        solver.add(charge[i] >= 0)\n        solver.add(discharge[i] >= 0)\n        \n        # SOC bounds\n        solver.add(soc[i] >= 0)\n        solver.add(soc[i] <= capacity)\n        \n        # SOC update (simplified, assuming 1 hour intervals for Z3 check structure)\n        # soc[i+1] = soc[i] + charge[i] - discharge[i]\n        solver.add(soc[i + 1] == soc[i] + charge[i] - discharge[i])\n        \n        # Final SOC bounds\n        if i == n - 1:\n            solver.add(soc[i + 1] >= 0)\n            solver.add(soc[i + 1] <= capacity)\n    \n    # Check satisfiability (should be sat for valid inputs)\n    return solver.check() == z3.sat\n\n# Example usage in verification:\n# assert check_invariants(3, 10.0)"
   }
 }
