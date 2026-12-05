@@ -1,27 +1,27 @@
 """
-ASC-Core Integrated Application: Belgische HR en Salaris Suite
+ASC-Core Integrated Application: Belgische HR en Sociale Verrichtingen Suite
 Gegenereerd & Geverifieerd door: google/gemini-3.5-flash-lite
 """
 
+from src.valideer_rijksregisternummer import valideer_rijksregisternummer
 from src.bereken_belastbaar_loon import bereken_belastbaar_loon
 from src.bereken_vakantiegeld import bereken_vakantiegeld
 from src.bereken_fietsvergoeding import bereken_fietsvergoeding
 from src.bereken_maaltijdcheques import bereken_maaltijdcheques
 from src.bereken_overuren_toeslag import bereken_overuren_toeslag
-from src.valideer_rijksregisternummer import valideer_rijksregisternummer
 
-def voer_suite_uit() -> dict:
-    loon = bereken_belastbaar_loon(3000.0)
-    vakantiegeld = bereken_vakantiegeld(36000.0, True, 20)
-    fiets = bereken_fietsvergoeding(10.0, 20)
-    cheques = bereken_maaltijdcheques(20, 2.0, 6.0)
-    overuren = bereken_overuren_toeslag(20.0, 5.0, 2.0)
-    rrn = valideer_rijksregisternummer("90010112345")
+def voer_suite_uit(rrn: str, brutoloon: float, jaartal: float, is_bediende: bool, aantal_dagen: int, kilometers_enkele_reis: float, aantal_dagen_gewerkt: int, aantal_cheques: int, eigen_bijdrage: float, werkgevers_bijdrage: float, uurloon: float, overuren_weekdagen: float, overuren_weekend: float) -> dict:
+    geldig_rrn = valideer_rijksregisternummer(rrn)
+    belastbaar = bereken_belastbaar_loon(brutoloon)
+    vakantiegeld = bereken_vakantiegeld(jaartal, is_bediende, aantal_dagen)
+    fietsvergoeding = bereken_fietsvergoeding(kilometers_enkele_reis, aantal_dagen_gewerkt)
+    maaltijdcheques = bereken_maaltijdcheques(aantal_cheques, eigen_bijdrage, werkgevers_bijdrage)
+    overuren = bereken_overuren_toeslag(uurloon, overuren_weekdagen, overuren_weekend)
     return {
-        "belastbaar_loon": loon,
+        "geldig_rrn": geldig_rrn,
+        "belastbaar_loon": belastbaar,
         "vakantiegeld": vakantiegeld,
-        "fietsvergoeding": fiets,
-        "maaltijdcheques": cheques,
-        "overuren": overuren,
-        "rrn_geldig": rrn
+        "fietsvergoeding": fietsvergoeding,
+        "maaltijdcheques": maaltijdcheques,
+        "overuren_toeslag": overuren
     }

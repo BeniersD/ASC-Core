@@ -7,18 +7,15 @@ from src.bereken_tvr import bereken_tvr
 from src.simuleer_thuisbatterij_dag import simuleer_thuisbatterij_dag
 from src.bereken_capaciteitstarief import bereken_capaciteitstarief
 from src.valideer_ean_code import valideer_ean_code
-from src.bereken_mijnverbouwpremie_warmtepomp import bereken_mijnverbouwpremie_warmtepomp
 
-def voer_suite_uit() -> dict:
-    tvr = bereken_tvr(5000.0, 4000.0, 0.7, 0.30, 0.08)
-    batterij = simuleer_thuisbatterij_dag([1.0]*24, [2.0]*24, 5.0)
-    capaciteit = bereken_capaciteitstarief([3.0]*35040, 41.50)
-    ean = valideer_ean_code("541448860000000010")
-    premie = bereken_mijnverbouwpremie_warmtepomp("laag", 10000.0, True)
+def voer_suite_uit(investering_euro: float, jaaropbrengst_kwh: float, zelfverbruik_pct: float, afnameprijs_kwh: float, injectietarief_kwh: float, verbruik: list, productie: list, capaciteit_kwh: float, kwartierpieken_kw: list, ean: str) -> dict:
+    tvr = bereken_tvr(investering_euro, jaaropbrengst_kwh, zelfverbruik_pct, afnameprijs_kwh, injectietarief_kwh)
+    batterij = simuleer_thuisbatterij_dag(verbruik, productie, capaciteit_kwh)
+    capaciteitstarief = bereken_capaciteitstarief(kwartierpieken_kw)
+    ean_geldig = valideer_ean_code(ean)
     return {
         "tvr": tvr,
         "batterij": batterij,
-        "capaciteit": capaciteit,
-        "ean_geldig": ean,
-        "premie": premie
+        "capaciteitstarief": capaciteitstarief,
+        "ean_geldig": ean_geldig
     }

@@ -1,16 +1,16 @@
 {
-  "timestamp": "2026-12-05T11:59:14.400087+00:00",
+  "timestamp": "2026-12-05T12:06:52.246284+00:00",
   "suite_name": "belgische_hr_suite",
-  "title": "Belgische HR en Salaris Suite",
+  "title": "Belgische HR en Sociale Verrichtingen Suite",
   "included_functions": [
+    "valideer_rijksregisternummer",
     "bereken_belastbaar_loon",
     "bereken_vakantiegeld",
     "bereken_fietsvergoeding",
     "bereken_maaltijdcheques",
-    "bereken_overuren_toeslag",
-    "valideer_rijksregisternummer"
+    "bereken_overuren_toeslag"
   ],
   "architect_model": "google/gemini-3.5-flash-lite",
   "integration_status": "VERIFIED",
-  "app_hash": "47740cab15d21f2a5d95a3c75cac55cfb8329fa884b9e369080c8a0dfb464ee9"
+  "app_hash": "98d40f0aad564ee0b93ccf45a09cef9fd870dc442d53a7dd5fe95d9fc6bb9a26"
 }
