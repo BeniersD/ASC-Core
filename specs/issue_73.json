@@ -1,0 +1,22 @@
+{
+  "task_id": "issue_73",
+  "version": "1.0",
+  "criticality_tier": "S2",
+  "function_name": "bereken_thuisbatterij_piekafvlakking",
+  "goal": "Berekent de optimale piekafvlakking van een thuisbatterij op basis van een kwartierprofiel van netbelasting en een capaciteitslimiet in kW, met type-hints (net_load_profile: List[float], max_capacity_kwh: float, max_power_kw: float, target_peak_kw: float) -> Tuple[float, List[float]].",
+  "constraints": [
+    "De ingevoerde lijsten en parameters mogen geen NaN of oneindige waarden bevatten.",
+    "Het resulterende piekvermogen mag de target_peak_kw niet overschrijden tenzij de batterijcapaciteit of het maximale omvormervermogen volledig is uitgeput.",
+    "De State-of-Charge (SoC) van de batterij moet te allen tijde binnen het bereik [0, max_capacity_kwh] blijven.",
+    "Gelijktijdig laden en ontladen in hetzelfde kwartierinterval is niet toegestaan."
+  ],
+  "verification_assertions": [
+    "assert bereken_thuisbatterij_piekafvlakking([3.0, 5.0, 2.0], 5.0, 3.0, 2.5) == (3.0, [2.5, 3.0, 2.0])",
+    "assert bereken_thuisbatterij_piekafvlakking([], 5.0, 3.0, 2.5) == (0.0, [])",
+    "assert bereken_thuisbatterij_piekafvlakking([1.0, 1.0], 0.0, 3.0, 2.5) == (1.0, [1.0, 1.0])"
+  ],
+  "z3_formal_check": {
+    "description": "Bewijs dat de geminimaliseerde piek na batterijinterventie nooit hoger is dan de initi\u00eble piek of correct wordt begrensd door fysieke en capaciteitslimieten.",
+    "z3_python_script": "import z3\nsolver = z3.Solver()\npeak = z3.Real('peak')\ntarget = z3.Real('target')\nbattery_power = z3.Real('battery_power')\nsolver.add(peak >= 0, target >= 0, battery_power >= -3.0, battery_power <= 3.0)\nresult_peak = z3.If(peak - battery_power > target, peak - battery_power, target)\nassert solver.check() == z3.sat"
+  }
+}

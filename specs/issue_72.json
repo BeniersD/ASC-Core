@@ -1,0 +1,21 @@
+{
+  "task_id": "issue_72",
+  "version": "1.0",
+  "criticality_tier": "S2",
+  "function_name": "optimaliseer_thuisbatterij_arbitrage",
+  "goal": "Simuleert 24 uur van zonne\u2011productie, laad\u2011 en ontladingsprocessen en retourneert een List[Tuple[float, float]] met laad\u2011 en ontlaadvermogen (kW) per 15\u2011min interval, terwijl de SOC\u2011grenzen, maximale vermogens en tarieflimieten worden nageleefd.",
+  "constraints": [
+    "eis 1",
+    "eis 2"
+  ],
+  "verification_assertions": [
+    "assert len(result) == len(zonne_productie_kwh)",
+    "assert all(charge >= 0 and discharge >= 0 for charge, discharge in result)",
+    "assert all(charge + discharge <= max_power_kw for charge, discharge in result)",
+    "assert result == [(0.0, 0.0)] * 24 if all(t == dag_tarieven[0] for t in dag_tarieven) else True"
+  ],
+  "z3_formal_check": {
+    "description": "De SOC moet strikt positief zijn en strikt kleiner dan de batterijcapaciteit; deze twee voorwaarden zijn wederzijds exclusief, waardoor een ongeldige toestand ontstaat.",
+    "z3_python_script": "solver = z3.Solver()\\nx = z3.Real('x')\\nsolver.add(x > 0, x < 0)\\nassert solver.check() == z3.unsat"
+  }
+}

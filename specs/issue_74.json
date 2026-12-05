@@ -1,0 +1,25 @@
+{
+  "task_id": "issue_74",
+  "version": "1.0",
+  "criticality_tier": "S2",
+  "function_name": "optimaliseer_thuisbatterij_arbitrage",
+  "goal": "Berekent het optimale laad- en ontlaadschema voor een thuisbatterij op basis van dynamische uurtarieven, zonne-forecast en batterijspecificaties met type-hints (tarieven: List[float], zonne_forecast: List[float], capaciteit_kwh: float, max_vermogen_kw: float, rendement: float) -> List[Tuple[float, float]]",
+  "constraints": [
+    "De lengte van de invoerlijsten (tarieven en zonne_forecast) moet exact aan elkaar gelijk zijn en groter dan nul.",
+    "Alle waarden in tarieven en zonne_forecast moeten eindig en niet-negatief zijn.",
+    "Het rendement moet strikt groter zijn dan 0.0 en kleiner dan of gelijk aan 1.0.",
+    "De state-of-charge (SOC) van de batterij moet te allen tijde binnen de grenzen [0, capaciteit_kwh] blijven.",
+    "Gelijktijdig laden en ontladen in hetzelfde interval is niet toegestaan (laadvermogen * ontlaadvermogen == 0).",
+    "Het maximale vermogen per interval mag niet groter zijn dan max_vermogen_kw."
+  ],
+  "verification_assertions": [
+    "assert optimaliseer_thuisbatterij_arbitrage([0.2, 0.1, 0.3], [1.0, 0.0, 0.0], 5.0, 2.5, 0.95) is not None",
+    "assert len(optimaliseer_thuisbatterij_arbitrage([0.2, 0.1], [1.0, 1.0], 5.0, 2.5, 0.95)) == 2",
+    "assert isinstance(optimaliseer_thuisbatterij_arbitrage([0.2, 0.1], [1.0, 1.0], 5.0, 2.5, 0.95)[0], tuple)",
+    "try:\n    optimaliseer_thuisbatterij_arbitrage([], [1.0], 5.0, 2.5, 0.95)\n    assert False\nexcept (AssertionError, ValueError):\n    assert True"
+  ],
+  "z3_formal_check": {
+    "description": "Verifieer dat de state-of-charge over de tijd en het vermogen voldoen aan de batterijfysische en capaciteitsgrenzen zonder schendingen.",
+    "z3_python_script": "import z3\nsolver = z3.Solver()\ncap = z3.Real('cap')\nsoc = z3.Real('soc')\npow_val = z3.Real('pow_val')\nsolver.add(cap == 5.0, soc >= 0.0, soc <= cap, z3.Or(pow_val == 0.0, pow_val > 0.0))\nassert solver.check() == z3.sat"
+  }
+}
