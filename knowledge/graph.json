@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-04T23:52:54.739988+00:00",
+  "updated_at": "2026-12-05T00:00:16.022309+00:00",
   "software_modules": [
     {
       "function_name": "bereken_btw",
@@ -162,18 +162,28 @@
     },
     {
       "suite_name": "belgische_hr_suite",
-      "title": "Belgische HR en Loonadministratie",
+      "title": "Belgische HR en Loonadministratie Suite",
       "included_functions": [
         "bereken_belastbaar_loon",
         "bereken_vakantiegeld",
         "bereken_fietsvergoeding",
         "bereken_maaltijdcheques",
-        "bereken_overuren_toeslag"
+        "bereken_overuren_toeslag",
+        "valideer_rijksregisternummer"
       ]
     },
     {
       "suite_name": "belgische_identiteits_voordeelen_suite",
       "title": "Belgische Identiteits- & Voordeelen Suite",
+      "included_functions": [
+        "valideer_rijksregisternummer",
+        "valideer_iban",
+        "valideer_ean_code"
+      ]
+    },
+    {
+      "suite_name": "data_validatie_suite",
+      "title": "Data Validatie en Identificatie Suite",
       "included_functions": [
         "valideer_rijksregisternummer",
         "valideer_iban",
@@ -193,14 +203,12 @@
     },
     {
       "suite_name": "vlaamse_energie_suite",
-      "title": "Vlaamse Energie en Zonnepanelen Totaalplatform",
+      "title": "Vlaamse Energie en Microgrid Optimalisatie Suite",
       "included_functions": [
         "bereken_capaciteitstarief",
         "bereken_tvr",
         "simuleer_thuisbatterij_dag",
-        "valideer_ean_code",
         "bereken_mijnverbouwpremie_warmtepomp",
-        "optimize_microgrid_smpc",
         "compute_optimal_schedule",
         "simulate_peak_shaving"
       ]
@@ -227,5 +235,5 @@
       "title": "Formal Verification and Stochastic Model Predictive Control for Residential Multi-Energy Microgrids under Capacity Tariffs"
     }
   ],
-  "knowledge_hash": "cf80d971b2ee270b1f26e8d1028041f521f133dd64487f529f22f8365078c74f"
+  "knowledge_hash": "95b782abb7bc372c5097328f19e020c63af4c32e8404f1cf8fd1a445cc54332f"
 }
