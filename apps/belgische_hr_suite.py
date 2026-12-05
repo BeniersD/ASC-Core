@@ -3,6 +3,8 @@ ASC-Core Integrated Application: Belgische HR en Loonadministratie
 Gegenereerd & Geverifieerd door: google/gemini-3.5-flash-lite
 """
 
+from src.bereken_btw import bereken_btw
+from src.valideer_rijksregisternummer import valideer_rijksregisternummer
 from src.bereken_belastbaar_loon import bereken_belastbaar_loon
 from src.bereken_vakantiegeld import bereken_vakantiegeld
 from src.bereken_fietsvergoeding import bereken_fietsvergoeding

@@ -3,6 +3,8 @@
   "suite_name": "belgische_hr_suite",
   "title": "Belgische HR en Loonadministratie",
   "included_functions": [
+    "bereken_btw",
+    "valideer_rijksregisternummer",
     "bereken_belastbaar_loon",
     "bereken_vakantiegeld",
     "bereken_fietsvergoeding",
