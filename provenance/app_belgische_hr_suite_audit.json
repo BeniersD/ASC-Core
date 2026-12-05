@@ -1,16 +1,13 @@
 {
-  "timestamp": "2026-12-05T12:25:01.461118+00:00",
+  "timestamp": "2026-12-05T13:01:19.646054+00:00",
   "suite_name": "belgische_hr_suite",
-  "title": "Belgische HR, Loon & Vergoedingen Platform",
+  "title": "Belgische HR & Vergoedingen Suite",
   "included_functions": [
-    "valideer_rijksregisternummer",
     "bereken_belastbaar_loon",
-    "bereken_vakantiegeld",
     "bereken_fietsvergoeding",
-    "bereken_maaltijdcheques",
-    "bereken_overuren_toeslag"
+    "valideer_rijksregisternummer"
   ],
   "architect_model": "google/gemini-3.5-flash-lite",
   "integration_status": "VERIFIED",
-  "app_hash": "24ab6ca35c8d89bacb3c4e84136268120477d9460f3c5dd8772878c15f858fe0"
+  "app_hash": "95bf5d8d59665fa3b81fca0086e18b61bc71cd8f20872d188e0819b7fab68f12"
 }

@@ -7,24 +7,15 @@ from src.optimize_microgrid_smpc import optimize_microgrid_smpc
 from src.compute_optimal_schedule import compute_optimal_schedule
 from src.simulate_peak_shaving import simulate_peak_shaving
 from src.bereken_optimale_arbitrage import bereken_optimale_arbitrage
-from src.enforce_peak_constraints import enforce_peak_constraints
-from src.bereken_thuisbatterij_piekafvlakking import bereken_thuisbatterij_piekafvlakking
-from src.optimaliseer_thuisbatterij_arbitrage import optimaliseer_thuisbatterij_arbitrage
 
-def voer_suite_uit() -> dict:
-    opt_smpc = optimize_microgrid_smpc(5.0, 0.5, 10.0)
-    sched = compute_optimal_schedule([0.1], [1.0], 5.0, 2.0, 0.95, 5.0)
-    peak, load_series = simulate_peak_shaving([(0.0, 0.0)], [1.0], [3.0], 15)
-    arbitrage = bereken_optimale_arbitrage([0.1], [1.0], [2.0], 5.0, 0.95)
-    enforced_p, achieved_p = enforce_peak_constraints([5.0, 3.0], 4.0, 2.0)
-    piekafvlakking_res = bereken_thuisbatterij_piekafvlakking([5.0, 3.0], 5.0, 2.0, 4.0)
-    opt_arbitrage = optimaliseer_thuisbatterij_arbitrage([0.1], [1.0], [2.0], 5.0, 0.95, 4.0)
+def voer_suite_uit(power_demand: float, battery_soc: float, tariff_limit: float, prices: list, solar_forecast: list, capacity_kwh: float, max_power_kw: float, eta: float, peak_limit_kw: float, base_load: list, pv: list, load: list, capacity: float, rte: float) -> dict:
+    smpc = optimize_microgrid_smpc(power_demand, battery_soc, tariff_limit)
+    schedule = compute_optimal_schedule(prices, solar_forecast, capacity_kwh, max_power_kw, eta, peak_limit_kw)
+    peak, net_load = simulate_peak_shaving(schedule, solar_forecast, base_load)
+    arbitrage = bereken_optimale_arbitrage(prices, pv, load, capacity, rte)
     return {
-        "opt_smpc": opt_smpc,
-        "sched": sched,
+        "smpc": smpc,
+        "schedule": schedule,
         "peak": peak,
-        "arbitrage": arbitrage,
-        "enforced_p": enforced_p,
-        "piekafvlakking": piekafvlakking_res,
-        "opt_arbitrage": opt_arbitrage
+        "arbitrage": arbitrage
     }

@@ -1,19 +1,13 @@
 {
-  "timestamp": "2026-12-05T12:27:31.376559+00:00",
+  "timestamp": "2026-12-05T13:01:19.645118+00:00",
   "suite_name": "vlaamse_energie_suite",
-  "title": "Vlaamse Energie en Netbeheer Suite",
+  "title": "Vlaamse Energie & Thuisbatterij Platform",
   "included_functions": [
-    "bereken_capaciteitstarief",
     "bereken_tvr",
     "simuleer_thuisbatterij_dag",
-    "valideer_ean_code",
-    "bereken_mijnverbouwpremie_warmtepomp",
-    "simulate_peak_shaving",
-    "enforce_peak_constraints",
-    "optimaliseer_thuisbatterij_arbitrage",
-    "bereken_thuisbatterij_piekafvlakking"
+    "bereken_capaciteitstarief"
   ],
   "architect_model": "google/gemini-3.5-flash-lite",
   "integration_status": "VERIFIED",
-  "app_hash": "5e593671776e02c0f222c4afa1019a3ded2e274b7e96a4468f6105cdeace6343"
+  "app_hash": "e3e708b087ddd63c8ad66ea11680f9ae05193a7b91fcc373d648da7065adfd7d"
 }
