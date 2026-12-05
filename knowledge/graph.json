@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-05T00:15:27.491853+00:00",
+  "updated_at": "2026-12-05T00:18:14.510998+00:00",
   "software_modules": [
     {
       "function_name": "bereken_btw",
@@ -226,6 +226,12 @@
       "title": "\ud83d\udd2c ASC-Core Scientific Research Report 52"
     }
   ],
-  "published_papers": [],
-  "knowledge_hash": "82cfc7ce720d8c547c9773a82acd57e55737639c473678a6cf9c3a4e4d9a024a"
+  "published_papers": [
+    {
+      "tex_file": "papers/paper_56_formal_verification_and_stochastic_model_predictive.tex",
+      "pdf_exists": false,
+      "title": "Formal Verification and Stochastic Model Predictive Control for Residential Multi-Energy Microgrids under Capacity Tariffs"
+    }
+  ],
+  "knowledge_hash": "6ce4e40c4d8a1bf242ee1f81d3bfc32dd59dcf9c23954f5a7498cfe97a2154b2"
 }
