@@ -132,108 +132,110 @@ def genereer_dashboard():
         )
         org_html = f'<h2 class="sec">Autonome Organisatie & Actieve Rollen (v{html_lib.escape(str(org_data.get("org_version", "1.0")))})</h2><div class="grid-2">{rollen_items}</div>'
 
-    html = f"""<!DOCTYPE html><html lang="nl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>ASC-Core — Autonomous Software Company</title>
-    <style>
-        body {{ font-family: system-ui, sans-serif; background: #090d16; color: #f8fafc; margin: 0; padding: 2rem; }}
-        .container {{ max-width: 1400px; margin: 0 auto; }}
-        header {{ display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #1e293b; padding-bottom: 1.5rem; margin-bottom: 2rem; flex-wrap: wrap; gap: 1rem; }}
-        h1 {{ margin: 0; font-size: 1.85rem; color: #38bdf8; }}
-        h2.sec {{ font-size: 1.1rem; color: #e2e8f0; margin: 2rem 0 1rem 0; border-left: 3px solid #38bdf8; padding-left: 0.75rem; }}
-        .stats, .grid-2 {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1rem; margin-bottom: 2rem; }}
-        .card {{ background: #111827; padding: 1.25rem; border-radius: 0.75rem; border: 1px solid #1f2937; }}
-        .card h3 {{ margin: 0 0 0.4rem 0; font-size: 0.75rem; color: #94a3b8; text-transform: uppercase; }}
-        .card p {{ margin: 0; font-size: 1.5rem; font-weight: bold; }}
-        table {{ width: 100%; border-collapse: collapse; background: #111827; border-radius: 0.75rem; overflow: hidden; }}
-        th, td {{ padding: 0.9rem; text-align: left; border-bottom: 1px solid #1f2937; font-size: 0.86rem; vertical-align: top; }}
-        th {{ background: #030712; color: #94a3b8; font-size: 0.74rem; text-transform: uppercase; }}
-        code {{ background: #030712; padding: 0.2rem 0.4rem; border-radius: 0.25rem; color: #7dd3fc; font-size: 0.78rem; }}
-        .badge {{ padding: 0.2rem 0.55rem; border-radius: 999px; font-size: 0.72rem; font-weight: bold; color: #020617; }}
-        .rating-box {{ display: inline-flex; align-items: center; justify-content: center; width: 1.4rem; height: 1.4rem; border-radius: 0.3rem; font-weight: 800; font-size: 0.8rem; color: #020617; cursor: help; }}
-        .pill {{ padding: 0.12rem 0.4rem; border-radius: 0.25rem; font-size: 0.7rem; font-weight: 600; }}
-        .pill.ok {{ background: rgba(16,185,129,0.15); color: #34d399; border: 1px solid rgba(16,185,129,0.3); }}
-        .pill.fail {{ background: rgba(239,68,68,0.15); color: #f87171; border: 1px solid rgba(239,68,68,0.3); }}
-        .pill.perf {{ background: rgba(56,189,248,0.15); color: #38bdf8; border: 1px solid rgba(56,189,248,0.3); }}
-        .pill.chaos {{ background: rgba(167,139,250,0.15); color: #c4b5fd; border: 1px solid rgba(167,139,250,0.3); }}
-        .tier {{ background: #1f2937; padding: 0.2rem 0.5rem; border-radius: 0.35rem; font-weight: bold; font-size: 0.78rem; }}
-        .run-btn {{ background: #38bdf8; color: #020617; border: none; padding: 0.35rem 0.75rem; border-radius: 0.4rem; font-weight: 700; font-size: 0.78rem; cursor: pointer; }}
-        .modal {{ display: none; position: fixed; inset: 0; background: rgba(3,7,18,0.88); z-index: 50; align-items: center; justify-content: center; padding: 1rem; }}
-        .modal-box {{ background: #111827; border: 1px solid #374151; border-radius: 0.75rem; max-width: 760px; width: 100%; padding: 1.5rem; }}
-        textarea, input {{ width: 100%; background: #030712; color: #f8fafc; border: 1px solid #374151; border-radius: 0.5rem; padding: 0.7rem; font-family: monospace; font-size: 0.85rem; box-sizing: border-box; }}
-        pre {{ background: #030712; color: #34d399; padding: 1rem; border-radius: 0.5rem; overflow-x: auto; font-size: 0.85rem; min-height: 2.5rem; }}
-    </style></head><body><div class="container">
-    <header><div><h1>ASC-Core — Autonomous Software Company</h1><p style="color:#94a3b8;margin:0.3rem 0 0 0">Phase 2: Autonomous R&D, DevSecOps, Chaos QA, Big-O & Live Sandbox</p></div><div style="color:#94a3b8;font-size:0.85rem">Laatste update: <strong>{bijgewerkt}</strong></div></header>
-    <div class="stats">
-        <div class="card"><h3>Geverifieerde Releases</h3><p style="color:#10b981">{goedgekeurd} / {totaal}</p></div>
-        <div class="card"><h3>SonarQube A-Rating</h3><p style="color:#38bdf8">{a_ratings} Modules</p></div>
-        <div class="card"><h3>Verification Gates</h3><p>Bandit · Ruff · Mypy · Z3 · Chaos</p></div>
-        <div class="card"><h3>Architectuur</h3><p style="color:#818cf8">Zero-Cost Multi-AI ✓</p></div>
+    html = f"""<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ASC-Core Executive Dashboard</title>
+<script src="https://jsdelivr.net"></script>
+<style>
+  body {{ font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #0f172a; color: #f8fafc; margin: 0; padding: 2rem; }}
+  .container {{ max-width: 1400px; margin: 0 auto; }}
+  h1 {{ color: #38bdf8; margin-bottom: 0.2rem; }}
+  h2.sec {{ color: #e2e8f0; font-size: 1.15rem; margin-top: 2rem; margin-bottom: 0.75rem; border-bottom: 1px solid #334155; padding-bottom: 0.4rem; }}
+  .sub {{ color: #94a3b8; margin-bottom: 1.5rem; }}
+  .stats {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 1rem; margin-bottom: 1.5rem; }}
+  .grid-2 {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1rem; margin-bottom: 1.5rem; }}
+  .card {{ background: #1e293b; padding: 1.2rem; border-radius: 0.75rem; border: 1px solid #334155; }}
+  .card h3 {{ margin: 0; font-size: 0.85rem; color: #94a3b8; text-transform: uppercase; }}
+  .card p {{ margin: 0.5rem 0 0; font-size: 1.8rem; font-weight: bold; color: #f8fafc; }}
+  table {{ width: 100%; border-collapse: collapse; background: #1e293b; border-radius: 0.75rem; overflow: hidden; }}
+  th, td {{ padding: 0.85rem 1rem; text-align: left; border-bottom: 1px solid #334155; vertical-align: top; }}
+  th {{ background: #0f172a; color: #94a3b8; font-size: 0.8rem; text-transform: uppercase; }}
+  .badge {{ padding: 0.25rem 0.6rem; border-radius: 9999px; font-size: 0.72rem; font-weight: bold; color: #fff; display: inline-block; }}
+  .rating-box {{ display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 6px; font-weight: 800; font-size: 0.85rem; color: #fff; }}
+  .tier {{ background: #334155; padding: 0.2rem 0.5rem; border-radius: 0.35rem; font-weight: bold; font-size: 0.8rem; }}
+  .pill {{ display: inline-block; padding: 0.15rem 0.45rem; border-radius: 4px; font-size: 0.7rem; font-weight: 600; }}
+  .pill.ok {{ background: rgba(16,185,129,0.15); color: #34d399; border: 1px solid rgba(16,185,129,0.3); }}
+  .pill.fail {{ background: rgba(239,68,68,0.15); color: #f87171; border: 1px solid rgba(239,68,68,0.3); }}
+  .pill.perf {{ background: rgba(56,189,248,0.15); color: #38bdf8; border: 1px solid rgba(56,189,248,0.3); }}
+  .pill.chaos {{ background: rgba(168,85,247,0.15); color: #c084fc; border: 1px solid rgba(168,85,247,0.3); }}
+  .run-btn {{ background: #2563eb; color: #fff; border: none; padding: 0.35rem 0.75rem; border-radius: 0.4rem; font-size: 0.8rem; font-weight: 600; cursor: pointer; }}
+  code {{ background: #0f172a; padding: 0.15rem 0.4rem; border-radius: 0.25rem; font-size: 0.82rem; color: #38bdf8; }}
+  .modal {{ display: none; position: fixed; inset: 0; background: rgba(2,6,23,0.85); z-index: 50; align-items: center; justify-content: center; padding: 1rem; }}
+  .modal-box {{ background: #1e293b; border: 1px solid #475569; border-radius: 0.75rem; max-width: 720px; width: 100%; padding: 1.5rem; }}
+  textarea, input {{ width: 100%; box-sizing: border-box; background: #0f172a; color: #e2e8f0; border: 1px solid #334155; border-radius: 0.4rem; padding: 0.6rem; font-family: monospace; margin-top: 0.4rem; }}
+  .out-box {{ background: #020617; border: 1px solid #334155; border-radius: 0.4rem; padding: 0.8rem; margin-top: 0.8rem; font-family: monospace; color: #34d399; white-space: pre-wrap; }}
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>ASC-Core — Autonomous Software & Research Company</h1>
+  <p class="sub">Zelf-Evoluerende Organisatie, Academic Press & DevSecOps/Z3 Productieportaal · Laatst bijgewerkt: {bijgewerkt}</p>
+
+  <div class="stats">
+    <div class="card"><h3>Modules</h3><p>{totaal}</p></div>
+    <div class="card"><h3>Z3 & DevSecOps OK</h3><p style="color:#10b981">{goedgekeurd}</p></div>
+    <div class="card"><h3>Rating A</h3><p style="color:#38bdf8">{a_ratings}</p></div>
+    <div class="card"><h3>Postdoc Papers</h3><p style="color:#f59e0b">{len(glob.glob("papers/paper_*.tex"))}</p></div>
+  </div>
+
+  <h2 class="sec">Academic Press & Postdoc Publicaties (papers/)</h2><div class="grid-2">{papers_cards}</div>
+  {org_html}
+  <h2 class="sec">Geïntegreerde Eindapplicaties (apps/)</h2><div class="grid-2">{apps_cards}</div>
+  <h2 class="sec">Wetenschappelijke Onderzoeksdossiers (research/)</h2><div class="grid-2">{research_cards}</div>
+
+  <h2 class="sec">Geverifieerde Productiemodules & Live Sandbox</h2>
+  <table>
+    <thead><tr><th>Task ID</th><th>Tier</th><th>Module & Sandbox</th><th>Doel</th><th>Quality, Big-O & Chaos QA</th><th>Model</th><th>Provenance</th></tr></thead>
+    <tbody>{rijen_html}</tbody>
+  </table>
+</div>
+
+<div id="runnerModal" class="modal">
+  <div class="modal-box">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <h3 id="modalTitle" style="margin:0;color:#38bdf8">Live Python Sandbox</h3>
+      <button onclick="closeRunner()" style="background:none;border:none;color:#94a3b8;font-size:1.2rem;cursor:pointer">✕</button>
     </div>
-    <h2 class="sec">Geïntegreerde Eindapplicaties (apps/)</h2><div class="grid-2">{apps_cards}</div>
-    <h2 class="sec">Academic Press & Postdoc Publicaties (papers/)</h2><div class="grid-2">{papers_cards}</div>
-    <h2 class="sec">Wetenschappelijke Onderzoeksdossiers (research/)</h2><div class="grid-2">{research_cards}</div>
-    <h2 class="sec">Geverifieerde Productie-Modules & Live Sandbox (src/)</h2>
-    <table><thead><tr><th>Taak ID</th><th>Tier</th><th>Functie & Live Test</th><th>Specificatie Doel</th><th>Quality, Security, Big-O & Chaos Gate</th><th>Generator Model</th><th>Provenance Hashes</th></tr></thead><tbody>{rijen_html}</tbody></table>
-    </div>
-    <div id="runnerModal" class="modal"><div class="modal-box">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem"><h2 id="modalTitle" style="margin:0;color:#38bdf8">Live Python Sandbox</h2><button onclick="closeRunner()" style="background:transparent;border:none;color:#94a3b8;font-size:1.4rem;cursor:pointer">✕</button></div>
-        <p id="modalGoal" style="color:#cbd5e1;font-size:0.9rem;margin-bottom:1rem"></p>
-        <textarea id="modalCode" rows="8" readonly style="margin-bottom:1rem"></textarea>
-        <input id="modalCall" type="text" style="margin-bottom:1rem" />
-        <button class="run-btn" style="padding:0.6rem 1.2rem;font-size:0.9rem" onclick="runPythonLive()">▶ Voer uit in Browser</button>
-        <pre id="modalOutput">Klik op 'Voer uit in Browser'...</pre>
-    </div></div>
-    <script>
-        const MODULES = {modules_json};
-        let pyodideInstance = null;
-        function openRunner(fnName) {{
-            const mod = MODULES[fnName]; if (!mod) return;
-            document.getElementById('modalTitle').innerText = fnName + '()';
-            document.getElementById('modalGoal').innerText = mod.goal;
-            document.getElementById('modalCode').value = mod.code;
-            document.getElementById('modalCall').value = mod.voorbeeld || (fnName + '()');
-            document.getElementById('modalOutput').innerText = 'Klaar om uit te voeren...';
-            document.getElementById('runnerModal').style.display = 'flex';
-        }}
-        function closeRunner() {{ document.getElementById('runnerModal').style.display = 'none'; }}
-        function laadPyodideScript(url) {{
-            return new Promise((resolve, reject) => {{
-                const s = document.createElement('script'); s.src = url; s.onload = resolve; s.onerror = reject; document.head.appendChild(s);
-            }});
-        }}
-        async function runPythonLive() {{
-            const out = document.getElementById('modalOutput');
-            out.style.color = '#38bdf8';
-            out.innerText = 'Python runtime laden in browser (eenmalig ~2 sec)...';
-            try {{
-                if (typeof loadPyodide === 'undefined') {{
-                    try {{
-                        await laadPyodideScript('https://jsdelivr.net');
-                    }} catch (e) {{
-                        await laadPyodideScript('https://unpkg.com');
-                    }}
-                }}
-                if (!pyodideInstance) {{
-                    pyodideInstance = await loadPyodide({{
-                        indexURL: 'https://jsdelivr.net'
-                    }});
-                }}
-                const code = document.getElementById('modalCode').value;
-                const callExpr = document.getElementById('modalCall').value;
-                const result = await pyodideInstance.runPythonAsync(code + "\\n_res = " + callExpr + "\\nrepr(_res)");
-                out.style.color = '#34d399';
-                out.innerText = result;
-            }} catch (err) {{
-                out.style.color = '#f87171';
-                out.innerText = 'Fout: ' + err;
-            }}
-        }}
-    </script>
-</body>
-</html>
-"""
+    <p id="modalGoal" style="color:#94a3b8;font-size:0.9rem"></p>
+    <label style="font-size:0.8rem;color:#cbd5e1">Python Aanroep:</label>
+    <input id="callInput" type="text">
+    <button class="run-btn" style="margin-top:0.8rem" onclick="executePython()">▶ Uitvoeren</button>
+    <div id="outputBox" class="out-box">Gereed.</div>
+    <details style="margin-top:1rem"><summary style="cursor:pointer;color:#94a3b8;font-size:0.85rem">Bekijk geverifieerde broncode</summary><textarea id="codeView" rows="10" readonly></textarea></details>
+  </div>
+</div>
+
+<script>
+const MODULES = {modules_json};
+let pyodideReady = null, activeFn = "";
+async function initPy() {{ if (!pyodideReady) pyodideReady = await loadPyodide(); return pyodideReady; }}
+function openRunner(fn) {{
+  activeFn = fn; const m = MODULES[fn];
+  document.getElementById("modalTitle").innerText = "Live Sandbox: " + fn + "()";
+  document.getElementById("modalGoal").innerText = m.goal;
+  document.getElementById("callInput").value = m.voorbeeld || (fn + "()");
+  document.getElementById("codeView").value = m.code;
+  document.getElementById("outputBox").innerText = "Klik op Uitvoeren...";
+  document.getElementById("runnerModal").style.display = "flex";
+}}
+function closeRunner() {{ document.getElementById("runnerModal").style.display = "none"; }}
+async function executePython() {{
+  const out = document.getElementById("outputBox"); out.innerText = "Python runtime laden...";
+  try {{
+    const py = await initPy();
+    await py.runPythonAsync(MODULES[activeFn].code);
+    const res = await py.runPythonAsync("repr(" + document.getElementById("callInput").value + ")");
+    out.innerText = "Resultaat:\\n" + res;
+  }} catch (err) {{ out.innerText = "Fout:\\n" + err; }}
+}}
+</script>
+</body></html>"""
+
     with open("docs/index.html", "w", encoding="utf-8") as f:
         f.write(html)
-    print("SUCCESS: ASC-Core Executive Dashboard gegenereerd op docs/index.html")
+    print(f"SUCCESS: ASC-Core Executive Dashboard bijgewerkt ({goedgekeurd}/{totaal} modules).")
 
 if __name__ == "__main__":
     genereer_dashboard()
