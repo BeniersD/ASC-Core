@@ -1,0 +1,58 @@
+{
+  "timestamp": "2026-12-05T12:24:23.765871+00:00",
+  "task_id": "issue_72",
+  "criticality_tier": "S2",
+  "spec_file": "specs/issue_72.json",
+  "spec_hash": "c0e534593f9088deeb9188ee511240e7de1f63929d1d7cb8027452e8fb7d8529",
+  "release_decision": "ADMITTED",
+  "quality_gate": {
+    "bandit_security": "PASS",
+    "ruff_quality": "PASS",
+    "mypy_types": "PASS",
+    "max_loop_depth": 1,
+    "execution_ms": 0.546,
+    "peak_memory_kb": 24.39,
+    "sonarqube_rating": "A",
+    "time_complexity": "O(n)",
+    "space_complexity": "O(n)",
+    "code_review": "Geen optimalisatie nodig, algoritme is optimaal voor de huidige specificatie. (Big-O: O(n) tijd / O(n) ruimte, door google/gemini-3.5-flash-lite)",
+    "mutation_score_pct": 37.5,
+    "mutants_killed": "3/8",
+    "chaos_qa_timestamp": "2026-12-05T12:24:24.204547+00:00"
+  },
+  "attempts": [
+    {
+      "poging": 1,
+      "model": "groq/qwen/qwen3.8-27b",
+      "code_hash": "5994f703315d68b5771ff8e9589ebf7046bc91b5a50fa508318ab9479284c41a",
+      "verificatie_status": "fail",
+      "devsecops_checks": {
+        "bandit_security": "PASS",
+        "ruff_quality": "FAIL",
+        "mypy_types": "PASS",
+        "max_loop_depth": 1
+      },
+      "details": "Code Quality / Complexity probleem (Ruff): B007 Loop control variable `prijs` not used within loop body\n  --> /tmp/tmpma9q_ofl.py:25:9\n   |\n23 |     interval_uur = 0.25\n24 |\n25 |     for prijs, verbruik_kw, opwek_kw in zip(prijzen, verbruik, opwek, strict=True):\n   |         ^^^^^\n26 |         netto_kw = opwek_kw - verbruik_kw\n27 |         laad_kw = 0.0\n   |\nhelp: Rename unused `prijs` to `_prijs`\n   |\n24 |\n   -     for prijs, verbruik_kw, opwek_kw in zip(prijzen, verbruik, opwek, strict=True):\n25 +     for _prijs, verbruik_kw, opwek_kw in zip(prijzen, verbruik, opwek, strict=True):\n26 |         netto_kw = opwek_kw - verbruik_kw\n   |\nnote: This is an unsafe fix and may change runtime behavior\n\nFound 1 error.\n1 unsafe fix available with `--fix --unsafe-fixes`."
+    },
+    {
+      "poging": 2,
+      "model": "google/gemini-3.5-flash-lite",
+      "code_hash": "efacfcaabc0afcb6a567054e9376a1396b5c5da38d196020147a48c71479e9f6",
+      "verificatie_status": "pass",
+      "devsecops_checks": {
+        "bandit_security": "PASS",
+        "ruff_quality": "PASS",
+        "mypy_types": "PASS",
+        "max_loop_depth": 1,
+        "execution_ms": 0.546,
+        "peak_memory_kb": 24.39,
+        "sonarqube_rating": "A",
+        "time_complexity": "O(n)",
+        "space_complexity": "O(n)",
+        "code_review": "Geen optimalisatie nodig, algoritme is optimaal voor de huidige specificatie. (Big-O: O(n) tijd / O(n) ruimte, door google/gemini-3.5-flash-lite)"
+      },
+      "details": "Tier S2 + DevSecOps & Big-O (O(n)) geslaagd in 0.55 ms (Rating A)."
+    }
+  ],
+  "record_hash": "3dceff50eab22884f11e76bb4293be690b9858cdf86134f97b506d58afeb1af7"
+}
