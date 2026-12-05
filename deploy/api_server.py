@@ -32,6 +32,7 @@ from src.bereken_veilige_offerte import bereken_veilige_offerte
 from src.verify_battery_invariants import verify_battery_invariants
 from src.bereken_thuisbatterij_piekafvlakking import bereken_thuisbatterij_piekafvlakking
 from src.optimaliseer_thuisbatterij_arbitrage import optimaliseer_thuisbatterij_arbitrage
+from src.bereken_thuisbatterij_piekafvlakking import bereken_thuisbatterij_piekafvlakking
 
 app = FastAPI(
     title="ASC-Core Autonomous Software Company API",
@@ -41,7 +42,7 @@ app = FastAPI(
 
 @app.get("/health")
 def health_check():
-    return {"status": "healthy", "active_endpoints": 25}
+    return {"status": "healthy", "active_endpoints": 26}
 
 
 @app.post("/api/v1/bereken_btw", summary="bereken_btw")
@@ -266,6 +267,15 @@ def endpoint_optimaliseer_thuisbatterij_arbitrage(payload: dict = Body(...)):
     try:
         res = optimaliseer_thuisbatterij_arbitrage(**payload)
         return {"status": "ok", "function": "optimaliseer_thuisbatterij_arbitrage", "result": res}
+    except Exception as e:
+        raise HTTPException(status_code=400, detail=str(e))
+
+@app.post("/api/v1/bereken_thuisbatterij_piekafvlakking", summary="bereken_thuisbatterij_piekafvlakking")
+def endpoint_bereken_thuisbatterij_piekafvlakking(payload: dict = Body(...)):
+    """Berekent de vereenvoudigde gepersonaliseerde piekafvlakking van een thuisbatterij op basis van een kwartierprofiel en een target piek, met type-hints (net_load_profile: List[float], max_capacity_kwh: float, max_power_kw: float, target_peak_kw: float) -> Tuple[float, List[float]]."""
+    try:
+        res = bereken_thuisbatterij_piekafvlakking(**payload)
+        return {"status": "ok", "function": "bereken_thuisbatterij_piekafvlakking", "result": res}
     except Exception as e:
         raise HTTPException(status_code=400, detail=str(e))
 

@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-05T12:06:14.729472+00:00",
+  "updated_at": "2026-12-05T12:06:44.042111+00:00",
   "software_modules": [
     {
       "function_name": "bereken_btw",
@@ -177,6 +177,13 @@
       "record_hash": "3f9d991147cdc1acb625a7a1610d32fbb3829d609b41dc91e4b4d3655e15e999"
     },
     {
+      "function_name": "bereken_thuisbatterij_piekafvlakking",
+      "goal": "Berekent de vereenvoudigde gepersonaliseerde piekafvlakking van een thuisbatterij op basis van een kwartierprofiel en een target piek, met type-hints (net_load_profile: List[float], max_capacity_kwh: float, max_power_kw: float, target_peak_kw: float) -> Tuple[float, List[float]].",
+      "big_o": "O(n)",
+      "mutation_score_pct": 0.0,
+      "record_hash": "f5642af8ffbadc3a84e73a0bf54a779b1601807b3dc083545b4f62868452ee18"
+    },
+    {
       "function_name": "task_001",
       "goal": "Schrijf een Python functie 'veilige_deling(a: float, b: float) -> float' die a deelt door b. Als b gelijk is aan 0, moet de functie 0.0 teruggeven in plaats van een crash.",
       "big_o": "O(1)",
@@ -286,5 +293,5 @@
       "title": "Formal Verification and Stochastic Model Predictive Control for Residential Multi-Energy Microgrids under Capacity Tariffs"
     }
   ],
-  "knowledge_hash": "eb69bba6355c7953c3d9970bf295d06c8910e7092eb7087e810595c8000bccfd"
+  "knowledge_hash": "d8e047714de511e0a8229674cbb13b85745cc91547d216fb38c88cbdc24234ee"
 }
