@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-05T12:37:13.010052+00:00",
+  "updated_at": "2026-12-05T12:49:53.833891+00:00",
   "software_modules": [
     {
       "function_name": "bereken_btw",
@@ -307,9 +307,9 @@
   "published_papers": [
     {
       "tex_file": "papers/paper_56_formal_verification_and_stochastic_model_predictive.tex",
-      "pdf_exists": false,
+      "pdf_exists": true,
       "title": "Formal Verification and Stochastic Model Predictive Control for Residential Multi-Energy Microgrids under Capacity Tariffs"
     }
   ],
-  "knowledge_hash": "bb07dc46c7a13a268c3f164363ec3f46de98027932590733d1f6217893c3dcd7"
+  "knowledge_hash": "67fec6b691227cbfc289b3a358300c621c5a2ac2d484b669dcfe12ecc3f88f23"
 }
