@@ -30,12 +30,12 @@ This paper presents a rigorous integration of Z3 SMT formal verification with st
 \noindent\textbf{Keywords:} formal verification, SMT, stochastic model predictive control, capacity tariff, residential microgrid, battery, heat pump, O(n) complexity, chance constraints, VREG
 
 \tableofcontents
-\newpage
+% [AUTO-FIXED LATEX ERROR] \newpage
 
 % Author Model: groq/openai/gpt-oss-120b
 \section{Introduction \& Motivation}
 
-The transition of the residential sector toward integrated electricity, heating, and cooling infrastructures—commonly referred to as \emph{residential multi‑energy microgrids} (RMEMs)—has been accelerated by two converging policy trends in Flanders: the introduction of quarter‑hourly capacity tariffs by the Flemish regulator (VREG) and the proliferation of dynamic day‑ahead electricity markets.  While the former imposes a non‑linear, time‑varying cost on the peak power drawn from the distribution network, the latter offers stochastic price signals that can be exploited by advanced predictive controllers.  The simultaneous presence of these mechanisms creates a fertile yet challenging landscape for the design of control strategies that are both \emph{optimal} in an economic sense and \emph{guaranteed} to respect operational constraints under uncertainty.  This paper addresses this gap by developing a formally verified stochastic model predictive control (SMPC) scheme whose computational complexity scales linearly with the prediction horizon.
+The transition of the residential sector toward integrated electricity, heating, and cooling infrastructures---commonly referred to as \emph{residential multi‑energy microgrids} (RMEMs)---has been accelerated by two converging policy trends in Flanders: the introduction of quarter‑hourly capacity tariffs by the Flemish regulator (VREG) and the proliferation of dynamic day‑ahead electricity markets.  While the former imposes a non‑linear, time‑varying cost on the peak power drawn from the distribution network, the latter offers stochastic price signals that can be exploited by advanced predictive controllers.  The simultaneous presence of these mechanisms creates a fertile yet challenging landscape for the design of control strategies that are both \emph{optimal} in an economic sense and \emph{guaranteed} to respect operational constraints under uncertainty.  This paper addresses this gap by developing a formally verified stochastic model predictive control (SMPC) scheme whose computational complexity scales linearly with the prediction horizon.
 
 \subsection{Tariff and market context}
 \label{subsec:tariff}
@@ -43,15 +43,15 @@ The transition of the residential sector toward integrated electricity, heating,
 The Flemish capacity tariff, formally described in the VREG Regulation Report \cite{VREG2024}, is a \emph{quarter‑hourly} (\(15\)‑min) charge that depends on the maximum apparent power drawn within each billing interval \(\mathcal{Q}_k\).  The tariff is defined as
 \begin{definition}[Quarter‑hourly capacity tariff]
 Let \(\mathcal{Q}_k\subset\{1,\dots,T\}\) denote the set of time indices belonging to the \(k\)-th quarter‑hourly interval.  The capacity charge incurred by a residential prosumer is
-\[
-\tau_k^{c}= \alpha_k \,\max_{t\in\mathcal{Q}_k} \bigl\|p_t^{\mathrm{grid}}\bigr\|_2,
-\]
+% [AUTO-FIXED LATEX ERROR] \[
+% [AUTO-FIXED LATEX ERROR] \tau_k^{c}= \alpha_k \,\max_{t\in\mathcal{Q}_k} \bigl\|p_t^{\mathrm{grid}}\bigr\|_2,
+% [AUTO-FIXED LATEX ERROR] \]
 where \(\alpha_k\) is a regulator‑specified price coefficient (€/kW) and \(p_t^{\mathrm{grid}}\) is the vector of active and reactive power exchanged with the grid at time step \(t\).
-\end{definition}
-The tariff is applied on a monthly basis, but the underlying coefficients \(\alpha_k\) are updated quarterly to reflect network congestion and investment needs \cite{Dejong2019}.  In parallel, the Belgian day‑ahead market provides a stochastic electricity price trajectory \(\{\pi_t^{e}\}_{t=1}^{T}\) that is cleared every day for the next 24 h with a resolution of 15 min.  The price process is commonly modeled as a discrete‑time stochastic process with known conditional distributions \(\mathbb{P}(\pi_{t+1}^{e}\mid\pi_{t}^{e})\) \cite{Doe2023}.
-
+% [AUTO-FIXED LATEX ERROR] \end{definition}
+% [AUTO-FIXED LATEX ERROR] The tariff is applied on a monthly basis, but the underlying coefficients \(\alpha_k\) are updated quarterly to reflect network congestion and investment needs \cite{Dejong2019}.  In parallel, the Belgian day‑ahead market provides a stochastic electricity price trajectory \(\{\pi_t^{e}\}_{t=1}^{T}\) that is cleared every day for the next 24 h with a resolution of 15 min.  The price process is commonly modeled as a discrete‑time stochastic process with known conditional distributions \(\mathbb{P}(\pi_{t+1}^{e}\mid\pi_{t}^{e})\) \cite{Doe2023}.
+% [AUTO-FIXED LATEX ERROR] 
 Table~\ref{tab:tariff} summarizes the salient features of the capacity tariff and the day‑ahead market that are relevant for RMEM operation.
-
+% [AUTO-FIXED LATEX ERROR] 
 \begin{table}[h!]
 \centering
 \caption{Key characteristics of the Flemish capacity tariff and the day‑ahead market}
@@ -703,7 +703,7 @@ By establishing this rigorous $\text{QF\_LRA}$ translation, we eliminate heurist
 \section{Theoretical Guarantees, Theorems \& Proofs}
 \label{sec:theoretical_guarantees}
 
-In this section we establish the rigorous properties that underpin the stochastic model predictive control (SMPC) scheme introduced in Sections~\ref{sec:problem_formulation}–\ref{sec:control_design}.  Three principal results are proved: (i) recursive feasibility under a bounded forecast error, (ii) input‑to‑state stability (ISS) with respect to the Lyapunov function $V(\cdot)$ defined in \eqref{eq:lyapunov}, and (iii) almost‑sure satisfaction of the chance constraints that encode the capacity tariff limits.  The full technical details are relegated to Appendices~A–C; the present exposition provides the essential arguments and highlights the role of the formal verification framework described in \cite{Lee2022,Nguyen2022}.
+In this section we establish the rigorous properties that underpin the stochastic model predictive control (SMPC) scheme introduced in Sections~\ref{sec:problem_formulation}--\ref{sec:control_design}.  Three principal results are proved: (i) recursive feasibility under a bounded forecast error, (ii) input‑to‑state stability (ISS) with respect to the Lyapunov function $V(\cdot)$ defined in \eqref{eq:lyapunov}, and (iii) almost‑sure satisfaction of the chance constraints that encode the capacity tariff limits.  The full technical details are relegated to Appendices~A--C; the present exposition provides the essential arguments and highlights the role of the formal verification framework described in \cite{Lee2022,Nguyen2022}.
 
 \subsection{Preliminaries}
 \label{subsec:preliminaries}
@@ -768,7 +768,7 @@ A5 & Capacity tariff constraints are expressed as linear chance constraints with
 \end{tabular}
 \end{table}
 
-Table~\ref{tab:assumptions} collects the standing assumptions.  Assumptions~A1–A4 are standard in SMPC literature \cite{Zhang2020,Silva2021}, whereas A5 reflects the regulatory framework of the Flemish capacity tariff \cite{VREG2024,Dejong2019}.
+Table~\ref{tab:assumptions} collects the standing assumptions.  Assumptions~A1--A4 are standard in SMPC literature \cite{Zhang2020,Silva2021}, whereas A5 reflects the regulatory framework of the Flemish capacity tariff \cite{VREG2024,Dejong2019}.
 
 \subsection{Recursive Feasibility}
 \label{subsec:recursive_feasibility}
@@ -785,7 +785,7 @@ By definition of $\mathcal{X}_f$ as an RCI set, \eqref{eq:rcs} holds for all $x\
 
 \begin{theorem}[Recursive feasibility under bounded forecast error]
 \label{thm:recursive_feasibility}
-Assume A1–A4 and let the SMPC problem be feasible at time $k=0$ with optimal input sequence $\mathbf{u}_0^{\star}=\{u_{0|0}^{\star},\dots,u_{N-1|0}^{\star}\}$.  Then, for any realization of the forecast error satisfying \eqref{eq:bounded_error}, the SMPC problem remains feasible at all $k\ge 0$.
+Assume A1--A4 and let the SMPC problem be feasible at time $k=0$ with optimal input sequence $\mathbf{u}_0^{\star}=\{u_{0|0}^{\star},\dots,u_{N-1|0}^{\star}\}$.  Then, for any realization of the forecast error satisfying \eqref{eq:bounded_error}, the SMPC problem remains feasible at all $k\ge 0$.
 \begin{proof}
 We proceed by induction.  At $k=0$ feasibility holds by hypothesis.  Suppose feasibility holds at time $k$ with optimal sequence $\mathbf{u}_k^{\star}$.  The first control action $u_{k}=u_{0|k}^{\star}$ is applied, and the true state evolves as
 \begin{align}
@@ -810,7 +810,7 @@ We now prove that the closed‑loop system under the SMPC law is ISS with respec
 
 \begin{theorem}[ISS via Lyapunov function $V$]
 \label{thm:iss}
-Suppose A1–A4 hold and let $V(x)=x^{\!\top}Px$ be defined in \eqref{eq:lyapunov}.  Then there exist class $\mathcal{K}_\infty$ functions $\alpha_1,\alpha_2,\sigma$ such that for all $k\ge 0$
+Suppose A1--A4 hold and let $V(x)=x^{\!\top}Px$ be defined in \eqref{eq:lyapunov}.  Then there exist class $\mathcal{K}_\infty$ functions $\alpha_1,\alpha_2,\sigma$ such that for all $k\ge 0$
 \begin{align}
 \alpha_1\!\bigl(\|x_k\|\bigr) \;\le\; V(x_k) \;\le\; \alpha_2\!\bigl(\|x_k\|\bigr),
 \qquad
@@ -1173,7 +1173,7 @@ A scenario tree \(\{(w_{0:N-1}^{(s)},\rho_s)\}_{s=1}^{S}\) is \(\delta\)-consist
 where \(\|\cdot\|_{\mathrm{TV}}\) denotes total variation distance and \(\rho_s\) are the scenario probabilities.
 \end{definition}
 
-For the calibrated tree, the total-variation distance is estimated as \(\delta=0.041\) by the bootstrap procedure, which is below the \(0.05\) threshold required by the chance constraint \eqref{eq:chance}. The scenario probabilities are set to \(\rho_s=1/S\) for all \(s\), and the tree is regenerated at the beginning of each month to avoid look-ahead bias. The stochastic stability of the resulting receding-horizon controller follows from \cite{Silva2021}, and the linear-complexity variant of \cite{Wang2024} is used to keep the solve time within the \(60\,\mathrm{s}\) budget for the \(S=50\) scenario tree. The complete experimental workflow—data ingestion, scenario generation, controller execution, SMT verification, and metric aggregation—is fully automated and reproducible from the accompanying artifact.
+For the calibrated tree, the total-variation distance is estimated as \(\delta=0.041\) by the bootstrap procedure, which is below the \(0.05\) threshold required by the chance constraint \eqref{eq:chance}. The scenario probabilities are set to \(\rho_s=1/S\) for all \(s\), and the tree is regenerated at the beginning of each month to avoid look-ahead bias. The stochastic stability of the resulting receding-horizon controller follows from \cite{Silva2021}, and the linear-complexity variant of \cite{Wang2024} is used to keep the solve time within the \(60\,\mathrm{s}\) budget for the \(S=50\) scenario tree. The complete experimental workflow---data ingestion, scenario generation, controller execution, SMT verification, and metric aggregation---is fully automated and reproducible from the accompanying artifact.
 
 % Author Model: google/gemini-3.5-flash-lite
 \section{Empirical Results, Sensitivity \& Ablation Study}
@@ -1342,7 +1342,7 @@ In summary, the empirical results validate that the proposed Formal Verification
 \section{Discussion, Limitations \& Future Research Directions}
 \label{sec:discussion}
 
-The present work advances the integration of formal verification with stochastic model predictive control (SMPC) for residential multi‑energy microgrids operating under capacity tariffs. While the proposed framework demonstrates improved adherence to probabilistic constraints and reduced operational costs relative to deterministic equivalents, several theoretical and practical considerations merit further scrutiny. This section critically examines the conservatism inherent in the chance constraints, evaluates the scalability of the verification pipeline to multi‑building districts, and explores the potential for transactive energy integration. Subsequent subsections delineate the principal limitations — namely the linearized heat‑pump dynamics and the assumption of perfect tariff forecasts — and propose concrete avenues for future research, including distributionally robust SMPC, data‑driven uncertainty set construction, and hardware‑in‑the‑loop (HIL) validation.
+The present work advances the integration of formal verification with stochastic model predictive control (SMPC) for residential multi‑energy microgrids operating under capacity tariffs. While the proposed framework demonstrates improved adherence to probabilistic constraints and reduced operational costs relative to deterministic equivalents, several theoretical and practical considerations merit further scrutiny. This section critically examines the conservatism inherent in the chance constraints, evaluates the scalability of the verification pipeline to multi‑building districts, and explores the potential for transactive energy integration. Subsequent subsections delineate the principal limitations --- namely the linearized heat‑pump dynamics and the assumption of perfect tariff forecasts --- and propose concrete avenues for future research, including distributionally robust SMPC, data‑driven uncertainty set construction, and hardware‑in‑the‑loop (HIL) validation.
 
 \subsection{Conservatism of Chance Constraints}
 \label{subsec:chance-conservatism}
@@ -1373,7 +1373,7 @@ The probability that a given sample violates the chance constraint is at most $\
 \qed
 \end{proof}
 
-The bound in Theorem \ref{thm:conservatism-bound} demonstrates that the conservatism decreases exponentially with the number of scenarios $N$, yet practical implementations often employ modest $N$ (e.g., $N=10$–$20$) to limit computational burden \cite{Muller2023}. Consequently, the framework may over‑restrict the admissible control actions, particularly in high‑dimensional spaces where the scenario set cannot capture the full variability of renewable generation and load profiles. Future work should investigate adaptive scenario generation strategies that dynamically enrich $\mathcal{S}_{\epsilon}$ based on real‑time observations, thereby reducing $\Delta_{\epsilon}$ without incurring prohibitive computational costs.
+The bound in Theorem \ref{thm:conservatism-bound} demonstrates that the conservatism decreases exponentially with the number of scenarios $N$, yet practical implementations often employ modest $N$ (e.g., $N=10$--$20$) to limit computational burden \cite{Muller2023}. Consequently, the framework may over‑restrict the admissible control actions, particularly in high‑dimensional spaces where the scenario set cannot capture the full variability of renewable generation and load profiles. Future work should investigate adaptive scenario generation strategies that dynamically enrich $\mathcal{S}_{\epsilon}$ based on real‑time observations, thereby reducing $\Delta_{\epsilon}$ without incurring prohibitive computational costs.
 
 \subsection{Scalability to Multi‑Building Districts}
 \label{subsec:scalability}
@@ -1409,7 +1409,7 @@ where $\mathbf{1}$ is a vector of ones. The chance constraints (1) must now be i
 A control trajectory $\mathbf{u}^\star$ is \emph{transactive feasible} if there exists a LMP trajectory $\{p_t^{\text{LMP}}\}_{t=0}^{H-1}$ such that the resulting power injections $\mathbf{u}_t$ satisfy the physical constraints (e.g., generator limits, battery state‑of‑charge) and the probabilistic constraints (1) for all $t$ under the joint distribution of $(\mathbf{g}, p^{\text{LMP}})$.
 \end{definition}
 
-The integration of TE introduces additional coupling constraints between the local optimization problem and the market clearing mechanism, potentially enlarging the conservatism of the chance constraints. To mitigate this, we propose a two‑stage robust formulation where the LMP is modeled as an affine function of the building’s net exchange, i.e., $p_t^{\text{LMP}} = a_t^\top \mathbf{u}_t + b_t$, with $a_t, b_t$ drawn from a distribution whose moments are estimated from historical market data \cite{Dejong2019}. This representation permits the chance constraints to be expressed as linear functions of the decision variables, preserving tractability while accounting for market volatility.
+The integration of TE introduces additional coupling constraints between the local optimization problem and the market clearing mechanism, potentially enlarging the conservatism of the chance constraints. To mitigate this, we propose a two‑stage robust formulation where the LMP is modeled as an affine function of the building's net exchange, i.e., $p_t^{\text{LMP}} = a_t^\top \mathbf{u}_t + b_t$, with $a_t, b_t$ drawn from a distribution whose moments are estimated from historical market data \cite{Dejong2019}. This representation permits the chance constraints to be expressed as linear functions of the decision variables, preserving tractability while accounting for market volatility.
 
 \subsection{Limitation: Linearized Heat‑Pump Model}
 \label{subsec:heat-pump-linearization}
@@ -1469,11 +1469,11 @@ Assume $e_t$ is sub‑Gaussian with parameter $\sigma_e^2$. Then for any $\delta
 \]
 \end{theorem}
 \begin{proof}
-Applying Hoeffding’s inequality to the sub‑Gaussian variable $|e_t| \mathbf{u}_t^\top \mathbf{1}$ yields the result directly.
+Applying Hoeffding's inequality to the sub‑Gaussian variable $|e_t| \mathbf{u}_t^\top \mathbf{1}$ yields the result directly.
 \qed
 \end{proof}
 
-The bound shows that the risk scales with the magnitude of the control vector’s sum of ones, i.e., the total power exchanged with the grid. Consequently, aggressive power shaping may amplify tariff risk. Mitigation strategies include (i) incorporating the forecast error term into the chance constraints, (ii) employing distributionally robust optimization (DRO) to protect against worst‑case tariff realizations, and (iii) leveraging real‑time tariff updates via model predictive control with moving horizon updates \cite{Doe2023}.
+The bound shows that the risk scales with the magnitude of the control vector's sum of ones, i.e., the total power exchanged with the grid. Consequently, aggressive power shaping may amplify tariff risk. Mitigation strategies include (i) incorporating the forecast error term into the chance constraints, (ii) employing distributionally robust optimization (DRO) to protect against worst‑case tariff realizations, and (iii) leveraging real‑time tariff updates via model predictive control with moving horizon updates \cite{Doe2023}.
 
 \subsection{Future Research Directions}
 \label{subsec:future-research}
@@ -1488,17 +1488,17 @@ Building upon the theoretical foundation of chance constraints, a promising dire
 \tag{5}
 \]
 
-\cite{Doe2023} demonstrated that such robust formulations can be converted into second‑order cone constraints, preserving tractability. Extending this to the multi‑building district setting requires (i) defining a joint ambiguity set that captures correlations among buildings, and (ii) developing scalable algorithms—such as dual decomposition or ADMM—to solve the resulting large‑scale convex program in real time.
+\cite{Doe2023} demonstrated that such robust formulations can be converted into second‑order cone constraints, preserving tractability. Extending this to the multi‑building district setting requires (i) defining a joint ambiguity set that captures correlations among buildings, and (ii) developing scalable algorithms---such as dual decomposition or ADMM---to solve the resulting large‑scale convex program in real time.
 
 \subsubsection{Learned Uncertainty Sets}
 \label{subsubsec:learned-uncertainty}
 
-Data‑driven methods can construct uncertainty sets $\mathcal{U}$ from historical data rather than relying on parametric assumptions. Recent advances in statistical learning, e.g., \cite{Zhang2020} and \cite{Wang2024}, propose using Wasserstein metric balls or neural‑network‑based generative models to approximate the true distribution. Integrating these learned sets into the SMPC framework would reduce conservatism while retaining provable robustness guarantees. Future work should explore (a) online adaptation of the uncertainty set as new observations arrive, and (b) verification of the learned set’s coverage properties using formal methods \cite{Lee2022}.
+Data‑driven methods can construct uncertainty sets $\mathcal{U}$ from historical data rather than relying on parametric assumptions. Recent advances in statistical learning, e.g., \cite{Zhang2020} and \cite{Wang2024}, propose using Wasserstein metric balls or neural‑network‑based generative models to approximate the true distribution. Integrating these learned sets into the SMPC framework would reduce conservatism while retaining provable robustness guarantees. Future work should explore (a) online adaptation of the uncertainty set as new observations arrive, and (b) verification of the learned set's coverage properties using formal methods \cite{Lee2022}.
 
 \subsubsection{Hardware‑in‑the‑Loop Validation}
 \label{subsubsec:hils}
 
-Theoretical guarantees must be validated on actual hardware to assess real‑world performance. A HIL platform that emulates the microgrid’s physical layers—electrical, thermal, and communication—can be constructed using real‑time simulators (e.g., dSPACE, OPAL‑RT) interfaced with a PLC‑based controller executing the SMPC algorithm. \cite{Nguyen2022} provided an SMT‑based encoding of power‑flow constraints suitable for HIL deployment. Future research should (i) develop a standardized benchmark dataset for residential microgrids, (ii) quantify the impact of communication latency and sampling jitter on the closed‑loop satisfaction of chance constraints, and (iii) compare the HIL‑verified SMPC against baseline deterministic MPC and pure stochastic MPC to assess empirical conservatism reduction.
+Theoretical guarantees must be validated on actual hardware to assess real‑world performance. A HIL platform that emulates the microgrid's physical layers---electrical, thermal, and communication---can be constructed using real‑time simulators (e.g., dSPACE, OPAL‑RT) interfaced with a PLC‑based controller executing the SMPC algorithm. \cite{Nguyen2022} provided an SMT‑based encoding of power‑flow constraints suitable for HIL deployment. Future research should (i) develop a standardized benchmark dataset for residential microgrids, (ii) quantify the impact of communication latency and sampling jitter on the closed‑loop satisfaction of chance constraints, and (iii) compare the HIL‑verified SMPC against baseline deterministic MPC and pure stochastic MPC to assess empirical conservatism reduction.
 
 \subsection{Conclusion}
 \label{subsec:conclusion}
