@@ -1,8 +1,9 @@
 {
   "timestamp": "2026-12-05T12:25:01.460074+00:00",
   "suite_name": "vlaamse_energie_suite",
-  "title": "Vlaamse Energie & Zonnepanelen Totaalplatform",
+  "title": "Vlaamse Energie & Thuisbatterij Suite",
   "included_functions": [
+    "bereken_capaciteitstarief",
     "bereken_tvr",
     "simuleer_thuisbatterij_dag",
     "bereken_capaciteitstarief",

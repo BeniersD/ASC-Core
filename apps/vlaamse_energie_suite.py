@@ -1,8 +1,9 @@
 """
-ASC-Core Integrated Application: Vlaamse Energie & Zonnepanelen Totaalplatform
+ASC-Core Integrated Application: Vlaamse Energie & Thuisbatterij Suite
 Gegenereerd & Geverifieerd door: google/gemini-3.5-flash-lite
 """
 
+from src.bereken_capaciteitstarief import bereken_capaciteitstarief
 from src.bereken_tvr import bereken_tvr
 from src.simuleer_thuisbatterij_dag import simuleer_thuisbatterij_dag
 from src.bereken_capaciteitstarief import bereken_capaciteitstarief
