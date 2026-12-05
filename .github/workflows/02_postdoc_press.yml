@@ -3,6 +3,7 @@ name: ASC-Core Postdoc Scientific LaTeX Division
 on:
   issues:
     types: [opened, edited, reopened]
+  workflow_dispatch:
     
 permissions:
      contents: write
@@ -116,19 +117,10 @@ jobs:
           MISTRAL_API_KEY: ${{ secrets.MISTRAL_API_KEY }}
           HF_TOKEN: ${{ secrets.HF_TOKEN }}                   
         run: python factory/peer_reviewer.py "${{ github.event.issue.number }}"
-      - name: Installeer TeX Live & Compileer LaTeX naar PDF
+      - name: Installeer TeX Live & Compileer alle Papers naar PDF
         run: |
           sudo apt-get update && sudo apt-get install -y --no-install-recommends texlive-latex-base texlive-latex-recommended texlive-latex-extra texlive-science texlive-fonts-recommended
-          cd papers
-          for tex in paper_*.tex; do
-            [ -f "$tex" ] || continue
-            base="${tex%.tex}"
-            pdflatex -interaction=nonstopmode -halt-on-error "$tex" || pdflatex -interaction=nonstopmode "$tex" || true
-            bibtex "$base" || true
-            pdflatex -interaction=nonstopmode "$tex" || true
-            pdflatex -interaction=nonstopmode "$tex" || true
-          done
-          ls -lh *.pdf || echo "Waarschuwing: nog geen PDF gegenereerd"
+          python factory/compile_latex.py
 
       - name: Publiceer LaTeX (.tex) & PDF in repository
         run: |
