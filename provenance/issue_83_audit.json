@@ -1,0 +1,51 @@
+{
+  "timestamp": "2026-12-05T12:26:19.901042+00:00",
+  "task_id": "issue_83",
+  "criticality_tier": "S2",
+  "spec_file": "specs/issue_83.json",
+  "spec_hash": "37ee901c5c983c51d854dc4393f1c03170a65d43a732e192c6046102503d6984",
+  "release_decision": "REJECTED",
+  "quality_gate": {},
+  "attempts": [
+    {
+      "poging": 1,
+      "model": "google/gemini-3.5-flash-lite",
+      "code_hash": "1f0232eed3e9e182d4a53b82be8e8239ae6ffe752daf59c104f4bbd76df9e7f2",
+      "verificatie_status": "fail",
+      "devsecops_checks": {
+        "bandit_security": "PASS",
+        "ruff_quality": "FAIL",
+        "mypy_types": "PASS",
+        "max_loop_depth": 0
+      },
+      "details": "Code Quality / Complexity probleem (Ruff): B905 `zip()` without an explicit `strict=` parameter\n  --> /tmp/tmpo5rvocfc.py:39:61\n   |\n37 |     z3_schedule_verified = verify_schedule_with_z3(schedule)\n38 |\n39 |     energie_besparing = sum(float(p) * float(s) for p, s in zip(prices, solar)) if prices and solar else 0.0\n   |                                                             ^^^^^^^^^^^^^^^^^^\n40 |     smpc_bonus = float(energie_besparing) * max(1, aantal_werknemers) * 0.05\n   |\nhelp: Add explicit value for parameter `strict=`\n   |\n38 |\n   -     energie_besparing = sum(float(p) * float(s) for p, s in zip(prices, solar)) if prices and solar else 0.0\n39 +     energie_besparing = sum(float(p) * float(s) for p, s in zip(prices, solar, strict=False)) if prices and solar else 0.0\n40 |     smpc_bonus = float(energie_besparing) * max(1, aantal_werknemers) * 0.05\n   |\nnote: This is an unsafe fix and may change runtime behavior\n\nFound 1 error.\n1 unsafe fix available with `--fix --unsafe-fixes`."
+    },
+    {
+      "poging": 2,
+      "model": "google/gemini-3.5-flash-lite",
+      "code_hash": "a33b33510ae190e66c3f0ddfcb8cd5791ef32670684696eb004e371958d25f15",
+      "verificatie_status": "fail",
+      "devsecops_checks": {
+        "bandit_security": "PASS",
+        "ruff_quality": "PASS",
+        "mypy_types": "FAIL",
+        "max_loop_depth": 0
+      },
+      "details": "Static Type fout (Mypy): /tmp/tmp055kpv8t.py:42: error: Missing positional arguments \"max_power_kw\", \"eta\", \"peak_limit_kw\" in call to \"compute_optimal_schedule\"  [call-arg]\n/tmp/tmp055kpv8t.py:43: error: Missing positional arguments \"capacity_kwh\", \"max_power_kw\", \"eta\", \"peak_limit_kw\" in call to \"verify_schedule_with_z3\"  [call-arg]\nFound 2 errors in 1 file (checked 1 source file)"
+    },
+    {
+      "poging": 3,
+      "model": "google/gemini-3.5-flash-lite",
+      "code_hash": "44b1977eb1ce6e6da7f1dbeafffab1b68520f9d2394b18de7d3db3f805350d06",
+      "verificatie_status": "fail",
+      "devsecops_checks": {
+        "bandit_security": "PASS",
+        "ruff_quality": "PASS",
+        "mypy_types": "FAIL",
+        "max_loop_depth": 0
+      },
+      "details": "Static Type fout (Mypy): /tmp/tmpcatnm01u.py:32: error: Too many arguments for \"bereken_belastbaar_loon\"  [call-arg]\n/tmp/tmpcatnm01u.py:42: error: Unexpected keyword argument \"solar\" for \"compute_optimal_schedule\"  [call-arg]\n/tmp/tmpcatnm01u.py:42: note: \"compute_optimal_schedule\" defined in \"src.compute_optimal_schedule\"\n/tmp/tmpcatnm01u.py:51: error: Unexpected keyword argument \"prices\" for \"verify_schedule_with_z3\"  [call-arg]\n/tmp/tmpcatnm01u.py:51: note: \"verify_schedule_with_z3\" defined in \"src.verify_schedule_with_z3\"\n/tmp/tmpcatnm01u.py:51: error: Unexpected keyword argument \"solar\" for \"verify_schedule_with_z3\"  [call-arg]\nFound 4 errors in 1 file (checked 1 source file)"
+    }
+  ],
+  "record_hash": "5bd78caaa1199d8e0d264cf4752962c887ef3f1d194500b10d0911d9eb00b345"
+}
