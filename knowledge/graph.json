@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-05T00:18:23.668419+00:00",
+  "updated_at": "2026-12-05T00:18:59.269252+00:00",
   "software_modules": [
     {
       "function_name": "bereken_btw",
@@ -142,6 +142,13 @@
       "record_hash": "9c3c071a7933e835331da04e718b33cdd67dd698d370441abe23f67a078c562a"
     },
     {
+      "function_name": "verify_battery_invariants",
+      "goal": "Valideert wiskundige en fysieke invarianten (SOC-grenzen [0, 100%], maximale omvormervermogens, gelijktijdigheid van laden/ontladen = 0) van een batterijschema met behulp van de Z3 SMT solver. Input: schedule (List[Dict[str, float]]) en battery_spec (Dict[str, float]). Output: bool.",
+      "big_o": "O(N)",
+      "mutation_score_pct": 44.4,
+      "record_hash": "3aa9cd863eb84a5a4cb9669aa70f08e80b7aeb59f5a4520d6817c6bbcd7a2644"
+    },
+    {
       "function_name": "task_001",
       "goal": "Schrijf een Python functie 'veilige_deling(a: float, b: float) -> float' die a deelt door b. Als b gelijk is aan 0, moet de functie 0.0 teruggeven in plaats van een crash.",
       "big_o": "O(1)",
@@ -233,5 +240,5 @@
       "title": "Formal Verification and Stochastic Model Predictive Control for Residential Multi-Energy Microgrids under Capacity Tariffs"
     }
   ],
-  "knowledge_hash": "ea518e6b06b62aa3adf63b6452c3f56a51598bbccd771899257bba6d0f8a2433"
+  "knowledge_hash": "1e20f56e2fc07a6f55abc44e3edaeceaab6b5faf270110472320acdd30861bb0"
 }

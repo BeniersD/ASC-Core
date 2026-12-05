@@ -27,6 +27,7 @@ from src.compute_optimal_schedule import compute_optimal_schedule
 from src.simulate_peak_shaving import simulate_peak_shaving
 from src.verify_schedule_with_z3 import verify_schedule_with_z3
 from src.bereken_veilige_offerte import bereken_veilige_offerte
+from src.verify_battery_invariants import verify_battery_invariants
 
 app = FastAPI(
     title="ASC-Core Autonomous Software Company API",
@@ -36,7 +37,7 @@ app = FastAPI(
 
 @app.get("/health")
 def health_check():
-    return {"status": "healthy", "active_endpoints": 20}
+    return {"status": "healthy", "active_endpoints": 21}
 
 
 @app.post("/api/v1/bereken_btw", summary="bereken_btw")
@@ -216,6 +217,15 @@ def endpoint_bereken_veilige_offerte(payload: dict = Body(...)):
     try:
         res = bereken_veilige_offerte(**payload)
         return {"status": "ok", "function": "bereken_veilige_offerte", "result": res}
+    except Exception as e:
+        raise HTTPException(status_code=400, detail=str(e))
+
+@app.post("/api/v1/verify_battery_invariants", summary="verify_battery_invariants")
+def endpoint_verify_battery_invariants(payload: dict = Body(...)):
+    """Valideert wiskundige en fysieke invarianten (SOC-grenzen [0, 100%], maximale omvormervermogens, gelijktijdigheid van laden/ontladen = 0) van een batterijschema met behulp van de Z3 SMT solver. Input: schedule (List[Dict[str, float]]) en battery_spec (Dict[str, float]). Output: bool."""
+    try:
+        res = verify_battery_invariants(**payload)
+        return {"status": "ok", "function": "verify_battery_invariants", "result": res}
     except Exception as e:
         raise HTTPException(status_code=400, detail=str(e))
 
