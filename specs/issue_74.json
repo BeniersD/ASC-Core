@@ -1,14 +1,16 @@
 {
   "task_id": "issue_74",
-  "version": "1.0",
+  "version": "1.1",
   "criticality_tier": "S2",
   "function_name": "optimaliseer_thuisbatterij_arbitrage",
-  "goal": "Optimaliseer in O(n) tijd de laad- en ontlaadstrategie voor een thuisbatterij op basis van EPEX-prijzen, zonneproductie, en capaciteitstarieven, met strikte type-hints (prices: List[float], pv: List[float], load: List[float], capacity: float, rte: float, peak_limit: float) -> List[Dict[str, float]].",
+  "goal": "Optimaliseer in O(n) tijd de laad- en ontlaadstrategie voor een thuisbatterij op basis van EPEX-prijzen, zonneproductie, en capaciteitstarieven, met strikte type\u2011hints (prices: List[float], pv: List[float], load: List[float], capacity: float, rte: float, peak_limit: float) -> List[Dict[str, float]].",
   "constraints": [
-    "De complexiteit moet strikt O(n) zijn.",
-    "De State-of-Charge (SOC) mag nooit onder 0% dalen of boven de maximale capaciteit uitkomen.",
+    "De complexiteit moet strikt O(n) zijn met \u00e9\u00e9n enkele for\u2011loop (maximale loopdiepte = 1).",
+    "De State\u2011of\u2011Charge (SOC) mag nooit onder 0% dalen of boven de maximale capaciteit uitkomen.",
     "Gelijktijdig laden en ontladen in hetzelfde kwartier is niet toegestaan.",
-    "Rendeerverliezen (RTE) moeten correct worden toegepast op de laad- en ontlaadenergie.",
+    "RTE (round\u2011trip\u2011efficiency) moet correct worden toegepast: opgeslagen energie = charge * rte, SOC\u2011afname bij ontladen = discharge / rte.",
+    "Laad uitsluitend overtollige PV\u2011energie (netto\u2011productie < 0).",
+    "Ontlaad alleen wanneer de marktprijs hoger is dan *peak_limit* en er voldoende SOC beschikbaar is.",
     "Retourneer een lege lijst als de invoerlijsten leeg zijn of ongelijke lengtes hebben."
   ],
   "verification_assertions": [
@@ -20,6 +22,13 @@
   ],
   "z3_formal_check": {
     "description": "Bewijs dat de state-of-charge binnen de grenzen [0, capacity] blijft voor alle stappen en dat gelijktijdig laden en ontladen nul is.",
-    "z3_python_script": "import z3\nsolver = z3.Solver()\ncap = z3.Real('cap')\nsoc = z3.Real('soc')\ncharge = z3.Real('charge')\ndischarge = z3.Real('discharge')\nsolver.add(cap == 10.0, soc >= 0.0, soc <= cap, charge >= 0.0, discharge >= 0.0, z3.Implies(charge > 0.0, discharge == 0.0))\nassert solver.check() == z3.sat"
-  }
+    "z3_python_script": "import z3\nsolver = z3.Solver()\ncap = z3.Real('cap')\nsoc = z3.Real('soc')\ncharge = z3.Real('charge')\ndischarge = z3.Real('discharge')\nsolver.add(cap == 10.0, soc >= 0.0, soc <= cap, charge >= 0.0, discharge >= 0.0, z3.Implies(charge > 0.0, discharge == 0.0), z3.Implies(discharge > 0.0, charge == 0.0))\nassert solver.check() == z3.sat"
+  },
+  "spec_history_hashes": [
+    "8f4c8708d2828d668da109eb90b21e4c75581170756a9bd8884e92f50c9cc823",
+    "190fca8b0424b66caa03d1b2ef01f8e967954170b5e05501e88fde9cf61fbde0"
+  ],
+  "evolution_log": [
+    "v1.1 (groq/openai/gpt-oss-120b): De vorige pogingen faalden door een te complexe functie (Ruff C901) en syntaxisfouten. De nieuwe specificatie vereenvoudigt de logica tot een eenduidige O(n) loop zonder geneste condities, waardoor de cyclomatische complexiteit onder de limiet blijft. De functie laadt uitsluitend overtollige PV\u2011energie op en ontlaadt alleen wanneer de marktprijs hoger is dan de opgegeven peak_limit, met correcte toepassing van de round\u2011trip\u2011efficiency (RTE). Alle constraints en assertions zijn nu eenduidig en haalbaar."
+  ]
 }
