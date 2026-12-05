@@ -1,0 +1,48 @@
+name: ASC-Core 09 - Autonomous Organizational Evolution (COO)
+
+on:
+  schedule:
+    - cron: '0 4 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  issues: write
+  models: read
+
+jobs:
+  evolve-organization:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+      OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      MISTRAL_API_KEY: ${{ secrets.MISTRAL_API_KEY }}
+      HF_TOKEN: ${{ secrets.HF_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Installeer AI SDK's
+        run: pip install groq google-genai anthropic openrouter
+
+      - name: Analyseer Bedrijfsprestaties & Evolueer Rollen/Configuratie
+        run: python factory/org_evolver.py
+
+      - name: Sla Nieuwe Organisatiestructuur op
+        run: |
+          git config --global user.name "ASC-Core Autonomous COO"
+          git config --global user.email "asc-coo@https://github.com"
+          if [[ -n $(git status --porcelain) ]]; then
+            git add org/
+            git commit -m "ASC-Core COO: Organisatie & Rollen geëvolueerd [skip ci]" || echo "Niets te committen"
+            git pull --rebase origin main || true
+            git push
+          fi
