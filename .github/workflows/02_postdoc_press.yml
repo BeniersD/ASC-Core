@@ -131,3 +131,27 @@ jobs:
           git push
           gh issue comment "${{ github.event.issue.number }}" --body "### 📚 ASC-Core Academic Press: Postdoc Manuscript Gepubliceerd\n\n* **LaTeX Broncode:** \`papers/paper_${{ github.event.issue.number }}.tex\`\n* **Gecompileerde PDF:** \`papers/paper_${{ github.event.issue.number }}.pdf\`\n* **BibTeX Referenties:** \`papers/references.bib\`"
           gh issue close "${{ github.event.issue.number }}"
+
+  # 4. Handmatige Hercompilatie van bestaande .tex bestanden naar PDF
+  recompile-existing-pdfs:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Compileer bestaande LaTeX bestanden naar PDF
+        run: |
+          sudo apt-get update && sudo apt-get install -y --no-install-recommends texlive-latex-base texlive-latex-recommended texlive-latex-extra texlive-science texlive-fonts-recommended
+          python factory/compile_latex.py
+      - name: Sla gecompileerde PDF's op
+        run: |
+          git config --global user.name "ASC-Core Academic Press"
+          git config --global user.email "asc-press@https://github.com"
+          git add -A papers/
+          git commit -m "ASC-Core Academic Press: PDF's gecompileerd [skip ci]" || echo "Niets te committen"
+          git pull --rebase origin main || true
+          git push
