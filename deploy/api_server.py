@@ -30,6 +30,7 @@ from src.bereken_optimale_arbitrage import bereken_optimale_arbitrage
 from src.enforce_peak_constraints import enforce_peak_constraints
 from src.bereken_veilige_offerte import bereken_veilige_offerte
 from src.verify_battery_invariants import verify_battery_invariants
+from src.optimaliseer_thuisbatterij_arbitrage_snake import optimaliseer_thuisbatterij_arbitrage_snake
 from src.bereken_thuisbatterij_piekafvlakking import bereken_thuisbatterij_piekafvlakking
 from src.optimaliseer_thuisbatterij_arbitrage import optimaliseer_thuisbatterij_arbitrage
 from src.bereken_thuisbatterij_piekafvlakking import bereken_thuisbatterij_piekafvlakking
@@ -42,7 +43,7 @@ app = FastAPI(
 
 @app.get("/health")
 def health_check():
-    return {"status": "healthy", "active_endpoints": 26}
+    return {"status": "healthy", "active_endpoints": 27}
 
 
 @app.post("/api/v1/bereken_btw", summary="bereken_btw")
@@ -249,6 +250,15 @@ def endpoint_verify_battery_invariants(payload: dict = Body(...)):
     try:
         res = verify_battery_invariants(**payload)
         return {"status": "ok", "function": "verify_battery_invariants", "result": res}
+    except Exception as e:
+        raise HTTPException(status_code=400, detail=str(e))
+
+@app.post("/api/v1/optimaliseer_thuisbatterij_arbitrage_snake", summary="optimaliseer_thuisbatterij_arbitrage_snake")
+def endpoint_optimaliseer_thuisbatterij_arbitrage_snake(payload: dict = Body(...)):
+    """Implementeer een vereenvoudigd O(n) algoritme (met cyclomatic complexity <= 10) dat voor elke 15-minuut interval de optimale laad- en ontlaadvermogens (kW) berekent."""
+    try:
+        res = optimaliseer_thuisbatterij_arbitrage_snake(**payload)
+        return {"status": "ok", "function": "optimaliseer_thuisbatterij_arbitrage_snake", "result": res}
     except Exception as e:
         raise HTTPException(status_code=400, detail=str(e))
 

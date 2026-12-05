@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-05T12:24:26.087456+00:00",
+  "updated_at": "2026-12-05T12:24:48.917795+00:00",
   "software_modules": [
     {
       "function_name": "bereken_btw",
@@ -163,6 +163,13 @@
       "record_hash": "3aa9cd863eb84a5a4cb9669aa70f08e80b7aeb59f5a4520d6817c6bbcd7a2644"
     },
     {
+      "function_name": "optimaliseer_thuisbatterij_arbitrage_snake",
+      "goal": "Implementeer een vereenvoudigd O(n) algoritme (met cyclomatic complexity <= 10) dat voor elke 15-minuut interval de optimale laad- en ontlaadvermogens (kW) berekent.",
+      "big_o": "O(n)",
+      "mutation_score_pct": 37.5,
+      "record_hash": "3dceff50eab22884f11e76bb4293be690b9858cdf86134f97b506d58afeb1af7"
+    },
+    {
       "function_name": "bereken_thuisbatterij_piekafvlakking",
       "goal": "Berekent de vereenvoudigde gepersonaliseerde piekafvlakking van een thuisbatterij op basis van een kwartierprofiel en een target piek, met type-hints (net_load_profile: List[float], max_capacity_kwh: float, max_power_kw: float, target_peak_kw: float) -> Tuple[float, List[float]].",
       "big_o": "O(n)",
@@ -299,5 +306,5 @@
       "title": "Formal Verification and Stochastic Model Predictive Control for Residential Multi-Energy Microgrids under Capacity Tariffs"
     }
   ],
-  "knowledge_hash": "b2827a11c00d87476afc0859df280f92d32db211c7255b2f6a33f96ca1b73a51"
+  "knowledge_hash": "7d3ac82795e7b01175ae97aabed34b59635a02d6e8a6aebd52aa3d3c6ec17123"
 }
