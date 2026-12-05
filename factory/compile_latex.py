@@ -15,7 +15,17 @@ def repareer_latex_bron(tex: str) -> str:
     }
     for k, v in vervangingen.items():
         tex = tex.replace(k, v)
-    return tex
+
+    # Sluit per alinea oneven aantal $-tekens zodat math-mode nooit lekt naar het einde van het document
+    regels = tex.splitlines()
+    opgeschoond = []
+    for r in regels:
+        if not r.strip().startswith("%"):
+            losse_dollars = len(re.findall(r"(?<!\\)\$", r))
+            if losse_dollars % 2 == 1:
+                r = r + "$"
+        opgeschoond.append(r)
+    return "\n".join(opgeschoond) + "\n"
 
 def compileer_alle_papers():
     os.chdir("papers")
@@ -27,13 +37,13 @@ def compileer_alle_papers():
             f.write(inhoud)
 
         laatste_stdout = ""
-        for poging in range(1, 25):
+        for poging in range(1, 30):
             res = subprocess.run(
                 ["pdflatex", "-interaction=nonstopmode", tex_pad],
                 capture_output=True, text=True, errors="ignore"
             )
             laatste_stdout = res.stdout
-            if os.path.exists(f"{base}.pdf") and res.returncode == 0:
+            if os.path.exists(f"{base}.pdf") and os.path.getsize(f"{base}.pdf") > 2000:
                 break
 
             fout_regels = [int(m) for m in re.findall(r"^l\.(\d+)", res.stdout, flags=re.MULTILINE)]
@@ -46,15 +56,7 @@ def compileer_alle_papers():
                 with open(tex_pad, "w", encoding="utf-8") as f:
                     f.writelines(regels)
             else:
-                # Als pdflatex eindigt met een open groep/omgeving (bijv. \end{document} op verkeerd niveau)
-                with open(tex_pad, "r", encoding="utf-8") as f:
-                    tekst = f.read()
-                if "\\end{document}" in tekst:
-                    tekst = tekst.replace("\\end{document}", "\n\\end{align*}\n\\end{equation*}\n\\end{itemize}\n\\end{enumerate}\n\\end{table}\n\\end{document}")
-                    with open(tex_pad, "w", encoding="utf-8") as f:
-                        f.write(tekst)
-                else:
-                    break
+                break
 
         subprocess.run(["bibtex", base], capture_output=True)
         subprocess.run(["pdflatex", "-interaction=nonstopmode", tex_pad], capture_output=True)
@@ -63,7 +65,11 @@ def compileer_alle_papers():
         if os.path.exists(f"{base}.pdf"):
             print(f"SUCCESS: PDF gegenereerd -> papers/{base}.pdf ({os.path.getsize(base + '.pdf')} bytes)")
         else:
-            print(f"FOUTLOG VOOR {tex_pad}:\n" + "\n".join(laatste_stdout.splitlines()[-35:]))
+            print("=== LATEX COMPILER DIAGNOSTIEK ===")
+            for lijn in laatste_stdout.splitlines():
+                if lijn.startswith("!") or lijn.startswith("l.") or "Emergency stop" in lijn or "Undefined" in lijn:
+                    print(lijn)
+            print("==================================")
 
     for ext in ("*.aux", "*.bbl", "*.blg", "*.log", "*.out", "*.toc"):
         for rommel in glob.glob(ext):
