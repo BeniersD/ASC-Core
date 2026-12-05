@@ -1,0 +1,45 @@
+{
+  "timestamp": "2026-12-05T11:57:41.445362+00:00",
+  "task_id": "issue_74",
+  "criticality_tier": "S2",
+  "spec_file": "specs/issue_74.json",
+  "spec_hash": "a36fd40beaf9d7a9c346bfd3589a52fdc1945113966f9de41eeb4f2d4ba02e8a",
+  "release_decision": "ADMITTED",
+  "quality_gate": {
+    "bandit_security": "PASS",
+    "ruff_quality": "PASS",
+    "mypy_types": "PASS",
+    "max_loop_depth": 1,
+    "execution_ms": 1.57,
+    "peak_memory_kb": 28.11,
+    "sonarqube_rating": "A",
+    "time_complexity": "O(n)",
+    "space_complexity": "O(n)",
+    "code_review": "Geen optimalisatie nodig, algoritme is optimaal in O(n) tijd en O(n) ruimte voor het resultaat. (Big-O: O(n) tijd / O(n) ruimte, door google/gemini-3.5-flash-lite)",
+    "mutation_score_pct": 0.0,
+    "mutants_killed": "0/8",
+    "chaos_qa_timestamp": "2026-12-05T11:57:41.816705+00:00"
+  },
+  "attempts": [
+    {
+      "poging": 1,
+      "model": "groq/qwen/qwen3.8-27b",
+      "code_hash": "cde7a0ad58fb184cf7c126cc9ab6c2aca88465abc79d99fc005766ad8ec60851",
+      "verificatie_status": "pass",
+      "devsecops_checks": {
+        "bandit_security": "PASS",
+        "ruff_quality": "PASS",
+        "mypy_types": "PASS",
+        "max_loop_depth": 1,
+        "execution_ms": 1.57,
+        "peak_memory_kb": 28.11,
+        "sonarqube_rating": "A",
+        "time_complexity": "O(n)",
+        "space_complexity": "O(n)",
+        "code_review": "Geen optimalisatie nodig, algoritme is optimaal in O(n) tijd en O(n) ruimte voor het resultaat. (Big-O: O(n) tijd / O(n) ruimte, door google/gemini-3.5-flash-lite)"
+      },
+      "details": "Tier S2 + DevSecOps & Big-O (O(n)) geslaagd in 1.57 ms (Rating A)."
+    }
+  ],
+  "record_hash": "3f9d991147cdc1acb625a7a1610d32fbb3829d609b41dc91e4b4d3655e15e999"
+}
