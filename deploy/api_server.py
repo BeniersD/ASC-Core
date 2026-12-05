@@ -31,6 +31,7 @@ from src.enforce_peak_constraints import enforce_peak_constraints
 from src.bereken_veilige_offerte import bereken_veilige_offerte
 from src.verify_battery_invariants import verify_battery_invariants
 from src.bereken_thuisbatterij_piekafvlakking import bereken_thuisbatterij_piekafvlakking
+from src.optimaliseer_thuisbatterij_arbitrage import optimaliseer_thuisbatterij_arbitrage
 
 app = FastAPI(
     title="ASC-Core Autonomous Software Company API",
@@ -40,7 +41,7 @@ app = FastAPI(
 
 @app.get("/health")
 def health_check():
-    return {"status": "healthy", "active_endpoints": 24}
+    return {"status": "healthy", "active_endpoints": 25}
 
 
 @app.post("/api/v1/bereken_btw", summary="bereken_btw")
@@ -256,6 +257,15 @@ def endpoint_bereken_thuisbatterij_piekafvlakking(payload: dict = Body(...)):
     try:
         res = bereken_thuisbatterij_piekafvlakking(**payload)
         return {"status": "ok", "function": "bereken_thuisbatterij_piekafvlakking", "result": res}
+    except Exception as e:
+        raise HTTPException(status_code=400, detail=str(e))
+
+@app.post("/api/v1/optimaliseer_thuisbatterij_arbitrage", summary="optimaliseer_thuisbatterij_arbitrage")
+def endpoint_optimaliseer_thuisbatterij_arbitrage(payload: dict = Body(...)):
+    """Optimaliseer in O(n) tijd de laad- en ontlaadstrategie voor een thuisbatterij op basis van EPEX-prijzen, zonneproductie, en capaciteitstarieven, met strikte type‑hints (prices: List[float], pv: List[float], load: List[float], capacity: float, rte: float, peak_limit: float) -> List[Dict[str, float]]."""
+    try:
+        res = optimaliseer_thuisbatterij_arbitrage(**payload)
+        return {"status": "ok", "function": "optimaliseer_thuisbatterij_arbitrage", "result": res}
     except Exception as e:
         raise HTTPException(status_code=400, detail=str(e))
 

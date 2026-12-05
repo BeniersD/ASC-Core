@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-05T11:57:26.112482+00:00",
+  "updated_at": "2026-12-05T11:58:28.893690+00:00",
   "software_modules": [
     {
       "function_name": "bereken_btw",
@@ -170,6 +170,13 @@
       "record_hash": "3119555090276016d5d42ebc64eb06aa19ccca94f40c00156ff81f37fe12530c"
     },
     {
+      "function_name": "optimaliseer_thuisbatterij_arbitrage",
+      "goal": "Optimaliseer in O(n) tijd de laad- en ontlaadstrategie voor een thuisbatterij op basis van EPEX-prijzen, zonneproductie, en capaciteitstarieven, met strikte type\u2011hints (prices: List[float], pv: List[float], load: List[float], capacity: float, rte: float, peak_limit: float) -> List[Dict[str, float]].",
+      "big_o": "O(n)",
+      "mutation_score_pct": 0.0,
+      "record_hash": "3f9d991147cdc1acb625a7a1610d32fbb3829d609b41dc91e4b4d3655e15e999"
+    },
+    {
       "function_name": "task_001",
       "goal": "Schrijf een Python functie 'veilige_deling(a: float, b: float) -> float' die a deelt door b. Als b gelijk is aan 0, moet de functie 0.0 teruggeven in plaats van een crash.",
       "big_o": "O(1)",
@@ -190,14 +197,16 @@
     },
     {
       "suite_name": "belgische_hr_suite",
-      "title": "Belgische HR & Loonadministratie Suite",
+      "title": "Belgische HR en Payroll Suite",
       "included_functions": [
+        "bereken_btw",
         "valideer_rijksregisternummer",
         "bereken_belastbaar_loon",
         "bereken_vakantiegeld",
         "bereken_fietsvergoeding",
         "bereken_maaltijdcheques",
-        "bereken_overuren_toeslag"
+        "bereken_overuren_toeslag",
+        "valideer_iban"
       ]
     },
     {
@@ -236,13 +245,7 @@
         "bereken_tvr",
         "simuleer_thuisbatterij_dag",
         "bereken_capaciteitstarief",
-        "valideer_ean_code",
-        "bereken_mijnverbouwpremie_warmtepomp",
-        "optimize_microgrid_smpc",
-        "simulate_peak_shaving",
-        "bereken_optimale_arbitrage",
-        "enforce_peak_constraints",
-        "bereken_thuisbatterij_piekafvlakking"
+        "bereken_mijnverbouwpremie_warmtepomp"
       ]
     },
     {
@@ -267,5 +270,5 @@
       "title": "Formal Verification and Stochastic Model Predictive Control for Residential Multi-Energy Microgrids under Capacity Tariffs"
     }
   ],
-  "knowledge_hash": "fa5ee6e5d2f48355d9cc2167c35ec8d0d0f88d57888d3afc9515e7a0cfa18ad9"
+  "knowledge_hash": "920f799f970903766911a85bff2f6206f94d743e95b23dd8f7cb5d1d0a175cae"
 }
