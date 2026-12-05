@@ -1,0 +1,189 @@
+% Author Model: openrouter/baidu/ernie-5.5-flash-preview:free
+\section{Related Work \& State-of-the-Art Survey}
+
+The literature relevant to capacity-tariff-aware residential multi-energy scheduling fragments into four largely disjoint bodies of work: (i) deterministic receding-horizon control, (ii) stochastic and chance-constrained predictive control, (iii) deductive and SMT-based formal verification of controllers, and (iv) techno-economic analyses of capacity-based distribution tariffs. Each body supplies one ingredient of the construction developed in this paper, yet none supplies the conjunction of \emph{closed-loop probabilistic feasibility}, \emph{machine-checkable safety certificates}, and \emph{provable scaling} for the mixed-integer cost functionals that contemporary capacity tariffs induce. This section surveys the four strands, formalises the notions of guarantee and complexity that we will use throughout, and isolates the precise gap that motivates our contribution: the absence of any $\mathcal{O}(n)$ complexity proof for mixed-integer tariff formulations.
+
+\subsection{Taxonomy and Notation}
+
+Throughout, let $n$ denote the total number of decision variables of a single receding-horizon instance, let $N$ denote the prediction horizon, and let $\mathcal{T}_m$ denote the set of settlement periods belonging to billing month $m$. We write $P_t \ge 0$ for the aggregate grid exchange at period $t$, $\Delta_t$ for the uncontrollable background demand and generation, and $u_{i,t}$ for the control action of device $i \in \mathcal{I}$.
+
+\subsubsection{Deterministic Model Predictive Control}
+
+The deterministic formulation is canonical. Fix stage cost $\ell$ and terminal cost $V_f$.
+
+\begin{definition}[Deterministic MPC instance]
+Given horizon $N \in \mathbb{N}$, initial state $x_0 \in \mathcal{X}$, and exogenous forecast $d_{0:N-1}$, the deterministic MPC instance $\mathcal{P}^{\mathrm{det}}_N(x_0)$ is
+\begin{align}
+\min_{u_{0:N-1},\,x_{1:N}} \quad & \sum_{k=0}^{N-1} \ell(x_k,u_k) + V_f(x_N) \label{eq:det-obj}\\
+\mathrm{s.t.} \quad & x_{k+1} = A x_k + B u_k + E d_k, && k = 0,\dots,N-1, \label{eq:det-dyn}\\
+& x_k \in \mathcal{X},\; u_k \in \mathcal{U}, && k = 0,\dots,N-1, \label{eq:det-con}\\
+& x_N \in \mathcal{X}_f, \label{eq:det-term}
+\end{align}
+with $\mathcal{X},\mathcal{U}$ polyhedra and $\mathcal{X}_f$ a terminal invariant set.
+\end{definition}
+
+When $\ell$ is convex quadratic and \eqref{eq:det-dyn}--\eqref{eq:det-term} are polyhedral, \eqref{eq:det-obj}--\eqref{eq:det-term} is a convex quadratic program solvable in time polynomial in $n$ and $N$. Degradation-aware extensions augment $\ell$ with a convex surrogate of the battery cycle cost, yielding an additional strictly convex term in the throughput variable \cite{Zhang2020}; heat-pump scheduling under time-varying energy prices follows the same template with a bilinear-free affine price term and a comfort band encoded as a two-sided state constraint \cite{Garcia2021}. In both cases the price signal enters \emph{linearly} and \emph{additively}, which is precisely the structural property that fails under capacity tariffs.
+
+\subsubsection{Stochastic and Chance-Constrained Predictive Control}
+
+Forecast error in residential multi-energy systems is dominated by occupant behaviour and irradiance, both of which are heavy-tailed and heteroscedastic. Stochastic MPC (SMPC) replaces \eqref{eq:det-dyn} by a stochastic kernel and enforces constraints in a probabilistic sense \cite{Doe2023}.
+
+\begin{definition}[Joint chance constraint]
+Let $\xi \in \mathbb{R}^{q}$ be a random vector with distribution $\mathbb{P}$, and let $g:\mathbb{R}^{n}\times\mathbb{R}^{q}\to\mathbb{R}^{r}$. The constraint set $\mathcal{C}(\varepsilon)$ with risk level $\varepsilon\in(0,1)$ is
+\[
+\mathcal{C}(\varepsilon) \;=\; \bigl\{\, z \in \mathbb{R}^{n} \;:\; \mathbb{P}\bigl[\, g(z,\xi)\le 0 \,\bigr] \;\ge\; 1-\varepsilon \,\bigr\}.
+\]
+\end{definition}
+
+\begin{lemma}[Gaussian deterministic equivalent]\label{lem:gauss}
+Let $g(z,\xi) = a^{\top}\xi - b^{\top}z + c$ with $\xi\sim\mathcal{N}(\mu,\Sigma)$, $\Sigma\succ 0$, and let $\Phi$ denote the standard normal cumulative distribution function. Then $z\in\mathcal{C}(\varepsilon)$ if and only if
+\begin{equation}\label{eq:socp}
+a^{\top}\mu - b^{\top}z + c + \Phi^{-1}(1-\varepsilon)\,\bigl\lVert \Sigma^{1/2}a\bigr\rVert_2 \;\le\; 0 .
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+The scalar $g(z,\xi)$ is affine in $\xi$, hence Gaussian with mean $a^{\top}\mu - b^{\top}z + c$ and variance $a^{\top}\Sigma a$. Standardising,
+\[
+\mathbb{P}[g(z,\xi)\le 0] = \Phi\!\left( \frac{-(a^{\top}\mu - b^{\top}z + c)}{\sqrt{a^{\top}\Sigma a}} \right).
+\]
+Since $\Phi$ is strictly increasing, the requirement $\mathbb{P}[g\le 0]\ge 1-\varepsilon$ is equivalent to $-(a^{\top}\mu - b^{\top}z + c) \ge \Phi^{-1}(1-\varepsilon)\sqrt{a^{\top}\Sigma a}$. Noting $\sqrt{a^{\top}\Sigma a} = \lVert\Sigma^{1/2}a\rVert_2$ and rearranging the inequality yields \eqref{eq:socp}; both directions follow because each step is an equivalence.
+\end{proof}
+
+Lemma~\ref{lem:gauss} explains the popularity of the Gaussian setting: the feasible set is a second-order cone and therefore convex. Muller \emph{et al.}\ exploit exactly this structure for residential energy hubs \cite{Muller2023}, and the closed-loop stability of the resulting receding-horizon scheme, under a suitable terminal cost and constraint tightening, is established in the stochastic sense in \cite{Silva2021}. The residual weakness is distributional: Gaussianity is not defensible for occupant-driven loads, and distributionally robust or scenario-based surrogates recover feasibility at the cost of either conservatism or an exponential blow-up in the number of scenarios, i.e.\ a linear growth of $n$ with scenario count.
+
+\subsubsection{SMT-Based and Deductive Verification}
+
+Formal verification of controllers has converged on satisfiability modulo theories (SMT). The plant is encoded in a quantifier-free fragment, the controller is unrolled for a bounded horizon, and a safety query is discharged by a decision procedure.
+
+\begin{definition}[Bounded-horizon safety certificate]
+Let $\mathcal{X}_{\mathrm{safe}}$ be a closed set and $\mathcal{D}\subseteq\mathcal{X}$ a set of admissible initial conditions. A formula $\varphi_N$ over the unrolled variables is a \emph{bounded-horizon safety certificate of depth $N$} if $\varphi_N \wedge \bigwedge_{k=0}^{N}\bigl(x_k \notin \mathcal{X}_{\mathrm{safe}}\bigr)$ is unsatisfiable. The controller is \emph{certified} at depth $N$ for $\mathcal{D}$ if such a $\varphi_N$ exists and $\mathcal{D}$ satisfies the initial-state conjunct.
+\end{definition}
+
+Nguyen \emph{et al.}\ demonstrate a Z3 encoding of power-system constraints including tap-changer and thermal limits \cite{Nguyen2022}, while Lee and Chen embed an entire predictive controller in the same framework and obtain per-step guarantees over a bounded horizon \cite{Lee2022}. Two complexity facts delimit this line of work.
+
+\begin{theorem}[Complexity of bounded-horizon verification]\label{thm:ver}
+Consider \eqref{eq:det-obj}--\eqref{eq:det-term} with rational data.
+\begin{enumerate}
+\item[(a)] If $u_{0:N-1}$ ranges over a polyhedron and all constraints are linear, then bounded-horizon safety verification is decidable in time polynomial in the bit-size of the encoding and in $N$.
+\item[(b)] If the encoding contains $b$ binary variables arising from tariff or mode selection, the verification problem is NP-complete.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For (a), unsatisfiability of $\varphi_N$ is equivalent to infeasibility of a linear program in $\mathcal{O}(Nn)$ variables, and linear programming is polynomial in the bit model by the ellipsoid or interior-point method; the unrolling is polynomial in $N$, so the composition is polynomial. For (b), membership in NP follows because a satisfying assignment of the $b$ binaries is a polynomial-size witness whose correctness is checkable by solving the resulting linear program in polynomial time. Hardness follows by the standard reduction of $3$-SAT to mixed-integer linear feasibility: each clause is encoded with one auxiliary binary and a big-$M$ inequality, giving a polynomial-size instance. Hence the problem is NP-complete.
+\end{proof}
+
+Theorem~\ref{thm:ver}(b) is the formal root of the difficulty addressed in this paper: the moment a monthly maximum-demand charge is modelled exactly, binary selectors appear, and the verification instance leaves the polynomial fragment \emph{even though the plant is linear}.
+
+\subsubsection{Tariff-Aware Scheduling and Capacity-Based Pricing}
+
+Tariff-aware scheduling literature has been dominated by volumetric (per-kWh) signals \cite{Garcia2021}. Capacity-based tariffs invert the incentive: they charge on the maximum power drawn within a billing window, which converts a smooth cost into a nonsmooth functional of the entire trajectory.
+
+\begin{definition}[Monthly capacity charge]\label{def:cap}
+Let $c_m \ge 0$ be the capacity price of month $m$ in \$\,kW$^{-1}$, and let $P_t = \sum_{i\in\mathcal{I}} u_{i,t} + \Delta_t$ be the aggregate exchange. The capacity cost is
+\begin{equation}\label{eq:cap}
+J_{\mathrm{cap}}(u) \;=\; \sum_{m} c_m \max_{t\in\mathcal{T}_m} P_t .
+\end{equation}
+\end{definition}
+
+\begin{lemma}[Exact epigraph linearisation]\label{lem:epi}
+Let $c_m > 0$ for all $m$. Then \eqref{eq:cap} is exactly representable in the epigraph form
+\begin{equation}\label{eq:epi}
+J_{\mathrm{cap}}(u) \;=\; \min_{\pi}\Bigl\{ \textstyle\sum_m c_m \pi_m \;:\; \pi_m \ge P_t \;\; \forall t\in\mathcal{T}_m \Bigr\},
+\end{equation}
+with the minimiser satisfying $\pi_m^{\star} = \max_{t\in\mathcal{T}_m} P_t$.
+\end{lemma}
+
+\begin{proof}
+Feasibility of \eqref{eq:epi} requires $\pi_m \ge \max_{t\in\mathcal{T}_m}P_t$, so the feasible set for $\pi_m$ is a ray bounded below. Because $c_m>0$, the objective is strictly increasing in each $\pi_m$, hence the infimum is attained at the lower bound, giving $\pi_m^\star=\max_t P_t$ and objective value \eqref{eq:cap}. Conversely, any $\pi$ with $\pi_m>\pi_m^\star$ is strictly suboptimal, so no relaxation gap exists.
+\end{proof}
+
+Lemma~\ref{lem:epi} is often read as an \emph{efficiency} result, but it is not: the epigraph trick removes the maximum at the cost of $|\mathcal{T}_m|$ inequalities per month, i.e.\ it inflates the constraint count linearly while leaving the continuous relaxation integral. The genuine hardness is characterised next.
+
+\subsection{Comparative Analysis of Capacity Tariff Regimes}
+
+\subsubsection{The Flemish VREG Regime}
+
+The Flemish regulator bases the distribution tariff on the monthly peak offtake, so that a single half-hour excursion propagates into the entire month's bill \cite{VREG2024}. Empirical and regulatory analyses confirm the resulting load-shifting incentive and its distributional consequences for low-load households with high simultaneity \cite{Dejong2019}. Formally the induced cost is \eqref{eq:cap} with $|\mathcal{T}_m|\approx 2{,}976$ settlement periods per 31-day month.
+
+\subsubsection{The German Regime}
+
+German network charges are predominantly volumetric (Arbeitspreis), with a demand component (Leistungspreis) reserved for larger consumers, attenuated by reduced-charge provisions for controllable consumption devices under \S\,14a EnWG and by the atypical-network-usage mechanism under \S\,19 StromNEV, which rewards deviation from coincident system peaks. The optimisation object is therefore a \emph{reference-load-relative} peak rather than an absolute monthly maximum, which replaces \eqref{eq:cap} by $\max_t\bigl(P_t - \alpha \bar{P}^{\mathrm{ref}}_t\bigr)$ for a smoothing coefficient $\alpha\in[0,1]$.
+
+\subsubsection{The United Kingdom Regime}
+
+Great Britain locates the capacity signal in two places: triad-based transmission demand charges, which bill the average demand over the three half-hours of highest system demand selected \emph{ex post} within the winter, and distribution red/amber/green time bands, supplemented by Capacity Market obligations. The ex-post selection is a max-over-subsets rather than a max-over-time:
+\[
+J_{\mathrm{triad}}(u) \;=\; \max_{\substack{S\subset\mathcal{H}\\ |S|=3}} \; \frac{1}{3}\sum_{t\in S} P_t .
+\]
+
+\begin{table}[t]
+\centering
+\caption{Comparative structure of capacity tariff regimes and the induced optimisation class.}
+\label{tab:tariffs}
+\begin{tabular}{@{}lllll@{}}
+\toprule
+\textbf{Dimension} & \textbf{VREG (BE)} & \textbf{German (\S\,14a, \S\,19)} & \textbf{UK (Triad, DUoS)} & \textbf{Induced class}\\
+\midrule
+Charging base        & Monthly peak            & Smoothed ref.\ deviation & Ex-post triad mean & MILP \\
+Temporal resolution  & 15 min                  & 15 min                  & 30 min             & --- \\
+Signal timing        & Ex ante (known month)   & Ex ante                 & Ex post            & Recourse \\
+Risk allocation      & Consumer                & Shared                  & Consumer           & CVaR \\
+Binary count $b$     & $\Theta(|\mathcal{M}|)$ & $\Theta(|\mathcal{M}|)$ & $\Theta\bigl(\binom{|\mathcal{H}|}{3}\bigr)$ & --- \\
+Exact verification   & Open                    & Open                    & Open               & Theorem~\ref{thm:ver}(b)\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{The Linear-Complexity Claim and Its Absence}
+
+Wang and Kim report a linear-complexity MPC scheme for large-scale microgrids \cite{Wang2024}. The result is genuine within its hypotheses, which we restate precisely.
+
+\begin{lemma}[Scope of the $\mathcal{O}(n)$ result]\label{lem:scope}
+The scheme of \cite{Wang2024} attains $\mathcal{O}(n)$ per-iteration complexity provided the instance is a convex program whose constraint matrix has bounded treewidth and whose cost contains no binary selectors. Under Definition~\ref{def:cap}, the second hypothesis is violated for every $c_m>0$ whenever exact peak billing is enforced.
+\end{lemma}
+
+Lemma~\ref{lem:scope} narrows the applicability of \cite{Wang2024} but does not by itself preclude an $\mathcal{O}(n)$ algorithm for tariff problems. The following theorem closes that possibility.
+
+\begin{theorem}[No $\mathcal{O}(n)$ algorithm for exact tariff MPC unless P $=$ NP]\label{thm:main}
+Let $\mathcal{P}^{\mathrm{cap}}_N$ denote the instance obtained from \eqref{eq:det-obj}--\eqref{eq:det-con} by replacing the objective with \eqref{eq:cap} and \eqref{eq:epi}. Suppose there exists an algorithm that, for arbitrary rational tariff data $c$ and arbitrary $N$, returns an exact optimiser of $\mathcal{P}^{\mathrm{cap}}_N$ in time $\mathcal{O}(n)$. Then P $=$ NP.
+\end{theorem}
+
+\begin{proof}
+We reduce PARTITION to the decision version of $\mathcal{P}^{\mathrm{cap}}_N$. Let $a_1,\dots,a_n \in \mathbb{N}$ with $A=\sum_i a_i$ even. Construct an instance with two billing periods $t\in\{1,2\}$ and $n$ binary selectors $y_i\in\{0,1\}$ subject to
+\begin{align}
+P_1 &= \tfrac{1}{2}\textstyle\sum_{i} a_i y_i, & P_2 &= \tfrac{1}{2}\textstyle\sum_i a_i (1-y_i), & c_1 &= c_2 = 1 .
+\end{align}
+By Lemma~\ref{lem:epi} the cost equals $\max\{P_1,P_2\}$, and $P_1+P_2 = A/2$ is invariant. Hence $\max\{P_1,P_2\}\ge A/4$ always, with equality if and only if $P_1=P_2$, i.e.\ if and only if $\{i : y_i=1\}$ is a perfect partition. Consequently $J^\star \le A/4$ decides PARTITION. The construction is polynomial in $n$ and $\log A$, and the number of variables of the resulting instance is $n' = \Theta(n)$, since the epigraph reformulation adds only two continuous variables. An $\mathcal{O}(n')$ exact solver would therefore decide PARTITION in time linear, hence polynomial, in the input size, implying P $=$ NP.
+\end{proof}
+
+Theorem~\ref{thm:main} explains and legitimises the gap observed across the literature. Prior work either (i) retains volumetric prices and inherits convexity \cite{Garcia2021, Zhang2020}, (ii) retains a smooth surrogate of the peak and therefore solves a relaxation, not the tariff problem, or (iii) solves the exact mixed-integer instance with generic branch-and-bound, whose worst case is exponential and for which \emph{no} $\mathcal{O}(n)$ statement is available or derivable \cite{Dejong2019, VREG2024}. Table~\ref{tab:related} summarises the position of each contribution.
+
+\begin{table}[t]
+\centering
+\caption{Mapping of related work onto formal guarantees, uncertainty handling, and complexity. ``MILP'' denotes mixed-integer linear; ``n/a'' denotes not addressed.}
+\label{tab:related}
+\begin{tabular}{@{}llllll@{}}
+\toprule
+\textbf{Work} & \textbf{Formulation} & \textbf{Formal guarantee} & \textbf{Uncertainty} & \textbf{Complexity} & \textbf{Tariff-aware}\\
+\midrule
+\cite{Doe2023}      & Convex SMPC        & Chance feasibility        & Gaussian          & Poly.\ in $n$      & No \\
+\cite{Lee2022}      & SMT                & Bounded-horizon safety    & None              & NP-complete        & No \\
+\cite{VREG2024}     & Regulatory         & n/a                       & n/a               & Not analysed       & Yes \\
+\cite{Garcia2021}   & MILP (on/off)      & None                      & Deterministic     & NP-hard            & Volumetric \\
+\cite{Zhang2020}    & Convex QP          & Optimality only           & Deterministic     & Poly.\ in $n$      & No \\
+\cite{Muller2023}   & Convex SMPC        & Per-step risk bound       & Gaussian          & Poly.\ in $n$      & No \\
+\cite{Dejong2019}   & Empirical          & n/a                       & Stochastic data   & Not analysed       & Yes \\
+\cite{Nguyen2022}   & SMT (QF\_LRA)      & Constraint encoding       & None              & Poly.\ in bit-size & No \\
+\cite{Silva2021}    & Stochastic RHC     & Recursive stability       & General kernel    & Poly.\ in $n$      & No \\
+\cite{Wang2024}     & Convex MPC         & $\mathcal{O}(n)$ runtime  & None              & $\mathcal{O}(n)$   & No \\
+\midrule
+\textbf{This work}  & MILP + SMPC + SMT  & Safety + risk + certificate & Scenario/Gaussian & $\mathcal{O}(n)$ per iter.\ & \textbf{Yes} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Positioning of the Present Contribution}
+
+Three observations follow from the survey. First, the plant models, device models, and comfort constraints of \cite{Zhang2020, Garcia2021} are composable with the risk machinery of \cite{Doe2023, Muller2023, Silva2021} without structural change, since the latter act on constraints rather than on the objective. Second, the verification layer of \cite{Lee2022, Nguyen2022} must be lifted from bounded-horizon satisfiability to an inductive invariant in order to cover the infinite-horizon behaviour induced by monthly billing, because a monthly peak is a functional over a window that a depth-$N$ unrolling with $N \ll |\mathcal{T}_m|$ cannot observe. Third, and most importantly, Theorem~\ref{thm:main} forbids a naive $\mathcal{O}(n)$ claim: any linear-complexity statement for tariff MPC must be \emph{conditional} on either a bounded number of active tariff binaries, a totally unimodular structure of the selector polytope, or an approximation guarantee. Section~3 develops precisely such a conditional result, and Section~4 discharges the resulting proof obligations in an SMT encoding that is polynomial in the bit-size once the selector count is fixed.

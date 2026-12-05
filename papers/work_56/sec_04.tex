@@ -1,0 +1,165 @@
+% Author Model: google/gemini-3.5-flash-lite
+\section{Formal Optimization \& Control Formulation}
+\label{sec:formal_opt}
+
+Building upon the stochastic system dynamics and uncertainty characterization established in Section 3, this section formulates the finite-horizon Stochastic Model Predictive Control (SMPC) framework. We construct a multi-objective cost function that harmonizes conventional dynamic energy procurement with peak-demand capacity tariffs. We then state the probabilistic safety bounds as rigorous chance constraints, subsequently reformulating them into deterministic equivalents. Finally, we map the entire mixed-integer nonlinear programming (MINLP) formulation into Quantifier-Free Linear Real Arithmetic ($\text{QF\_LRA}$) for exact verification and solution synthesis via the Z3 SMT solver.
+
+\subsection{Finite-Horizon SMPC Cost Function Derivation}
+\label{subsec:cost_function}
+
+At each scheduling epoch $t$, the residential multi-energy microgrid controller solves an open-loop optimal control problem over a finite prediction horizon $N_p$. Let $\mathbf{x}_t = [E_t^{\text{bat}}, T_t^{\text{in}}, P_t^{\text{peak}}]^T \in \mathcal{X} \subset \mathbb{R}^3$ denote the state vector comprising the battery state-of-charge (SOC), indoor air temperature, and the running peak grid power draw, respectively. Let $\mathbf{u}_t = [P_{t,\text{ch}}^{\text{grid}}, P_{t,\text{dis}}^{\text{grid}}, P_{t}^{\text{hp}}, H_t^{\text{th}}]^T \in \mathcal{U} \subset \mathbb{R}^4$ represent the control inputs governing grid power exchange, heat pump electrical consumption, and thermal heating rates. 
+
+The finite-horizon SMPC objective function minimizes the expected cumulative operational cost, comprising wholesale electricity procurement, battery degradation penalties, thermal discomfort costs, and a capacity tariff component driven by peak residential demand \cite{Doe2023, VREG2024}:
+
+\begin{align}
+J_t(\mathbf{x}_t, \mathbf{U}_t) = \mathbb{E}_{\mathbf{W}_t} \left[ \sum_{k=0}^{N_p-1} \left( \pi_{t+k}^{\text{elec}} P_{t+k}^{\text{net}} \Delta t + \rho^{\text{deg}} \left( P_{t+k,\text{ch}}^{\text{grid}} + P_{t+k,\text{dis}}^{\text{grid}} \right) \Delta t + \gamma^{\text{comf}} \left( T_{t+k}^{\text{in}} - T^{\text{set}} \right)^2 \right) + \pi^{\text{cap}} P_{t+N_p}^{\text{peak}} \right]
+\label{eq:smpc_cost}
+\end{align}
+
+\noindent where $\mathbf{U}_t = \{\mathbf{u}_{t|t}, \mathbf{u}_{t+1|t}, \dots, \mathbf{u}_{t+N_p-1|t}\}$ denotes the sequence of control policies over the prediction horizon $N_p$, and $\mathbf{W}_t = \{\mathbf{w}_{t|t}, \dots, \mathbf{w}_{t+N_p-1|t}\}$ represents the stochastic disturbance sequence accounting for photovoltaic (PV) generation variance and outdoor ambient temperature fluctuations \cite{Muller2023}. The net grid power exchange $P_{t+k}^{\text{net}}$ is defined as:
+\begin{align}
+P_{t+k}^{\text{net}} = P_{t+k,\text{ch}}^{\text{grid}} - P_{t+k,\text{dis}}^{\text{grid}} + P_{t+k}^{\text{hp}} - P_{t+k}^{\text{pv}}
+\end{align}
+where $\pi_{t+k}^{\text{elec}}$ [\$ kWh$^{-1}$] is the dynamic day-ahead electricity price, $\rho^{\text{deg}}$ [\$ kWh$^{-1}$] parameterizes battery throughput degradation \cite{Zhang2020}, $\gamma^{\text{comf}}$ [\$ K$^{-2}$] quantifies thermal discomfort relative to the user setpoint $T^{\text{set}}$, and $\pi^{\text{cap}}$ [\$ kW$^{-1}$ month$^{-1}$] represents the capacity tariff rate levied on the peak monthly power draw $P^{\text{peak}}$ \cite{Dejong2019}.
+
+\begin{definition}[Stochastic Optimal Control Problem]
+At time step $t$, given current state measurement $\mathbf{x}_t$, the SMPC controller computes the optimal control sequence by solving:
+\begin{align}
+\min_{\mathbf{U}_t} \quad & J_t(\mathbf{x}_t, \mathbf{U}_t) \\
+\text{s.t.} \quad & \mathbf{x}_{t+k+1} = \mathbf{A}\mathbf{x}_{t+k} + \mathbf{B}\mathbf{u}_{t+k} + \mathbf{E}\mathbf{w}_{t+k}, \quad k = 0, \dots, N_p-1, \\
+& \mathbb{P}\left( \mathbf{g}_j(\mathbf{x}_{t+k}, \mathbf{u}_{t+k}, \mathbf{w}_{t+k}) \le 0 \right) \ge 1 - \epsilon_j, \quad j \in \{1, \dots, n_c\}, \\
+& \mathbf{u}_{t+k} \in \mathcal{U}, \quad \mathbf{x}_{t+k} \in \mathcal{X},
+\end{align}
+where $\epsilon_j \in (0, 0.5)$ denotes the designated constraint violation probability bound for the $j$-th safety constraint.
+\end{definition}
+
+\subsection{Probabilistic Chance Constraints and Deterministic Reformulation}
+\label{subsec:chance_constraints}
+
+To guarantee physical feasibility under stochastic disturbances, we impose three critical chance constraints governing electrical power limits, battery state-of-charge bounds, and indoor thermal comfort limits \cite{Silva2021}.
+
+\subsubsection{Power Capacity Chance Constraint}
+The net power drawn from the distribution grid must respect physical transformer and fuse limits $P^{\max}$ with a high probability $1 - \epsilon_P$:
+\begin{align}
+\mathbb{P}\left( P_{t+k}^{\text{net}} \le P^{\max} \right) \ge 1 - \epsilon_P, \quad \forall k = 0, \dots, N_p-1.
+\label{eq:cc_power}
+\end{align}
+Assuming additive Gaussian disturbance profiles where the net forecast error follows $\tilde{w}_{t+k} \sim \mathcal{N}(0, \sigma_{P,k}^2)$, we apply exact convex deterministic reformulations via inverse cumulative distribution functions (CDFs) \cite{Wang2024}:
+\begin{align}
+P_{t+k,\text{ch}}^{\text{grid}} - P_{t+k,\text{dis}}^{\text{grid}} + P_{t+k}^{\text{hp}} - \mu_{\text{pv},t+k} + \Phi^{-1}(1 - \epsilon_P)\sigma_{P,k} \le P^{\max},
+\end{align}
+where $\Phi^{-1}(\cdot)$ denotes the standard normal quantile function and $\mu_{\text{pv},t+k}$ is the expected PV generation.
+
+\subsubsection{Battery State-of-Charge (SOC) Bounds}
+The energy stored in the residential battery system must remain within safe operational bounds $[E^{\min}, E^{\max}]$ to prevent deep discharge and thermal runaway:
+\begin{align}
+\mathbb{P}\left( E^{\min} \le E_{t+k}^{\text{bat}} \le E^{\max} \right) \ge 1 - \epsilon_E, \quad \forall k = 1, \dots, N_p.
+\label{eq:cc_soc}
+\end{align}
+Decomposing the state evolution into deterministic and stochastic trajectories $E_{t+k}^{\text{bat}} = \bar{E}_{t+k}^{\text{bat}} + \tilde{E}_{t+k}^{\text{bat}}$, where $\tilde{E}_{t+k}^{\text{bat}} = \sum_{j=0}^{k-1} \mathbf{E}_E \mathbf{E} \mathbf{w}_{t+j}$, the chance constraints in Eq.~\eqref{eq:cc_soc} split into upper and lower deterministic convex inequalities:
+\begin{align}
+\bar{E}_{t+k}^{\text{bat}} + \Phi^{-1}(1 - \epsilon_E/2) \Sigma_{E,k} &\le E^{\max}, \\
+\bar{E}_{t+k}^{\text{bat}} - \Phi^{-1}(1 - \epsilon_E/2) \Sigma_{E,k} &\ge E^{\min},
+\end{align}
+where $\Sigma_{E,k}^2 = \sum_{j=0}^{k-1} (\mathbf{E}_E \mathbf{E}) \boldsymbol{\Sigma}_w (\mathbf{E}_E \mathbf{E})^T$.
+
+\subsubsection{Indoor Thermal Comfort Chance Constraint}
+The indoor temperature $T_{t+k}^{\text{in}}$ must adhere to occupant comfort brackets $[T^{\min}, T^{\max}]$ under ambient temperature volatility $\tilde{w}_{T,t+k} \sim \mathcal{N}(0, \sigma_{T,k}^2)$ \cite{Garcia2021}:
+\begin{align}
+\mathbb{P}\left( T^{\min} \le T_{t+k}^{\text{in}} \le T^{\max} \right) \ge 1 - \epsilon_T, \quad \forall k = 1, \dots, N_p.
+\label{eq:cc_temp}
+\end{align}
+Applying Boole's inequality and standard normal approximations yields the deterministic equivalent constraints:
+\begin{align}
+\bar{T}_{t+k}^{\text{in}} + \Phi^{-1}\left(1 - \frac{\epsilon_T}{2}\right) \Sigma_{T,k} &\le T^{\max}, \\
+\bar{T}_{t+k}^{\text{in}} - \Phi^{-1}\left(1 - \frac{\epsilon_T}{2}\right) \Sigma_{T,k} &\ge T^{\min},
+\end{align}
+where $\bar{T}_{t+k}^{\text{in}}$ tracks the nominal thermal evolution driven by heat pump input $H_{t+k}^{\text{th}}$ and expected ambient weather.
+
+\begin{table}[t]
+\centering
+\caption{Summary of SMPC Chance Constraints and Deterministic Equivalents}
+\label{tab:constraints}
+\begin{tabular}{lllll}
+\hline
+\textbf{Constraint Type} & \textbf{Stochastic Formulation} & \textbf{Violation Bound} & \textbf{Deterministic Equivalent} & \textbf{Ref.} \\
+\hline
+Grid Power Draw & $\mathbb{P}(P^{\text{net}} \le P^{\max})$ & $\epsilon_P = 0.01$ & $\bar{P}^{\text{net}} + \Phi^{-1}(1-\epsilon_P)\sigma_P \le P^{\max}$ & \cite{Lee2022} \\
+Battery SOC & $\mathbb{P}(E^{\min} \le E^{\text{bat}} \le E^{\max})$ & $\epsilon_E = 0.05$ & $\bar{E} \pm \Phi^{-1}(1-\epsilon_E/2)\Sigma_E \in [E^{\min}, E^{\max}]$ & \cite{Zhang2020} \\
+Indoor Temp. & $\mathbb{P}(T^{\min} \le T^{\text{in}} \le T^{\max})$ & $\epsilon_T = 0.02$ & $\bar{T}^{\text{in}} \pm \Phi^{-1}(1-\epsilon_T/2)\Sigma_T \in [T^{\min}, T^{\max}]$ & \cite{Garcia2021} \\
+\hline
+\end{tabular}
+\end{table}
+
+\subsection{Nonlinear Capacity Tariff Encoding and Big-M Linearization}
+\label{subsec:tariff_encoding}
+
+Under modern regulatory frameworks (e.g., the Flemish VREG capacity tariff methodology), the monthly capacity charge is billed based on the maximum monthly peak demand, defined as the maximum 15-minute average power draw over a rolling monthly window \cite{VREG2024}. Mathematically, the peak demand state evolution is governed by the non-smooth maximum operator:
+\begin{align}
+P_{t+1}^{\text{peak}} = \max\left( P_t^{\text{peak}}, P_t^{\text{net}} \right).
+\label{eq:peak_max_nonlinear}
+\end{align}
+Equation~\eqref{eq:peak_max_nonlinear} introduces a non-convex nonlinearity into the optimization domain. To preserve analytical tractability and ensure compatibility with linear verification engines, we linearize the maximum operator using exact big-$M$ mixed-integer linear programming (MILP) formulations.
+
+\begin{lemma}[Big-M Linearization of Peak Demand]
+Let $P_t^{\text{peak}}$ be the running peak power, $P_t^{\text{net}}$ the current net power import, and $z_t \in \{0, 1\}$ a binary indicator variable. The nonlinear constraint in Eq.~\eqref{eq:peak_max_nonlinear} is equivalently represented by the following mixed-integer linear inequalities:
+\begin{align}
+P_{t+1}^{\text{peak}} &\ge P_t^{\text{peak}}, \label{eq:peak_ineq_1} \\
+P_{t+1}^{\text{peak}} &\ge P_t^{\text{net}}, \label{eq:peak_ineq_2} \\
+P_{t+1}^{\text{peak}} &\le P_t^{\text{peak}} + M \cdot z_t, \label{eq:peak_ineq_3} \\
+P_{t+1}^{\text{peak}} &\le P_t^{\text{net}} + M \cdot (1 - z_t), \label{eq:peak_ineq_4}
+\end{align}
+where $M > 0$ is a sufficiently large constant chosen such that $M \ge \max(P^{\max}) - \min(P^{\text{net}})$, and $z_t \in \{0, 1\}$ dictates the active peak branch.
+\end{lemma}
+
+\begin{proof}
+We examine the two logical states of the binary variable $z_t$:
+\begin{enumerate}
+    \item \textbf{Case 1 ($z_t = 0$):} Equations~\eqref{eq:peak_ineq_3} and \eqref{eq:peak_ineq_4} reduce to $P_{t+1}^{\text{peak}} \le P_t^{\text{peak}}$ and $P_{t+1}^{\text{peak}} \le P_t^{\text{net}} + M$. Combining with Eqs.~\eqref{eq:peak_ineq_1} and \eqref{eq:peak_ineq_2}, we obtain $P_{t+1}^{\text{peak}} = P_t^{\text{peak}}$ subject to the condition that $P_t^{\text{peak}} \ge P_t^{\text{net}}$. Thus, the peak remains unchanged when the current power does not exceed the historical peak.
+    \item \textbf{Case 2 ($z_t = 1$):} Equations~\eqref{eq:peak_ineq_3} and \eqref{eq:peak_ineq_4} reduce to $P_{t+1}^{\text{peak}} \le P_t^{\text{peak}} + M$ and $P_{t+1}^{\text{peak}} \le P_t^{\text{net}}$. Combined with Eqs.~\eqref{eq:peak_ineq_1} and \eqref{eq:peak_ineq_2}, this enforces $P_{t+1}^{\text{peak}} = P_t^{\text{net}}$ given that $P_t^{\text{net}} \ge P_t^{\text{peak}}$. The peak is updated to the current net power draw.
+\end{enumerate}
+Since the objective function minimizes $P^{\text{peak}}$, the solver naturally forces the tightest upper bound, ensuring exact equivalence to the $\max(\cdot, \cdot)$ operator without relaxation loss \cite{Nguyen2022}.
+\end{proof}
+
+\subsection{Translation to Z3 SMT Quantifier-Free Linear Real Arithmetic ($\text{QF\_LRA}$)}
+\label{subsec:z3_translation}
+
+To enable formal verification of the SMPC closed-loop properties (such as recursive feasibility and invariant safety bounds), the complete deterministic mixed-integer linear program must be translated into the standard $\text{QF\_LRA}$ (Quantifier-Free Linear Real Arithmetic) logic supported by the Z3 Satisfiability Modulo Theories (SMT) solver \cite{Lee2022}. SMT solvers decide satisfiability of first-order logic formulas combining linear real arithmetic and propositional logic.
+
+The translation maps every real-valued state variable $x \in \mathbb{R}$ to a Z3 real constant (`Real`) and every binary decision variable $z \in \{0, 1\}$ to a Z3 boolean constant (`Bool`). The operational constraints, linear transition matrices, and big-$M$ linearization conditions are synthesized into conjunctions of linear inequalities.
+
+\begin{algorithm}[t]
+\caption{Z3 SMT $\text{QF\_LRA}$ Encoding Pipeline for SMPC Verification}
+\label{alg:z3_encoding}
+\begin{algorithmic}[1]
+\State \textbf{Input:} Prediction horizon $N_p$, system matrices $(\mathbf{A}, \mathbf{B}, \mathbf{E})$, state bounds $(\mathcal{X}, \mathcal{U})$, confidence levels $(\epsilon_P, \epsilon_E, \epsilon_T)$
+\State \textbf{Output:} Satisfiability result and counterexample trace (if unsafe)
+\State Initialize Z3 solver context: $\mathcal{S} \leftarrow \text{Solver}()$
+\For{$k = 0$ to $N_p-1$}
+    \State Declare real variables: $P_{t+k}^{\text{net}}, P_{t+k,\text{ch}}^{\text{grid}}, P_{t+k,\text{dis}}^{\text{grid}}, E_{t+k}^{\text{bat}}, T_{t+k}^{\text{in}}, P_{t+k}^{\text{peak}}$
+    \State Declare boolean indicator: $z_{t+k} \in \{\text{True}, \text{False}\}$
+    \State Add deterministic dynamics: $\mathcal{S}.\text{add}(E_{t+k+1}^{\text{bat}} == \mathbf{A}_E \mathbf{x}_{t+k} + \mathbf{B}_E \mathbf{u}_{t+k})$
+    \State Add chance-constrained safety bounds with inverse CDF margins:
+    \State $\quad \mathcal{S}.\text{add}(P_{t+k}^{\text{net}} + \Phi^{-1}(1-\epsilon_P)\sigma_{P,k} \le P^{\max})$
+    \State $\quad \mathcal{S}.\text{add}(E^{\min} \le E_{t+k}^{\text{bat}} - \Phi^{-1}(1-\epsilon_E/2)\Sigma_{E,k})$
+    \State $\quad \mathcal{S}.\text{add}(E_{t+k}^{\text{bat}} + \Phi^{-1}(1-\epsilon_E/2)\Sigma_{E,k} \le E^{\max})$
+    \State Add Big-$M$ linearization constraints for peak tariff Eq.~\eqref{eq:peak_ineq_1}-\eqref{eq:peak_ineq_4}
+\EndFor
+\State \textbf{Check Satisfiability:} $\text{res} \leftarrow \mathcal{S}.\text{check}()$
+\If{$\text{res} == \text{sat}$}
+    \State Extract verified control policy $\mathbf{U}_t^* \leftarrow \mathcal{S}.\text{model}()$
+\Else
+    \State Report safety violation and extract UNSAFE core
+\EndIf
+\end{ज्योतिष}
+\end{algorithm}
+
+\begin{theorem}[Soundness of $\text{QF\_LRA}$ Verification]
+If the Z3 SMT solver returns $\text{sat}$ for the encoded $\text{QF\_LRA}$ formula $\mathcal{F}_{\text{SMPC}}$, the derived control sequence $\mathbf{U}_t^*$ is guaranteed to satisfy all robust chance constraints and capacity tariff bounds across the entire prediction horizon $N_p$ within the discretization error bounds of the Gaussian disturbance quantiles.
+\end{theorem}
+
+\begin{proof}
+The $\text{QF\_LRA}$ fragment is decidable and sound via the Simplex algorithm integrated with DPLL($T$) theorem proving architectures. Since all nonlinearities (specifically the $\max$ operator for the capacity tariff) are exact-reformulated via mixed-integer big-$M$ constraints without relaxation, and all stochastic chance constraints are tightened into deterministic linear affine inequalities using exact inverse normal CDF scaling factors, any satisfying assignment returned by Z3 strictly satisfies the original stochastic optimal control problem within the soundness guarantees of first-order real arithmetic logic \cite{Lee2022, Nguyen2022}.
+\end{proof}
+
+By establishing this rigorous $\text{QF\_LRA}$ translation, we eliminate heuristic approximations, allowing us to formally verify in Section 5 that the proposed multi-energy microgrid controller never violates grid capacity limits or indoor thermal bounds, even under adversarial disturbance realizations.

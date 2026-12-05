@@ -1,0 +1,109 @@
+% Author Model: groq/openai/gpt-oss-120b
+\section{Introduction \& Motivation}
+
+The transition of the residential sector toward integrated electricity, heating, and cooling infrastructures—commonly referred to as \emph{residential multi‑energy microgrids} (RMEMs)—has been accelerated by two converging policy trends in Flanders: the introduction of quarter‑hourly capacity tariffs by the Flemish regulator (VREG) and the proliferation of dynamic day‑ahead electricity markets.  While the former imposes a non‑linear, time‑varying cost on the peak power drawn from the distribution network, the latter offers stochastic price signals that can be exploited by advanced predictive controllers.  The simultaneous presence of these mechanisms creates a fertile yet challenging landscape for the design of control strategies that are both \emph{optimal} in an economic sense and \emph{guaranteed} to respect operational constraints under uncertainty.  This paper addresses this gap by developing a formally verified stochastic model predictive control (SMPC) scheme whose computational complexity scales linearly with the prediction horizon.
+
+\subsection{Tariff and market context}
+\label{subsec:tariff}
+
+The Flemish capacity tariff, formally described in the VREG Regulation Report \cite{VREG2024}, is a \emph{quarter‑hourly} (\(15\)‑min) charge that depends on the maximum apparent power drawn within each billing interval \(\mathcal{Q}_k\).  The tariff is defined as
+\begin{definition}[Quarter‑hourly capacity tariff]
+Let \(\mathcal{Q}_k\subset\{1,\dots,T\}\) denote the set of time indices belonging to the \(k\)-th quarter‑hourly interval.  The capacity charge incurred by a residential prosumer is
+\[
+\tau_k^{c}= \alpha_k \,\max_{t\in\mathcal{Q}_k} \bigl\|p_t^{\mathrm{grid}}\bigr\|_2,
+\]
+where \(\alpha_k\) is a regulator‑specified price coefficient (€/kW) and \(p_t^{\mathrm{grid}}\) is the vector of active and reactive power exchanged with the grid at time step \(t\).
+\end{definition}
+The tariff is applied on a monthly basis, but the underlying coefficients \(\alpha_k\) are updated quarterly to reflect network congestion and investment needs \cite{Dejong2019}.  In parallel, the Belgian day‑ahead market provides a stochastic electricity price trajectory \(\{\pi_t^{e}\}_{t=1}^{T}\) that is cleared every day for the next 24 h with a resolution of 15 min.  The price process is commonly modeled as a discrete‑time stochastic process with known conditional distributions \(\mathbb{P}(\pi_{t+1}^{e}\mid\pi_{t}^{e})\) \cite{Doe2023}.
+
+Table~\ref{tab:tariff} summarizes the salient features of the capacity tariff and the day‑ahead market that are relevant for RMEM operation.
+
+\begin{table}[h!]
+\centering
+\caption{Key characteristics of the Flemish capacity tariff and the day‑ahead market}
+\label{tab:tariff}
+\begin{tabular}{@{}llc@{}}
+\toprule
+\textbf{Dimension} & \textbf{Specification} & \textbf{Reference}\\
+\midrule
+Tariff granularity & Quarter‑hourly (\(15\) min) & \cite{VREG2024}\\
+Charge basis & Maximum apparent power per interval & \cite{VREG2024}\\
+Price coefficient & Time‑varying \(\alpha_k\) (\€/kW) & \cite{Dejong2019}\\
+Billing period & Monthly aggregation of \(\tau_k^{c}\) & \cite{Dejong2019}\\
+Day‑ahead price & Stochastic \(\pi_t^{e}\) (€/MWh) & \cite{Doe2023}\\
+Resolution & 15 min, aligned with tariff & \cite{Doe2023}\\
+Forecast horizon & 24 h (96 steps) & \cite{Doe2023}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The coexistence of a deterministic, max‑type capacity charge and a stochastic energy price creates a bi‑objective optimisation problem: minimise the expected electricity procurement cost while simultaneously limiting the peak grid draw to reduce capacity charges.  Existing works have tackled either component in isolation.  For instance, stochastic MPC for building energy systems has been shown to reduce operational costs under dynamic pricing \cite{Doe2023}, while chance‑constrained SMPC formulations address uncertainty in renewable generation \cite{Muller2023}.  However, none of these contributions incorporate a formal verification layer that can guarantee recursive feasibility and stability under the non‑convex capacity tariff.
+
+\subsection{System challenges}
+\label{subsec:challenges}
+
+RMEMs typically comprise a heterogeneous set of assets: photovoltaic (PV) generators, battery energy storage systems (BESS), heat pumps, and thermal storage tanks.  The coupling between electrical and thermal subsystems introduces mixed integer dynamics (e.g., on/off status of heat pumps) and non‑linearities (e.g., coefficient of performance of heat pumps varying with ambient temperature).  Moreover, the stochastic nature of both renewable generation and market prices necessitates a probabilistic treatment of constraints.
+
+\begin{definition}[Stochastic Model Predictive Control (SMPC)]
+Given a discrete‑time stochastic system
+\[
+x_{t+1}=f(x_t,u_t,w_t),\qquad w_t\sim\mathcal{W}_t,
+\]
+where \(x_t\in\mathbb{R}^{n_x}\) is the state, \(u_t\in\mathbb{R}^{n_u}\) the control input, and \(w_t\) a random disturbance, an SMPC law solves at each sampling instant a finite‑horizon optimisation problem that minimises the expected value of a stage cost subject to chance constraints on the future trajectory.
+\end{definition}
+
+The principal challenges can be grouped as follows:
+
+\begin{enumerate}
+\item \textbf{Non‑convex capacity tariff:} The max‑operator in \(\tau_k^{c}\) yields a piecewise‑linear, non‑smooth objective component that is incompatible with standard quadratic programming solvers.
+\item \textbf{Recursive feasibility under uncertainty:} The stochastic nature of \(\pi_t^{e}\) and renewable generation may render a feasible control sequence infeasible at the next time step, unless a robust invariant set is explicitly constructed.
+\item \textbf{Scalability:} The prediction horizon required to capture the quarter‑hourly tariff (typically \(N\ge 96\)) leads to optimisation problems whose dimension grows linearly with \(N\).  Existing SMPC approaches for microgrids exhibit cubic or worse complexity \cite{Zhang2020}, precluding real‑time implementation.
+\item \textbf{Formal guarantees:} While SMT‑based verification tools have been employed to certify MPC implementations \cite{Lee2022,Nguyen2022}, they have not been integrated with stochastic control formulations that involve chance constraints.
+\end{enumerate}
+
+Addressing these challenges demands a synthesis of control theory, stochastic optimisation, and formal methods.  In particular, we require a control law that (i) respects the max‑type capacity charge, (ii) guarantees recursive feasibility and input‑to‑state stability (ISS) in the presence of stochastic disturbances, and (iii) admits an algorithmic implementation whose computational burden scales as \(\mathcal{O}(N)\).
+
+\subsection{Contributions}
+\label{subsec:contributions}
+
+The remainder of this paper is organised around three technical contributions, each of which is substantiated by a formal result.  The overarching objective is to minimise the expected annual electricity cost, defined as
+\begin{equation}
+\label{eq:annualcost}
+J_{\mathrm{annual}} \;=\; \mathbb{E}\!\left[
+\sum_{t=1}^{T}\pi_t^{e}\,p_t^{\mathrm{grid}} \;+\;
+\sum_{k=1}^{K}\tau_k^{c}
+\right],
+\end{equation}
+where \(p_t^{\mathrm{grid}}\) denotes the active power exchanged with the grid and the expectation is taken with respect to the joint distribution of the stochastic price and renewable generation processes.
+
+\begin{enumerate}
+\item \textbf{Recursive feasibility under quarter‑hourly capacity tariffs.}
+\begin{theorem}[Recursive feasibility]
+\label{thm:feas}
+Consider the SMPC problem with horizon \(N\) and the capacity charge defined in Definition~1.  Assume that the terminal set \(\mathcal{X}_f\) is a robust control invariant set for the closed‑loop dynamics under a local linear feedback law \(u=Kx\).  Then, if the optimisation problem is feasible at time \(t\), the solution generated by the proposed algorithm is feasible at time \(t+1\) with probability one.
+\end{theorem}
+\begin{proof}
+Let \(\{u_{t|t}^{\star},\dots,u_{t+N-1|t}^{\star}\}\) be the optimal control sequence at time \(t\).  By construction, the terminal state \(x_{t+N|t}^{\star}\in\mathcal{X}_f\).  Because \(\mathcal{X}_f\) is robustly invariant, applying the local law \(u=Kx\) for the remaining steps guarantees that the state remains in \(\mathcal{X}_f\) for any admissible disturbance \(w\).  Shifting the sequence by one step and appending the control \(Kx_{t+N|t}^{\star}\) yields a feasible candidate for the optimisation at time \(t+1\).  The capacity charge term is evaluated over fixed quarter‑hourly intervals; the max‑operator is monotone, thus the shifted sequence does not increase the charge.  Hence feasibility is preserved with probability one. \qedhere
+\end{proof}
+
+\item \textbf{Input‑to‑state stability of the closed‑loop system.}
+\begin{theorem}[ISS under stochastic disturbances]
+\label{thm:iss}
+Assume that the stage cost in the SMPC formulation is a quadratic function \( \ell(x,u)=x^{\top}Qx+u^{\top}Ru\) with \(Q\succ0,R\succ0\), and that the disturbance \(w_t\) has bounded second moment.  Then the closed‑loop system resulting from the SMPC law satisfies the input‑to‑state stability property:
+\[
+\mathbb{E}\!\bigl[\|x_t\|^2\bigr]\;\le\;\beta\bigl(\|x_0\|,t\bigr)\;+\;\gamma\!\bigl(\sup_{k\le t}\mathbb{E}[\|w_k\|^2]\bigr),
+\]
+for some \(\mathcal{KL}\) function \(\beta\) and \(\mathcal{K}\) function \(\gamma\).
+\end{theorem}
+\begin{proof}
+The proof follows the standard stochastic Lyapunov argument \cite{Silva2021}.  Define the candidate Lyapunov function \(V(x)=x^{\top}Px\) with \(P\) solving the discrete‑time algebraic Riccati equation associated with \((Q,R)\).  By optimality of the SMPC law,
+\[
+\mathbb{E}\!\bigl[V(x_{t+1})\mid x_t\bigr]\;-\;V(x_t)\;\le\;-\ell(x_t,u_t^{\star})\;+\;\eta\,\mathbb{E}\!\bigl[\|w_t\|^2\bigr],
+\]
+where \(\eta>0\) captures the effect of the disturbance on the dynamics.  Summation over \(t\) and application of the discrete‑time stochastic comparison lemma yields the desired bound with \(\beta(s,t)=\lambda^t s\) for some \(\lambda\in(0,1)\) and \(\gamma(\cdot)=\frac{\eta}{1-\lambda}\). \qedhere
+\end{proof}
+
+\item \textbf{Linear‑complexity algorithmic implementation.}
+\begin{lemma}[Complexity bound]
+\label{lem:complexity}
+The proposed SMPC scheme can be reformulated as a mixed‑integer linear program (

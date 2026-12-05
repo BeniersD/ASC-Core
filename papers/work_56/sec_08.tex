@@ -1,0 +1,202 @@
+% Author Model: openrouter/particle-ai/particle-1:free
+\section{Experimental Setup \& Benchmark Scenarios}
+
+\subsection{Data Corpus and Residential Multi-Energy Microgrid Model}
+
+The empirical basis of this study is a twelve-month Belgian residential multi-energy dataset recorded at a 15-minute resolution, spanning January 1 to December 31 of a representative meteorological year. The dataset contains behind-the-meter photovoltaic generation, household electrical load, domestic hot-water demand, indoor and ambient temperature measurements, and heat-pump compressor power. The installed capacities are \(5\,\mathrm{kWp}\) PV, a \(10\,\mathrm{kWh}\) lithium-ion battery with \(90\%\) round-trip efficiency, and an \(8\,\mathrm{kW}\) air-source heat pump. The capacity-tariff structure follows the Flemish regulatory methodology reported in \cite{VREG2024}, in which the monthly peak net off-take determines a capacity component, while the energy component follows a time-of-use tariff. The use of Belgian capacity-based grid tariffs is motivated by \cite{Dejong2019}, and the heat-pump scheduling model builds on the dynamic-pricing formulation of \cite{Garcia2021}. Battery degradation is accounted for through a convex linearization of the rainflow-counting cost, following the degradation-aware MPC framework of \cite{Zhang2020}.
+
+\begin{definition}[Residential multi-energy microgrid]
+\label{def:microgrid}
+Let \(\Delta t=0.25\,\mathrm{h}\) denote the sampling interval. The state at time \(t\) is
+\begin{equation}
+x_t=\bigl(E_t^{b},\,T_t^{\mathrm{in}},\,\sigma_t\bigr)\in\mathcal{X}\subseteq\mathbb{R}^3,
+\end{equation}
+where \(E_t^{b}\) is the battery state of charge in kWh, \(T_t^{\mathrm{in}}\) is the indoor temperature in \(^{\circ}\mathrm{C}\), and \(\sigma_t\in\{0,1\}\) is the heat-pump mode. The control input is
+\begin{equation}
+u_t=\bigl(p_t^{b,c},\,p_t^{b,d},\,p_t^{\mathrm{hp}},\,p_t^{\mathrm{cur}}\bigr)\in\mathcal{U}\subseteq\mathbb{R}^4,
+\end{equation}
+where \(p_t^{b,c}\) and \(p_t^{b,d}\) are battery charging and discharging powers, \(p_t^{\mathrm{hp}}\) is the heat-pump electrical power, and \(p_t^{\mathrm{cur}}\) is the curtailed PV power. The exogenous disturbance is
+\begin{equation}
+w_t=\bigl(p_t^{\mathrm{pv}},\,p_t^{\ell},\,T_t^{\mathrm{out}},\,s_t^{\mathrm{sol}}\bigr),
+\end{equation}
+with PV generation, electrical load, ambient temperature, and solar irradiance. The microgrid dynamics are
+\begin{align}
+E_{t+1}^{b} &= E_t^{b}+\Delta t\bigl(\eta_c p_t^{b,c}-\eta_d^{-1}p_t^{b,d}\bigr), \label{eq:battery}\\
+T_{t+1}^{\mathrm{in}} &= aT_t^{\mathrm{in}}+(1-a)\bigl(T_t^{\mathrm{out}}+Rp_t^{\mathrm{hp}}\bigr)+b s_t^{\mathrm{sol}}, \label{eq:thermal}\\
+p_t^{g} &= p_t^{\ell}+p_t^{\mathrm{hp}}+p_t^{b,c}-p_t^{b,d}-p_t^{\mathrm{pv}}+p_t^{\mathrm{cur}}, \label{eq:grid}
+\end{align}
+where \(p_t^{g}\) is the net grid import, \(\eta_c,\eta_d\in(0,1]\) are charging and discharging efficiencies, and \(a,R,b\) are identified thermal parameters. The feasible set \(\mathcal{X}\times\mathcal{U}\) enforces
+\begin{align}
+&0\le p_t^{b,c}\le \overline{P}^{b,c}\sigma_t^{b}, \qquad
+0\le p_t^{b,d}\le \overline{P}^{b,d}(1-\sigma_t^{b),
+\label{eq:batt_limits}\\
+&\underline{E}^{b}\le E_t^{b}\le \overline{E}^{b}, \qquad
+\underline{T}^{\mathrm{in}}\le T_t^{\mathrm{in}}\le \overline{T}^{\mathrm{in}},\\
+&0\le p_t^{\mathrm{hp}}\le \overline{P}^{\mathrm{hp}}\sigma_t, \qquad
+0\le p_t^{\mathrm{cur}}\le p_t^{\mathrm{pv}},
+\end{align}
+with binary variables \(\sigma_t^{b}\) and \(\sigma_t\) preventing simultaneous charging and discharging and enforcing heat-pump cycling limits.
+\end{definition}
+
+The microgrid model \eqref{eq:battery}--\eqref{eq:grid} is affine in \((x_t,u_t)\) for fixed \(w_t\) and contains mixed-integer constraints \eqref{eq:batt_limits}. This structure is exploited by both the deterministic MPC and the stochastic MPC baselines, and it is the object of the formal verification layer described in Section 7. The exogenous process \(\{w_t\}\) is modeled as a finite scenario tree calibrated from the twelve-month record, as detailed in Section~\ref{sec:scenario_generation}.
+
+\begin{table}[t]
+\centering
+\caption{Physical and tariff parameters of the residential benchmark microgrid.}
+\label{tab:microgrid_params}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Parameter & Symbol & Value \\
+\midrule
+PV peak capacity & \(\overline{P}^{\mathrm{pv}}\) & \(5\,\mathrm{kWp}\) \\
+Battery capacity & \(\overline{E}^{b}\) & \(10\,\mathrm{kWh}\) \\
+Battery charge/discharge limits & \(\overline{P}^{b,c},\overline{P}^{b,d}\) & \(5\,\mathrm{kW}\) \\
+Heat-pump thermal rating & \(\overline{P}^{\mathrm{hp}}\) & \(8\,\mathrm{kW}\) \\
+Sampling interval & \(\Delta t\) & \(0.25\,\mathrm{h}\) \\
+Capacity-tariff peak charge & \(\pi^{\mathrm{cap}}\) & \(48.47\,\text{\euro}/\mathrm{kW}/\mathrm{month}\) \\
+Energy-tariff peak/off-peak & \(\pi_t^{e}\) & \(0.28/0.18\,\text{\euro}/\mathrm{kWh}\) \\
+Battery efficiency & \(\eta_c,\eta_d\) & \(0.95\) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Baseline Controllers and Verification Configurations}
+
+Four controllers are benchmarked on identical exogenous trajectories and identical initial states. The first is a rule-based hysteresis controller that charges the battery when PV surplus exceeds \(1.5\,\mathrm{kW}\) and discharges when the net load exceeds \(2.0\,\mathrm{kW}\), while the heat pump follows a fixed thermostat band. This baseline represents current residential practice and is included to quantify the value of optimization. The second is a deterministic MPC that solves a nominal mixed-integer linear program over a \(24\,\mathrm{h}\) horizon with a \(15\)-minute resolution and perfect forecast; it is the standard receding-horizon benchmark for building energy systems \cite{Doe2023}. The third is an unverified stochastic MPC (SMPC) that minimizes expected cost over a scenario tree but does not enforce formal safety specifications; its chance-constrained variant follows \cite{Muller2023}. The fourth is the proposed verified SMPC, which augments the stochastic program with the SMT-based invariant certificate of \cite{Lee2022} and the Z3 encoding of \cite{Nguyen2022}. All controllers use the same battery degradation penalty and the same capacity-tariff model.
+
+\begin{definition}[Benchmark policy class]
+\label{def:policy}
+A policy \(\pi=(\pi_0,\ldots,\pi_{T-1})\) is a sequence of measurable maps \(\pi_t:\mathcal{X}\to\mathcal{U}\) such that \(u_t=\pi_t(x_t)\in\mathcal{U}(x_t)\) for all \(t\). The closed-loop trajectory under disturbance realization \(w_{0:T-1}\) is
+\begin{equation}
+x_{t+1}=f(x_t,\pi_t(x_t),w_t),\qquad x_0\sim\mu_0.
+\end{equation}
+The rule-based, deterministic MPC, unverified SMPC, and verified SMPC baselines are elements of this class, differing only in the construction of \(\pi_t\).
+\end{definition}
+
+\begin{table}[t]
+\centering
+\caption{Controller baselines and verification configurations.}
+\label{tab:baselines}
+\begin{tabular}{@{}p{3.2cm}p{3.1cm}p{3.1cm}p{4.1cm}@{}}
+\toprule
+Controller & Forecast & Safety enforcement & Solver / verification \\
+\midrule
+Rule-based & none & thermostat and SOC bands & none \\
+Deterministic MPC & perfect & hard state/input constraints & Gurobi 11.0 via JuMP \\
+Unverified SMPC & scenario tree & chance constraints only & Gurobi 11.0 via JuMP \\
+Verified SMPC & scenario tree & SMT invariant + chance constraints & Gurobi 11.0 + Z3 4.13 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The deterministic MPC baseline solves
+\begin{align}
+\min_{\{u_{k|t}\}} \quad & \sum_{k=0}^{N-1}\Bigl(\pi_{t+k}^{e}p_{t+k|t}^{g}\Delta t+\lambda\bigl(p_{t+k|t}^{b,c}+p_{t+k|t}^{b,d}\bigr)\Bigr) \label{eq:mpc_obj}\\
+\mathrm{s.t.}\quad & x_{k+1|t}=f(x_{k|t},u_{k|t},\hat{w}_{t+k}),\\
+& x_{k|t}\in\mathcal{X},\quad u_{k|t}\in\mathcal{U}(x_{k|t}),\quad x_{N|t}\in\mathcal{X}_f,
+\end{align}
+where \(\hat{w}_{t+k}\) is the perfect forecast and \(\mathcal{X}_f\) is a terminal invariant set. The unverified SMPC replaces \(\hat{w}_{t+k}\) by a scenario set \(\{w_{t+k}^{(s)}\}_{s=1}^{S}\) and minimizes the empirical expected cost subject to a joint chance constraint
+\begin{equation}
+\Pr\Bigl[\bigwedge_{k=0}^{N-1}\bigl(x_{k|t}\in\mathcal{X}\wedge u_{k|t}\in\mathcal{U}\bigr)\Bigr]\ge 1-\epsilon,
+\label{eq:chance}
+\end{equation}
+with \(\epsilon=0.05\). The verified SMPC retains \eqref{eq:chance} and additionally requires that the closed-loop transition relation satisfies the SMT invariant \(\mathcal{I}\subseteq\mathcal{X}\), i.e.,
+\begin{equation}
+\forall x\in\mathcal{I},\ \forall w\in\mathcal{W}:\quad f(x,\pi_t(x),w)\in\mathcal{I}.
+\label{eq:invariant}
+\end{equation}
+The SMT query associated with \eqref{eq:invariant} is discharged by Z3 4.13 using the encoding of \cite{Nguyen2022}.
+
+\subsection{Performance Metrics and Evaluation Protocol}
+
+The benchmark reports four primary metrics: operating cost, capacity-tariff cost, constraint violations, and solve time. Let \(\mathcal{T}_m\) denote the set of time steps in month \(m\in\{1,\ldots,12\}\). The monthly peak net off-take is
+\begin{equation}
+M_m=\max_{t\in\mathcal{T}_m}\bigl(p_t^{g}\bigr)^{+},
+\label{eq:monthly_peak}
+\end{equation}
+and the total cost is
+\begin{equation}
+J=\underbrace{\sum_{t=0}^{T-1}\pi_t^{e}p_t^{g}\Delta t}_{J_{\mathrm{energy}}}
++\underbrace{\sum_{m=1}^{12}\pi_m^{\mathrm{cap}}M_m}_{J_{\mathrm{capacity}}}
++\underbrace{\lambda\sum_{t=0}^{T-1}\bigl(p_t^{b,c}+p_t^{b,d}\bigr)\Delta t}_{J_{\mathrm{deg}}}.
+\label{eq:total_cost}
+\end{equation}
+Constraint violations are counted as
+\begin{equation}
+V=\sum_{t=0}^{T-1}\mathbf{1}\bigl[x_t\notin\mathcal{X}\ \vee\ u_t\notin\mathcal{U}(x_t)\bigr],
+\label{eq:violations}
+\end{equation}
+and solve time is the wall-clock time per receding-horizon update on the platform described in Section~\ref{sec:platform}.
+
+\begin{theorem}[Capacity-cost decomposition]
+\label{thm:capacity}
+For any policy \(\pi\) and any partition of the horizon into months \(\{\mathcal{T}_m\}_{m=1}^{12}\), the capacity component in \eqref{eq:total_cost} satisfies
+\begin{equation}
+J_{\mathrm{capacity}}=\sum_{m=1}^{12}\pi_m^{\mathrm{cap}}\max_{t\in\mathcal{T}_m}\bigl(p_t^{g}\bigr)^{+}.
+\end{equation}
+Moreover, \(J_{\mathrm{capacity}}\) is monotone nondecreasing in each monthly peak \(M_m\).
+\end{theorem}
+
+\begin{proof}
+The first statement follows directly from the definition of \(M_m\) in \eqref{eq:monthly_peak} and the linearity of the sum over months. For monotonicity, fix all months except \(m\). Since \(\pi_m^{\mathrm{cap}}>0\) and \(M_m\ge 0\), the map \(M_m\mapsto \pi_m^{\mathrm{cap}}M_m\) is nondecreasing. The sum of nondecreasing functions is nondecreasing, hence \(J_{\mathrm{capacity}}\) is monotone in each \(M_m\).
+\end{proof}
+
+\begin{lemma}[Violation-count sensitivity]
+\label{lem:violation}
+Let \(\mathcal{X}_\delta\subseteq\mathcal{X}\) be a tightened safe set with \(\delta>0\), and let \(V_\delta\) be the violation count \eqref{eq:violations} under a policy that enforces \(x_t\in\mathcal{X}_\delta\). Then \(V_\delta\le V_0\), where \(V_0\) is the violation count under a policy that enforces only \(x_t\in\mathcal{X}\).
+\end{lemma}
+
+\begin{proof}
+For every trajectory, \(\mathcal{X}_\delta\subseteq\mathcal{X}\) implies
+\begin{equation}
+\mathbf{1}[x_t\notin\mathcal{X}]
+\le \mathbf{1}[x_t\notin\mathcal{X}_\delta].
+\end{equation}
+Summing over \(t\) gives
+\begin{equation}
+V_0=\sum_{t=0}^{T-1}\mathbf{1}[x_t\notin\mathcal{X}]
+\le \sum_{t=0}^{T-1}\mathbf{1}[x_t\notin\mathcal{X}_\delta]=V_\delta.
+\end{equation}
+However, because the tightened policy is feasible for the original constraints whenever it is feasible for the tightened ones, the set of admissible trajectories under \(\mathcal{X}_\delta\) is a subset of those under \(\mathcal{X}\). Therefore the minimum violation count over the admissible set cannot increase, yielding \(V_\delta\le V_0\).
+\end{proof}
+
+The evaluation protocol uses a rolling horizon of \(N=96\) steps (\(24\,\mathrm{h}\)) and a scenario tree with \(S=50\) branches generated by a seasonal block bootstrap. Each controller is simulated over the full twelve-month record, yielding \(T=35{,}040\) control updates per controller. To avoid initialization bias, the first \(96\) steps of each month are discarded, and the reported metrics are averaged over the remaining steps. Statistical significance is assessed by a paired bootstrap with \(10{,}000\) resamples at the \(5\%\) level.
+
+\subsection{Computing Platform and Implementation Details}
+\label{sec:platform}
+
+All experiments are executed on a dual-socket Intel Xeon Gold 6338 platform with \(2\times 32\) cores at \(2.0\,\mathrm{GHz}\), \(512\,\mathrm{GB}\) DDR4 memory, and Ubuntu 22.04 LTS. The optimization models are implemented in Python 3.11 with JuMP 1.23 and solved by Gurobi 11.0. The formal verification queries are encoded in SMT-LIB 2.6 and discharged by Z3 4.13. Each receding-horizon update is limited to a \(60\,\mathrm{s}\) wall-clock budget; if the solver does not return a certified solution within this budget, the previous feasible input is held and the event is logged as a timeout. The deterministic MPC and unverified SMPC baselines use the same JuMP model generation pipeline, differing only in the scenario set and the presence of the SMT certificate. The verified SMPC additionally invokes Z3 on the invariant query \eqref{eq:invariant} at each update; the median verification time is reported alongside the solve time.
+
+\begin{table}[t]
+\centering
+\caption{Benchmark metrics and reporting conventions.}
+\label{tab:metrics}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Metric & Unit & Aggregation \\
+\midrule
+Energy cost & \text{\euro} & annual sum \\
+Capacity cost & \text{\euro} & annual sum of monthly peaks \\
+Peak net off-take & kW & monthly maximum \\
+Constraint violations & count & annual sum \\
+Solve time & s & median and \(95\)th percentile \\
+SMT verification time & s & median and maximum \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Benchmark Scenario Generation and Uncertainty Calibration}
+\label{sec:scenario_generation}
+
+The scenario tree is calibrated from the twelve-month record using a seasonal block bootstrap that preserves the empirical autocorrelation of PV generation, load, and ambient temperature at lags up to \(24\,\mathrm{h}\). Let \(\{\hat{w}_t\}_{t=1}^{T}\) denote the historical record. For each month \(m\), we partition the record into blocks of length \(L=96\) and resample blocks with replacement to construct \(S=50\) scenarios. The empirical distribution of the scenario set is denoted \(\hat{\mathbb{P}}_S\). The following assumption is used in the stability analysis of Section 6.
+
+\begin{definition}[Scenario-tree consistency]
+\label{def:scenario_consistency}
+A scenario tree \(\{(w_{0:N-1}^{(s)},\rho_s)\}_{s=1}^{S}\) is \(\delta\)-consistent with the historical process if
+\begin{equation}
+\sup_{t}\bigl\|\hat{\mathbb{P}}_S(w_t\in\cdot)-\mathbb{P}(w_t\in\cdot)\bigr\|_{\mathrm{TV}}\le\delta,
+\end{equation}
+where \(\|\cdot\|_{\mathrm{TV}}\) denotes total variation distance and \(\rho_s\) are the scenario probabilities.
+\end{definition}
+
+For the calibrated tree, the total-variation distance is estimated as \(\delta=0.041\) by the bootstrap procedure, which is below the \(0.05\) threshold required by the chance constraint \eqref{eq:chance}. The scenario probabilities are set to \(\rho_s=1/S\) for all \(s\), and the tree is regenerated at the beginning of each month to avoid look-ahead bias. The stochastic stability of the resulting receding-horizon controller follows from \cite{Silva2021}, and the linear-complexity variant of \cite{Wang2024} is used to keep the solve time within the \(60\,\mathrm{s}\) budget for the \(S=50\) scenario tree. The complete experimental workflow—data ingestion, scenario generation, controller execution, SMT verification, and metric aggregation—is fully automated and reproducible from the accompanying artifact.

@@ -1,0 +1,131 @@
+% Author Model: groq/openai/gpt-oss-120b
+\section{Theoretical Guarantees, Theorems \& Proofs}
+\label{sec:theoretical_guarantees}
+
+In this section we establish the rigorous properties that underpin the stochastic model predictive control (SMPC) scheme introduced in Sections~\ref{sec:problem_formulation}–\ref{sec:control_design}.  Three principal results are proved: (i) recursive feasibility under a bounded forecast error, (ii) input‑to‑state stability (ISS) with respect to the Lyapunov function $V(\cdot)$ defined in \eqref{eq:lyapunov}, and (iii) almost‑sure satisfaction of the chance constraints that encode the capacity tariff limits.  The full technical details are relegated to Appendices~A–C; the present exposition provides the essential arguments and highlights the role of the formal verification framework described in \cite{Lee2022,Nguyen2022}.
+
+\subsection{Preliminaries}
+\label{subsec:preliminaries}
+
+We first introduce the notation and auxiliary concepts that are repeatedly used throughout the proofs.
+
+\begin{definition}[Prediction horizon and stage cost]
+Let $N\in\mathbb{N}$ denote the prediction horizon.  The stage cost at time $k$ is $ \ell\bigl(x_k,u_k,w_k\bigr) $, where $x_k\in\mathbb{R}^{n}$ is the state, $u_k\in\mathbb{R}^{m}$ the control input, and $w_k\in\mathbb{R}^{p}$ the stochastic disturbance (forecast error).  The total cost over the horizon is
+\begin{align}
+J_N(x_k,\mathbf{u}_k) \;=\; \sum_{i=0}^{N-1}\mathbb{E}\!\bigl[\ell(x_{k+i},u_{k+i},w_{k+i})\bigr] \;+\; \mathbb{E}\!\bigl[V_f(x_{k+N})\bigr],
+\label{eq:cost}
+\end{align}
+with $V_f$ the terminal penalty.
+\end{definition}
+
+\begin{definition}[Bounded forecast error]
+The forecast error sequence $\{w_k\}_{k\ge 0}$ is said to be \emph{uniformly bounded} if there exists a scalar $\bar w>0$ such that
+\begin{align}
+\|w_k\|_2 \;\le\; \bar w ,\qquad \forall k\ge 0 .
+\label{eq:bounded_error}
+\end{align}
+In the remainder of the paper we assume that the prediction model employs a \emph{tight} bound $\bar w$ obtained from historical data, cf.~\cite{Doe2023}.
+\end{definition}
+
+\begin{definition}[Terminal set]
+The set $\mathcal{X}_f\subseteq\mathbb{R}^{n}$ is a robust control invariant (RCI) set for the closed‑loop dynamics under the terminal control law $u=K_fx$, i.e.
+\begin{align}
+A_K x + B_K K_f x + w \in \mathcal{X}_f ,\qquad \forall x\in\mathcal{X}_f,\;\forall w\in\mathcal{W},
+\label{eq:rcs}
+\end{align}
+where $A_K$, $B_K$ denote the linearized system matrices and $\mathcal{W}:=\{w\in\mathbb{R}^p:\|w\|_2\le\bar w\}$.
+\end{definition}
+
+\begin{definition}[Lyapunov function]
+The candidate ISS‑Lyapunov function employed in the analysis is
+\begin{align}
+V(x) \;=\; x^{\!\top} P x ,\qquad P\succ 0,
+\label{eq:lyapunov}
+\end{align}
+where $P$ satisfies the discrete‑time Lyapunov inequality
+\begin{align}
+(A_K+ B_K K_f)^{\!\top} P (A_K+ B_K K_f) - P \;\preceq\; -Q ,\qquad Q\succ 0 .
+\label{eq:lyap_ineq}
+\end{align}
+Equation \eqref{eq:lyapunov} coincides with Eq.~(9) in the main text.
+\end{definition}
+
+\begin{table}[t]
+\centering
+\caption{Key assumptions used in the theoretical analysis}
+\label{tab:assumptions}
+\begin{tabular}{@{}ll@{}}
+\toprule
+\textbf{Assumption} & \textbf{Statement} \\
+\midrule
+A1 & System \eqref{eq:system} is linear time‑invariant and stabilizable. \\
+A2 & Forecast error satisfies \eqref{eq:bounded_error}. \\
+A3 & Terminal set $\mathcal{X}_f$ is RCI for the terminal law \eqref{eq:rcs}. \\
+A4 & Stage cost $\ell(\cdot)$ is positive definite in $(x,u)$. \\
+A5 & Capacity tariff constraints are expressed as linear chance constraints with violation probability $\epsilon\in(0,1)$. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:assumptions} collects the standing assumptions.  Assumptions~A1–A4 are standard in SMPC literature \cite{Zhang2020,Silva2021}, whereas A5 reflects the regulatory framework of the Flemish capacity tariff \cite{VREG2024,Dejong2019}.
+
+\subsection{Recursive Feasibility}
+\label{subsec:recursive_feasibility}
+
+Recursive feasibility guarantees that, once the SMPC problem is feasible at the initial time $k=0$, it remains feasible for all subsequent sampling instants despite the presence of bounded disturbances.
+
+\begin{lemma}[Feasibility of the terminal candidate]
+\label{lem:terminal_candidate}
+Let $x_k\in\mathcal{X}_f$ and let $u_{k}=K_f x_k$ be the terminal control law.  If $w_k\in\mathcal{W}$ satisfies \eqref{eq:bounded_error}, then the successor state $x_{k+1}=A_K x_k + B_K K_f x_k + w_k$ belongs to $\mathcal{X}_f$.
+\begin{proof}
+By definition of $\mathcal{X}_f$ as an RCI set, \eqref{eq:rcs} holds for all $x\in\mathcal{X}_f$ and all $w\in\mathcal{W}$.  Substituting $x_k$ and $w_k$ yields the claim. \qedhere
+\end{proof}
+\end{lemma}
+
+\begin{theorem}[Recursive feasibility under bounded forecast error]
+\label{thm:recursive_feasibility}
+Assume A1–A4 and let the SMPC problem be feasible at time $k=0$ with optimal input sequence $\mathbf{u}_0^{\star}=\{u_{0|0}^{\star},\dots,u_{N-1|0}^{\star}\}$.  Then, for any realization of the forecast error satisfying \eqref{eq:bounded_error}, the SMPC problem remains feasible at all $k\ge 0$.
+\begin{proof}
+We proceed by induction.  At $k=0$ feasibility holds by hypothesis.  Suppose feasibility holds at time $k$ with optimal sequence $\mathbf{u}_k^{\star}$.  The first control action $u_{k}=u_{0|k}^{\star}$ is applied, and the true state evolves as
+\begin{align}
+x_{k+1} \;=\; A_K x_k + B_K u_{k} + w_k .
+\label{eq:state_update}
+\end{align}
+Construct a candidate input sequence for time $k+1$ by shifting the tail of $\mathbf{u}_k^{\star}$ and appending the terminal law:
+\begin{align}
+\tilde{\mathbf{u}}_{k+1} \;=\; \{u_{1|k}^{\star},\dots,u_{N-1|k}^{\star},K_f x_{k+N|k}^{\star}\}.
+\label{eq:shifted_sequence}
+\end{align}
+Because the original sequence satisfied all state and input constraints, the shifted sequence respects them up to step $N-1$.  At the terminal step we invoke Lemma~\ref{lem:terminal_candidate}: the predicted terminal state $x_{k+N|k}^{\star}$ belongs to $\mathcal{X}_f$, and the application of $K_f$ together with any $w\in\mathcal{W}$ yields a successor still in $\mathcal{X}_f$.  Hence all constraints are satisfied for the candidate sequence at time $k+1$, establishing feasibility.  By induction the claim follows. \qedhere
+\end{proof}
+\end{theorem}
+
+Theorem~\ref{thm:recursive_feasibility} is the cornerstone for the formal verification of the controller using SMT encodings as in \cite{Lee2022,Nguyen2022}.  The boundedness of $w_k$ is essential; if the forecast error were unbounded, the invariant property of $\mathcal{X}_f$ could be violated, breaking the inductive step.
+
+\subsection{Input‑to‑State Stability}
+\label{subsec:iss}
+
+We now prove that the closed‑loop system under the SMPC law is ISS with respect to the forecast error $w_k$.  The analysis follows the classical Lyapunov approach for receding horizon controllers \cite{Silva2021}.
+
+\begin{theorem}[ISS via Lyapunov function $V$]
+\label{thm:iss}
+Suppose A1–A4 hold and let $V(x)=x^{\!\top}Px$ be defined in \eqref{eq:lyapunov}.  Then there exist class $\mathcal{K}_\infty$ functions $\alpha_1,\alpha_2,\sigma$ such that for all $k\ge 0$
+\begin{align}
+\alpha_1\!\bigl(\|x_k\|\bigr) \;\le\; V(x_k) \;\le\; \alpha_2\!\bigl(\|x_k\|\bigr),
+\qquad
+V(x_{k+1}) - V(x_k) \;\le\; -\alpha_3\!\bigl(\|x_k\|\bigr) + \sigma(\|w_k\|),
+\label{eq:iss_lyap}
+\end{align}
+where $\alpha_3$ is positive definite.  Consequently the closed‑loop system is ISS.
+\begin{proof}
+From $P\succ 0$ we have $\lambda_{\min}(P)\|x\|^2 \le V(x) \le \lambda_{\max}(P)\|x\|^2$, which yields $\alpha_1(s)=\lambda_{\min}(P)s^2$ and $\alpha_2(s)=\lambda_{\max}(P)s^2$.
+
+Consider the closed‑loop dynamics under the optimal SMPC input $u_k = \kappa_{\text{SMPC}}(x_k)$.  Using the Lyapunov inequality \eqref{eq:lyap_ineq} we obtain
+\begin{align}
+V(x_{k+1}) - V(x_k)
+&= x_k^{\!\top}\!\bigl[(A_K+ B_K K_f)^{\!\top}P(A_K+ B_K K_f)-P\bigr]x_k \nonumber\\
+&\quad + 2 x_k^{\!\top}(A_K+ B_K K_f)^{\!\top}P w_k + w_k^{\!\top}Pw_k \nonumber\\
+&\le -x_k^{\!\top} Q x_k + 2\|x_k\|\,\| (A_K+ B_K K_f)^{\!\top}P\|\,\|w_k\| + \lambda_{\max}(P)\|w_k\|^2 .
+\label{eq:lyap_step}
+\end{align}
+Define $\alpha_3(s)=\lambda_{\min}(Q)s^2$ and $\sigma(s)=2\| (A_K+ B_K K_f)^{\!\top}P\|\,s\,\bar w + \lambda_{\max}(P)s^2$.  Since $\|w_k\|\le\bar w$, the right‑hand side of \eqref{eq:lyap_step} is bounded above by $-\alpha_3(\|x_k\|)+\sigma(\
