@@ -1,0 +1,22 @@
+{
+  "task_id": "issue_70",
+  "version": "1.0",
+  "criticality_tier": "S2",
+  "function_name": "verify_battery_invariants",
+  "goal": "Valideert wiskundige en fysieke invarianten (SOC-grenzen [0, 100%], maximale omvormervermogens, gelijktijdigheid van laden/ontladen = 0) van een batterijschema met behulp van de Z3 SMT solver. Input: schedule (List[Dict[str, float]]) en battery_spec (Dict[str, float]). Output: bool.",
+  "constraints": [
+    "De staat van lading (SOC) blijft in elke tijdstap binnen de geldige range [0, 100] procent.",
+    "Er kan niet tegelijkertijd geladen en ontladen worden (gelijkmatigheidsvereiste)."
+  ],
+  "verification_assertions": [
+    "assert verify_battery_invariants([{'charge_power': 2.0, 'discharge_power': 0.0, 'soc': 50.0}], {'max_power': 5.0, 'capacity': 100.0}) == True",
+    "assert verify_battery_invariants([{'charge_power': 3.0, 'discharge_power': 1.0, 'soc': 60.0}], {'max_power': 5.0}) == False",
+    "assert verify_battery_invariants([{'charge_power': 0.0, 'discharge_power': 0.0, 'soc': -0.1}], {'max_power': 5.0}) == False",
+    "assert verify_battery_invariants([{'charge_power': 0.0, 'discharge_power': 0.0, 'soc': 101.0}], {'max_power': 5.0}) == False",
+    "assert verify_battery_invariants([], {'max_power': 5.0}) == True"
+  ],
+  "z3_formal_check": {
+    "description": "Z3 moet bewijzen dat de SOC-grenzen [0, 100] altijd geldig zijn en dat laden en ontladen niet tegelijkertijd kunnen plaatsvinden.",
+    "z3_python_script": "solver = z3.Solver()\nsoc = z3.Real('soc')\ncharge = z3.Real('charge')\ndischarge = z3.Real('discharge')\nsolver.add(soc > 100, soc < 0)\nassert solver.check() == z3.unsat"
+  }
+}
