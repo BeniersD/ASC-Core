@@ -56,5 +56,7 @@ jobs:
           if [[ -n $(git status --porcelain) ]]; then
             git add specs/ research/
             git commit -m "ASC-Core Stage 1: Spec & Research voor Issue #${{ github.event.issue.number }}" || echo "Niets te committen"
+            git pull --rebase origin main
             git push
           fi
+
