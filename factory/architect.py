@@ -32,7 +32,10 @@ def vraag_ai_spec(issue_nummer: str, titel: str, beschrijving: str) -> dict:
     bestaande = haal_bestaande_modules_op()
     org_ctx = laad_organisatie_context()
     prompt = f"""
-Je bent de METIS Specification Architect (Stage 1).
+Je bent de ASC-Core Specification Architect (Stage 1).
+Houd verplicht rekening met de actieve bedrijfsrollen en kwaliteitsdoelen:
+{org_ctx}
+
 Vertaal de gebruikerswens naar een strikte, formeel verifieerbare JSON-specificatie voor een Python-module.
 
 Bestaande geverifieerde modules in dit bedrijf (mogen geïmporteerd en hergebruikt worden!):
