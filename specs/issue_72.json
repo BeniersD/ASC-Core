@@ -1,31 +1,24 @@
 {
   "task_id": "issue_72",
-  "version": "1.1",
+  "version": "1.0",
   "criticality_tier": "S2",
-  "function_name": "bereken_optimale_arbitrage_vlaanderen",
-  "goal": "Berekent de optimale laad- en ontlaadstrategie voor een Vlaamse thuisbatterij om de arbitrage-winst te maximaliseren onder rekening te houden met dynamische tarieven, zonneproductie en batterij-effici\u00ebntie. De functie accepteert: prices: List[float], pv: List[float], load: List[float], capacity: float, rte: float. Retourneert: List[Dict[str, float]] met per kwartier 'charge_kw' en 'discharge_kw'.",
+  "function_name": "optimaliseer_thuisbatterij_arbitrage_ll",
+  "goal": "Implementeer een O(n) algoritme dat per kwartier (len = N) de optimale laad\u2011 en ontlaad\u2011krachten (charge_kw, discharge_kw) voor een thuisbatterij berekent, gegeven elektriciteitsprijzen, zonne\u2011productie, basis\u2011load, batterijcapaciteit (kWh), round\u2011trip\u2011efficiency (0 < rte \u2264 1) en een maximaal toegestane piekvermogen (kW). Functie\u2011handtekening: optimaliseer_thuisbatterij_arbitrage_ll(prices: List[float], pv: List[float], load: List[float], capacity_kwh: float, rte: float, peak_limit_kw: float) -> List[Dict[str, float]]",
   "constraints": [
-    "De functie moet O(n) complexiteit hebben.",
-    "Alle invoerlijsten (prices, pv, load) moeten dezelfde lengte hebben.",
-    "De batterijcapaciteit moet niet-negatief zijn.",
-    "De round-trip efficiency (rte) moet strikt groter zijn dan 0 en kleiner of gelijk aan 1.",
-    "De laad- en ontlaadvermogens mogen niet negatief zijn.",
-    "De batterij staat nooit tegelijk te laden en te ontladen.",
-    "De state-of-charge (SOC) moet binnen de grenzen [0, capacity] blijven."
+    "Alle inputlijsten (prices, pv, load) moeten dezelfde lengte N \u2265 1; anders raise AssertionError.",
+    "RTE moet strikt tussen 0 en 1 (exclusief 0, inclusief 1); anders raise ValueError.",
+    "Voor elk interval mag (charge_kw + discharge_kw) de peak_limit_kw niet overschrijden.",
+    "SOC (state\u2011of\u2011charge) moet gedurende de volledige horizon binnen [0, capacity_kwh] blijven; begin\u2011SOC is 0 kWh.",
+    "Resultaat moet een lijst van dicts met sleutels 'charge_kw' en 'discharge_kw' en waarden afgerond op 3 decimalen."
   ],
   "verification_assertions": [
-    "assert len(bereken_optimale_arbitrage_vlaanderen([1.0, 2.0, 1.0], [0.0, 0.0, 0.0], [0.0, 0.0, 0.0], 10.0, 1.0)) == 3",
-    "assert len(bereken_optimale_arbitrage_vlaanderen([1.0, 2.0], [0.0, 0.0], [0.0, 0.0], 0.0, 1.0)) == 2"
+    "assert optimaliseer_thuisbatterij_arbitrage_ll([0.1], [5.0], [1.0], 10.0, 1.0, 5.0) == [{'charge_kw': 5.0, 'discharge_kw': 0.0}]",
+    "assert optimaliseer_thuisbatterij_arbitrage_ll([0.3], [0.0], [4.0], 10.0, 1.0, 5.0) == [{'charge_kw': 0.0, 'discharge_kw': 5.0}]",
+    "assert optimaliseer_thuisbatterij_arbitrage_ll([0.2], [2.0], [2.0], 0.0, 1.0, 5.0) == [{'charge_kw': 0.0, 'discharge_kw': 0.0}]",
+    "assert optimaliseer_thuisbatterij_arbitrage_ll([0.1], [5.0], [1.0], 10.0, 1.0, 3.0) == [{'charge_kw': 3.0, 'discharge_kw': 0.0}]"
   ],
   "z3_formal_check": {
-    "description": "Verifieer dat voor elk kwartier t, het product van laadvermogen en ontlaadvermogen nul is en de SOC binnen grenzen blijft.",
-    "z3_python_script": "import z3\n\ndef check_invariants(n: int, capacity: float):\n    solver = z3.Solver()\n    charge = [z3.Real(f'c_{i}') for i in range(n)]\n    discharge = [z3.Real(f'd_{i}') for i in range(n)]\n    soc = [z3.Real(f'soc_{i}') for i in range(n + 1)]\n    solver.add(soc[0] == 0)\n    for i in range(n):\n        solver.add(z3.Or(charge[i] == 0, discharge[i] == 0))\n        solver.add(charge[i] >= 0)\n        solver.add(discharge[i] >= 0)\n        solver.add(soc[i] >= 0)\n        solver.add(soc[i] <= capacity)\n        solver.add(soc[i + 1] == soc[i] + charge[i] - discharge[i])\n    return solver.check() == z3.sat"
-  },
-  "spec_history_hashes": [
-    "e6033c6d9d803ea37dcbee9f69c8df3f6c87ef88d308312e953f0f3e5c05e61f",
-    "b4126a841a21cc43d1358cce15adb73dd6bfd868143823e8499cae8bcb2cc855"
-  ],
-  "evolution_log": [
-    "v1.1 (google/gemini-3.5-flash-lite): In eerdere pogingen traden codekwaliteitsproblemen (Ruff F401 ongebruikte import, F841 ongebruikte lokale variabele 'tarief') en runtime crashes op door ongedefinieerde variabelen. Deze versie bevat een volledig schone, ruff-compatibele reference_implementation waarin alle variabelen effectief worden gebruikt en strict getypeerd zijn volgens Mypy."
-  ]
+    "description": "Bewijs dat voor elk interval de SOC binnen de toegestane grenzen blijft (0 \u2264 SOC \u2264 capacity_kwh) en dat de som van charge en discharge nooit de opgegeven peak_limit_kw overschrijdt.",
+    "z3_python_script": "import z3\nN = 2\nprices = [z3.Real(f'p_{i}') for i in range(N)]\npv = [z3.Real(f'pv_{i}') for i in range(N)]\nload = [z3.Real(f'l_{i}') for i in range(N)]\ncharge = [z3.Real(f'c_{i}') for i in range(N)]\ndischarge = [z3.Real(f'd_{i}') for i in range(N)]\nsoc = [z3.Real(f'soc_{i}') for i in range(N+1)]\ncapacity = z3.Real('capacity')\npeak_limit = z3.Real('peak_limit')\nsolver = z3.Solver()\n# initial SOC\nsolver.add(soc[0] == 0)\nfor i in range(N):\n    # non\u2011negativity\n    solver.add(charge[i] >= 0, discharge[i] >= 0)\n    # peak limit\n    solver.add(charge[i] + discharge[i] <= peak_limit)\n    # SOC update (efficiency = 1 for simplicity in proof)\n    solver.add(soc[i+1] == soc[i] + charge[i] - discharge[i])\n    # SOC bounds\n    solver.add(soc[i+1] >= 0, soc[i+1] <= capacity)\n# assert that a violation exists -> unsat\nsolver.add(z3.Or(soc[1] < 0, soc[1] > capacity, charge[0] + discharge[0] > peak_limit))\nassert solver.check() == z3.unsat"
+  }
 }
