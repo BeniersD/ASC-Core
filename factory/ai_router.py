@@ -19,6 +19,20 @@ def is_definitieve_krediet_fout(fout_tekst: str) -> bool:
     indicatoren = ["401", "402", "403", "quota", "credit", "balance", "insufficient", "invalid"]
     return any(woord in t for woord in indicatoren)
 
+def _roep_pollinations(prompt: str) -> tuple[str, str]:
+    req = urllib.request.Request(
+        "https://pollinations.ai",
+        data=json.dumps({
+            "model": "qwen-coder",
+            "messages": [{"role": "user", "content": prompt}],
+            "temperature": 0.15
+        }).encode("utf-8"),
+        headers={"Content-Type": "application/json"}
+    )
+    with urllib.request.urlopen(req, timeout=30) as resp:
+        data = json.loads(resp.read().decode("utf-8"))
+    return data["choices"][0]["message"]["content"], "pollinations/qwen-coder"
+
 def _roep_openai_compatibel(url: str, api_key: str, modellen: list[str], prefix: str, prompt: str) -> tuple[str, str]:
     if not api_key:
         raise RuntimeError(f"401 Geen API key voor {prefix}")
