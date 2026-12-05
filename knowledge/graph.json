@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-05T12:04:01.443469+00:00",
+  "updated_at": "2026-12-05T12:06:10.432475+00:00",
   "software_modules": [
     {
       "function_name": "bereken_btw",
@@ -273,6 +273,10 @@
     {
       "file": "research/research_52.md",
       "title": "\ud83d\udd2c ASC-Core Scientific Research Report 52"
+    },
+    {
+      "file": "research/research_79.md",
+      "title": "Wetenschappelijke Analyse: EcoPayroll (79)"
     }
   ],
   "published_papers": [
@@ -282,5 +286,5 @@
       "title": "Formal Verification and Stochastic Model Predictive Control for Residential Multi-Energy Microgrids under Capacity Tariffs"
     }
   ],
-  "knowledge_hash": "88c52fbd95545cc33aac884933567f3ed7d47b36b8b46af197b5761348b2035d"
+  "knowledge_hash": "d4823a4919e3e17bab08a5d379c4d0934aed02c5c65f55b9747ba0d42af18498"
 }
