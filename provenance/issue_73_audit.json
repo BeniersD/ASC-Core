@@ -1,0 +1,58 @@
+{
+  "timestamp": "2026-12-05T11:40:43.884087+00:00",
+  "task_id": "issue_73",
+  "criticality_tier": "S2",
+  "spec_file": "specs/issue_73.json",
+  "spec_hash": "9954c667788ae130821b3c757cdec45ed9f8ae3a9b562147066cee1af78c6dea",
+  "release_decision": "ADMITTED",
+  "quality_gate": {
+    "bandit_security": "PASS",
+    "ruff_quality": "PASS",
+    "mypy_types": "PASS",
+    "max_loop_depth": 1,
+    "execution_ms": 0.329,
+    "peak_memory_kb": 22.54,
+    "sonarqube_rating": "A",
+    "time_complexity": "O(n)",
+    "space_complexity": "O(n)",
+    "code_review": "Geen optimalisatie nodig, algoritme is optimaal voor dit probleem. (Big-O: O(n) tijd / O(n) ruimte, door google/gemini-3.5-flash-lite)",
+    "mutation_score_pct": 50.0,
+    "mutants_killed": "3/6",
+    "chaos_qa_timestamp": "2026-12-05T11:40:44.436338+00:00"
+  },
+  "attempts": [
+    {
+      "poging": 1,
+      "model": "google/gemini-3.5-flash-lite",
+      "code_hash": "cbac6896700cd5ad3b3584ff9b724d6280f36c0611bd1dacab0ea3924ab9fac2",
+      "verificatie_status": "fail",
+      "devsecops_checks": {
+        "bandit_security": "PASS",
+        "ruff_quality": "FAIL",
+        "mypy_types": "PASS",
+        "max_loop_depth": 1
+      },
+      "details": "Code Quality / Complexity probleem (Ruff): C901 `bereken_thuisbatterij_piekafvlakking` is too complex (11 > 10)\n --> /tmp/tmpgd9r4ws4.py:4:5\n  |\n2 | from typing import List, Tuple\n3 |\n4 | def bereken_thuisbatterij_piekafvlakking(\n  |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n5 |     net_load_profile: List[float],\n6 |     max_capacity_kwh: float,\n  |\n\nFound 1 error."
+    },
+    {
+      "poging": 2,
+      "model": "google/gemini-3.5-flash-lite",
+      "code_hash": "6bf8d2b48090dc87cddc4b1b3a3ec17ebc470e18418c8b642eee1d78a05202b7",
+      "verificatie_status": "pass",
+      "devsecops_checks": {
+        "bandit_security": "PASS",
+        "ruff_quality": "PASS",
+        "mypy_types": "PASS",
+        "max_loop_depth": 1,
+        "execution_ms": 0.329,
+        "peak_memory_kb": 22.54,
+        "sonarqube_rating": "A",
+        "time_complexity": "O(n)",
+        "space_complexity": "O(n)",
+        "code_review": "Geen optimalisatie nodig, algoritme is optimaal voor dit probleem. (Big-O: O(n) tijd / O(n) ruimte, door google/gemini-3.5-flash-lite)"
+      },
+      "details": "Tier S2 + DevSecOps & Big-O (O(n)) geslaagd in 0.33 ms (Rating A)."
+    }
+  ],
+  "record_hash": "3119555090276016d5d42ebc64eb06aa19ccca94f40c00156ff81f37fe12530c"
+}
