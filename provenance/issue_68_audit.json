@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-05T00:23:21.820742+00:00",
+  "timestamp": "2026-12-05T11:05:02.670199+00:00",
   "task_id": "issue_68",
   "criticality_tier": "S2",
   "spec_file": "specs/issue_68.json",
@@ -9,8 +9,21 @@
   "attempts": [
     {
       "poging": 1,
-      "model": "google/gemini-3.5-flash-lite",
-      "code_hash": "eb30a925eef59e57f4c9abcbae14dbfacab21f7f6d62a7d31a87153f5c6be2da",
+      "model": "groq/qwen/qwen3.8-27b",
+      "code_hash": "94c544eedfff039e276f6f6825e509d0b6988469053443bfc83286246b265be7",
+      "verificatie_status": "fail",
+      "devsecops_checks": {
+        "bandit_security": "PASS",
+        "ruff_quality": "FAIL",
+        "mypy_types": "PASS",
+        "max_loop_depth": 1
+      },
+      "details": "Code Quality / Complexity probleem (Ruff): C901 `korte_snake_case_functienaam` is too complex (11 > 10)\n --> /tmp/tmpx4ipgm9f.py:1:5\n  |\n1 | def korte_snake_case_functienaam(prices: List[float], pv: List[float], load: List[float], capacity: float, rte: float) -> List[Dict[str\u2026\n  |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n2 |     if not prices or len(prices) != len(pv) or len(prices) != len(load):\n3 |         raise ValueError(\"Input lists must have the same positive length\")\n  |\n\nF821 Undefined name `List`\n --> /tmp/tmpx4ipgm9f.py:1:42\n  |\n1 | def korte_snake_case_functienaam(prices: List[float], pv: List[float], load: List[float], capacity: float, rte: float) -> List[Dict[str\u2026\n  |                                          ^^^^\n2 |     if not prices or len(prices) != len(pv) or len(prices) != len(load):\n3 |         raise ValueError(\"Input lists must have the same positive length\")\n  |\n\nF821 Undefined name `List`\n --> /tmp/tmpx4ipgm9f.py:1:59\n  |\n1 | def korte_snake_case_functienaam(prices: List[float], pv: List[float], load: List[float], capacity: float, rte: float) -> List[Dict[str\u2026\n  |                                                           ^^^^\n2 |     if not prices or len(prices) != len(pv) or len(prices) != len(load):\n3 |         raise ValueError(\"Input lists must have the same positive length\")\n  |\n\nF821 Undefined name `List`\n --> /tmp/tmpx4ipgm9f.py:1:78\n  |\n1 | def korte_snake_case_functienaam(prices: List[float], pv: List[float], load: List[float], capacity: float, rte: float) -> List[Dict[str\u2026\n  |                                                                              ^^^^\n2 |     if not prices or len(prices) != len(pv) or len(prices) != len(load):\n3 |         raise ValueError(\"Input lists must have the same positive length\")\n  |\n\nF821 Undefined name `List`\n --> /tmp/tmpx4ipgm9f.py:1:123\n  |\n1 | def korte_snake_case_functienaam(prices: List[float], pv: List[float], load: List[float], capacity: float, rte: float) -> List[Dict[str\u2026\n  |                                                                                                                           ^^^^\n2 |     if not prices or len(prices) != len(pv) or len(prices) != len(load):\n3 |         raise ValueError(\"Input lists must have the same positive length\")\n  |\n\nF821 Undefined name `Dict`\n --> /tmp/tmpx4ipgm9f.py:1:128\n  |\n1 | \u2026[float], load: List[float], capacity: float, rte: float) -> List[Dict[str, float]]:\n  |                                                                   ^^^^\n2 | \u2026len(load):\n3 | \u2026ive length\")\n  |\n\nF821 Undefined name `List`\n  --> /tmp/tmpx4ipgm9f.py:10:14\n   |\n 9 |     n = len(prices)\n10 |     results: List[Dict[str, float]] = []\n   |              ^^^^\n11 |     soc = 0.0\n   |\n\nF821 Undefined name `Dict`\n  --> /tmp/tmpx4ipgm9f.py:10:19\n   |\n 9 |     n = len(prices)\n10 |     results: List[Dict[str, float]] = []\n   |                   ^^^^\n11 |     soc = 0.0\n   |\n\nF841 Local variable `price` is assigned to but never used\n  --> /tmp/tmpx4ipgm9f.py:14:9\n   |\n13 |     for i in range(n):\n14 |         price = prices[i]\n   |         ^^^^^\n15 |         pv_power = pv[i]\n16 |         load_power = load[i]\n   |\nhelp: Remove assignment to unused variable `price`\n   |\n13 |     for i in range(n):\n   -         price = prices[i]\n14 +         prices[i]\n15 |         pv_power = pv[i]\n   |\nnote: This is an unsafe fix and may change runtime behavior\n\nFound 9 errors.\n1 unsafe fix available with `--fix --unsafe-fixes`."
+    },
+    {
+      "poging": 2,
+      "model": "openrouter/nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
+      "code_hash": "3559b5bae3f8752521ea6d839cf12ce44d15585bd3dbead14a826879d843e19e",
       "verificatie_status": "fail",
       "devsecops_checks": {
         "bandit_security": "PASS",
@@ -21,22 +34,9 @@
       "details": "Runtime crash tijdens 'assert len(korte_snake_case_functienaam(prices, pv, load, capacity, rte)) == len(prices) == len(pv) == len(load)': name 'prices' is not defined"
     },
     {
-      "poging": 2,
-      "model": "google/gemini-3.5-flash-lite",
-      "code_hash": "32a5bf1db1b0d6dd7134c0ac4ae59b09a69c4d1cf6229dad6df8e5a2c0689cb1",
-      "verificatie_status": "fail",
-      "devsecops_checks": {
-        "bandit_security": "PASS",
-        "ruff_quality": "FAIL",
-        "mypy_types": "PASS",
-        "max_loop_depth": 1
-      },
-      "details": "Code Quality / Complexity probleem (Ruff): F841 Local variable `indexed_prices` is assigned to but never used\n  --> /tmp/tmp_uadtipw.py:17:5\n   |\n16 |     # Sort indices by price to find best charge and discharge times\n17 |     indexed_prices = sorted(enumerate(prices), key=lambda x: x[1])\n   |     ^^^^^^^^^^^^^^\n18 |     \n19 |     # Initialize baseline zeros\n   |\nhelp: Remove assignment to unused variable `indexed_prices`\n   |\n16 |     # Sort indices by price to find best charge and discharge times\n   -     indexed_prices = sorted(enumerate(prices), key=lambda x: x[1])\n17 +     sorted(enumerate(prices), key=lambda x: x[1])\n18 |     \n   |\nnote: This is an unsafe fix and may change runtime behavior\n\nB905 `zip()` without an explicit `strict=` parameter\n  --> /tmp/tmp_uadtipw.py:37:17\n   |\n35 |             discharges[i] = float(discharge_possible)\n36 |\n37 |     for c, d in zip(charges, discharges):\n   |                 ^^^^^^^^^^^^^^^^^^^^^^^^\n38 |         result.append({\n39 |             \"charge_power_kw\": float(c),\n   |\nhelp: Add explicit value for parameter `strict=`\n   |\n36 |\n   -     for c, d in zip(charges, discharges):\n37 +     for c, d in zip(charges, discharges, strict=False):\n38 |         result.append({\n   |\nnote: This is an unsafe fix and may change runtime behavior\n\nFound 2 errors.\n2 unsafe fixes available with `--fix --unsafe-fixes`."
-    },
-    {
       "poging": 3,
       "model": "google/gemini-3.5-flash-lite",
-      "code_hash": "6be684e698a8b85778b8c4640df7903b4e1ebc0798238024c21a3642ad3db26e",
+      "code_hash": "b7d4130ecb9cb81657b0f1679dc69f8bc6bc2aa6738571ae3f989963bf591476",
       "verificatie_status": "fail",
       "devsecops_checks": {
         "bandit_security": "PASS",
@@ -47,5 +47,5 @@
       "details": "Runtime crash tijdens 'assert len(korte_snake_case_functienaam(prices, pv, load, capacity, rte)) == len(prices) == len(pv) == len(load)': name 'prices' is not defined"
     }
   ],
-  "record_hash": "7252f24bd4cc21d6cb2e2f40d66ac2962ed461f434cdf54a9a60109eb51b6fb6"
+  "record_hash": "0e0eb883cff9d45a1852011f7a4bbddde0c894fe6a9c9987447d9284722bade2"
 }
