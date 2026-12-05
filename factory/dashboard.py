@@ -122,6 +122,16 @@ def genereer_dashboard():
             <td><code>S: {m['spec_hash']}</code><br><code>R: {m['record_hash']}</code></td>
         </tr>"""
 
+    org_html = ""
+    if os.path.exists("org/organization.json"):
+        with open("org/organization.json", "r", encoding="utf-8") as of:
+            org_data = json.load(of)
+        rollen_items = "".join(
+            f'<div class="card"><span class="badge" style="background:#06b6d4">ROLE</span><h4 style="margin:0.5rem 0 0.3rem 0">{html_lib.escape(r.get("title", ""))}</h4><p style="font-size:0.82rem;color:#94a3b8;font-weight:normal">{html_lib.escape(r.get("mandate", ""))}</p></div>'
+            for r in org_data.get("active_roles", [])
+        )
+        org_html = f'<h2 class="sec">Autonome Organisatie & Actieve Rollen (v{html_lib.escape(str(org_data.get("org_version", "1.0")))})</h2><div class="grid-2">{rollen_items}</div>'
+
     html = f"""<!DOCTYPE html><html lang="nl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>ASC-Core — Autonomous Software Company</title>
     <style>
         body {{ font-family: system-ui, sans-serif; background: #090d16; color: #f8fafc; margin: 0; padding: 2rem; }}
