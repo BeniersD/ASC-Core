@@ -1,0 +1,51 @@
+{
+  "timestamp": "2026-12-05T11:57:59.144364+00:00",
+  "task_id": "issue_72",
+  "criticality_tier": "S2",
+  "spec_file": "specs/issue_72.json",
+  "spec_hash": "0546004446548f4b1667c2136c9afd4bb798698a4446b515b58caf7325841afd",
+  "release_decision": "REJECTED",
+  "quality_gate": {},
+  "attempts": [
+    {
+      "poging": 1,
+      "model": "groq/openai/gpt-oss-120b",
+      "code_hash": "3c4e48ff70154b41ce834ffa63e4c6f1ffc6fcdfec5c852b4e4bd7187f2c438e",
+      "verificatie_status": "fail",
+      "devsecops_checks": {
+        "bandit_security": "PASS",
+        "ruff_quality": "FAIL",
+        "mypy_types": "PASS",
+        "max_loop_depth": 1
+      },
+      "details": "Code Quality / Complexity probleem (Ruff): C901 `bereken_optimale_arbitrage_vlaanderen` is too complex (17 > 10)\n --> /tmp/tmpd35yjuxm.py:3:5\n  |\n1 | from typing import List, Dict\n2 |\n3 | def bereken_optimale_arbitrage_vlaanderen(\n  |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n4 |     prices: List[float],\n5 |     pv: List[float],\n  |\n\nFound 1 error."
+    },
+    {
+      "poging": 2,
+      "model": "google/gemini-3.5-flash-lite",
+      "code_hash": "600fade87276cd9ab1c1b7ab17a0c7be4cda0461522de7341fea309f3669c4e1",
+      "verificatie_status": "fail",
+      "devsecops_checks": {
+        "bandit_security": "PASS",
+        "ruff_quality": "FAIL",
+        "mypy_types": "PASS",
+        "max_loop_depth": 1
+      },
+      "details": "Code Quality / Complexity probleem (Ruff): B905 `zip()` without an explicit `strict=` parameter\n  --> /tmp/tmp5gp20rz_.py:12:31\n   |\n11 | def _bereken_netto_vraag(pv: List[float], load: List[float]) -> List[float]:\n12 |     return [l - p for p, l in zip(pv, load)]\n   |                               ^^^^^^^^^^^^^\n13 |\n14 | def _bepaal_laad_ontlaad(netto: float, soc: float, capacity: float, max_kw: float = 5.0) -> tuple[float, float]:\n   |\nhelp: Add explicit value for parameter `strict=`\n   |\n11 | def _bereken_netto_vraag(pv: List[float], load: List[float]) -> List[float]:\n   -     return [l - p for p, l in zip(pv, load)]\n12 +     return [l - p for p, l in zip(pv, load, strict=False)]\n13 |\n   |\nnote: This is an unsafe fix and may change runtime behavior\n\nFound 1 error.\n1 unsafe fix available with `--fix --unsafe-fixes`."
+    },
+    {
+      "poging": 3,
+      "model": "google/gemini-3.5-flash-lite",
+      "code_hash": "df7dfef9c5034a778a50da3fdb7aec94498d2a5071a70081081ce3e8e7245e48",
+      "verificatie_status": "fail",
+      "devsecops_checks": {
+        "bandit_security": "PASS",
+        "ruff_quality": "FAIL",
+        "mypy_types": "PASS",
+        "max_loop_depth": 1
+      },
+      "details": "Code Quality / Complexity probleem (Ruff): C901 `bereken_optimale_arbitrage_vlaanderen` is too complex (16 > 10)\n --> /tmp/tmprqf37gw2.py:4:5\n  |\n4 | def bereken_optimale_arbitrage_vlaanderen(\n  |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n5 |     prices: List[float],\n6 |     pv: List[float],\n  |\n\nFound 1 error."
+    }
+  ],
+  "record_hash": "40496b5336b539788a08cce47ea9082bddf751e133ee39512497a95ab53b2f40"
+}
