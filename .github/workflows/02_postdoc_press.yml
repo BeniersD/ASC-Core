@@ -117,16 +117,18 @@ jobs:
           HF_TOKEN: ${{ secrets.HF_TOKEN }}                   
         run: python factory/peer_reviewer.py "${{ github.event.issue.number }}"
       - name: Installeer TeX Live & Compileer LaTeX naar PDF
-        continue-on-error: true
         run: |
           sudo apt-get update && sudo apt-get install -y --no-install-recommends texlive-latex-base texlive-latex-recommended texlive-latex-extra texlive-science texlive-fonts-recommended
           cd papers
-          TEX_FILE=$(ls paper_${{ github.event.issue.number }}*.tex | head -n 1)
-          BASE_NAME="${TEX_FILE%.tex}"
-          pdflatex -interaction=nonstopmode "$TEX_FILE" || true
-          bibtex "$BASE_NAME" || true
-          pdflatex -interaction=nonstopmode "$TEX_FILE" || true
-          pdflatex -interaction=nonstopmode "$TEX_FILE" || true
+          for tex in paper_*.tex; do
+            [ -f "$tex" ] || continue
+            base="${tex%.tex}"
+            pdflatex -interaction=nonstopmode -halt-on-error "$tex" || pdflatex -interaction=nonstopmode "$tex" || true
+            bibtex "$base" || true
+            pdflatex -interaction=nonstopmode "$tex" || true
+            pdflatex -interaction=nonstopmode "$tex" || true
+          done
+          ls -lh *.pdf || echo "Waarschuwing: nog geen PDF gegenereerd"
 
       - name: Publiceer LaTeX (.tex) & PDF in repository
         run: |
