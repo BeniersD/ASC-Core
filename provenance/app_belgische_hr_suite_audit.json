@@ -1,7 +1,7 @@
 {
-  "timestamp": "2026-12-05T12:06:52.246284+00:00",
+  "timestamp": "2026-12-05T12:25:01.461118+00:00",
   "suite_name": "belgische_hr_suite",
-  "title": "Belgische HR en Sociale Verrichtingen Suite",
+  "title": "Belgische HR, Loon & Vergoedingen Platform",
   "included_functions": [
     "valideer_rijksregisternummer",
     "bereken_belastbaar_loon",
@@ -12,5 +12,5 @@
   ],
   "architect_model": "google/gemini-3.5-flash-lite",
   "integration_status": "VERIFIED",
-  "app_hash": "98d40f0aad564ee0b93ccf45a09cef9fd870dc442d53a7dd5fe95d9fc6bb9a26"
+  "app_hash": "24ab6ca35c8d89bacb3c4e84136268120477d9460f3c5dd8772878c15f858fe0"
 }
