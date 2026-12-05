@@ -1,28 +1,33 @@
 """
-ASC-Core Integrated Application: Vlaamse Energie en Microgrid Optimalisatie Suite
+ASC-Core Integrated Application: Vlaamse Energie & Zonnepanelen Totaalplatform
 Gegenereerd & Geverifieerd door: google/gemini-3.5-flash-lite
 """
 
-from typing import List, Optional
+from src.valideer_ean_code import valideer_ean_code
 from src.bereken_capaciteitstarief import bereken_capaciteitstarief
 from src.bereken_tvr import bereken_tvr
 from src.simuleer_thuisbatterij_dag import simuleer_thuisbatterij_dag
 from src.bereken_mijnverbouwpremie_warmtepomp import bereken_mijnverbouwpremie_warmtepomp
+from src.optimize_microgrid_smpc import optimize_microgrid_smpc
 from src.compute_optimal_schedule import compute_optimal_schedule
 from src.simulate_peak_shaving import simulate_peak_shaving
 
-def voer_suite_uit(kwartierpieken_kw: List[float], tarief_per_kw: float, investering_euro: float, jaaropbrengst_kwh: float, zelfverbruik_pct: float, afnameprijs_kwh: float, injectietarief_kwh: float, verbruik: List[float], productie: List[float], capaciteit_kwh: float, inkomenscategorie: str, factuurbedrag_excl_btw: float, beschrijvende_afnemer: bool, prices: List[float], solar_forecast: List[float], max_power_kw: float, eta: float, peak_limit_kw: Optional[float], base_load: List[float]) -> dict:
-    capaciteitstarief = bereken_capaciteitstarief(kwartierpieken_kw, tarief_per_kw)
-    tvr = bereken_tvr(investering_euro, jaaropbrengst_kwh, zelfverbruik_pct, afnameprijs_kwh, injectietarief_kwh)
-    batterij = simuleer_thuisbatterij_dag(verbruik, productie, capaciteit_kwh)
-    premie = bereken_mijnverbouwpremie_warmtepomp(inkomenscategorie, factuurbedrag_excl_btw, beschrijvende_afnemer)
-    schedule = compute_optimal_schedule(prices, solar_forecast, capaciteit_kwh, max_power_kw, eta, peak_limit_kw)
-    peak_res, net_load = simulate_peak_shaving(schedule, solar_forecast, base_load)
+def voer_suite_uit():
+    e = valideer_ean_code("541448860001234567")
+    c = bereken_capaciteitstarief([3.0] * 35040, 41.50)
+    t = bereken_tvr(5000.0, 3000.0, 0.6, 0.3, 0.1)
+    s = simuleer_thuisbatterij_dag([1.0]*24, [2.0]*24, 5.0)
+    m = bereken_mijnverbouwpremie_warmtepomp("laag", 5000.0, True)
+    o = optimize_microgrid_smpc(3.0, 0.5, 5.0)
+    cs = compute_optimal_schedule([0.2]*4, [1.0]*4, 5.0, 3.0, 0.95, None)
+    sp = simulate_peak_shaving([(1.0, 0.0)]*4, [1.0]*4, [2.0]*4, 15)
     return {
-        "capaciteitstarief": capaciteitstarief,
-        "tvr": tvr,
-        "batterij": batterij,
-        "premie": premie,
-        "schedule": schedule,
-        "peak_shaving": (peak_res, net_load)
+        "ean": e,
+        "capaciteitstarief": c,
+        "tvr": t,
+        "thuisbatterij": s,
+        "premie": m,
+        "smpc": o,
+        "schedule": cs,
+        "peak_shaving": sp
     }
