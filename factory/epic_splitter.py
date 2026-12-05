@@ -34,6 +34,39 @@ def main():
     epic_num = os.environ.get("ISSUE_NUMBER", "0")
     titel = os.environ.get("ISSUE_TITLE", "")
     body = os.environ.get("ISSUE_BODY", "")
+    
+    # Bidirectioneel Netwerk: Heeft dit [EPIC] eerst diepgaand wetenschappelijk onderzoek nodig?
+    if "(R&D #" not in titel and "[WETENSCHAPPELIJK ONDERBOUWD]" not in body:
+        triage_prompt = f"""
+Je bent de ASC-Core Chief Architect. Beoordeel of dit [EPIC] complexe wiskundige modellen, optimalisatie-algoritmen, wetenschappelijke formules of gespecialiseerde domeinregels vereist die eerst door onze R&D-afdeling moeten worden uitgezocht voordat developers gaan coderen.
+
+Epic Titel: {titel}
+Beschrijving: {body}
+
+Antwoord UITSLUITEND met geldig JSON:
+{{"needs_research": true, "research_question": "Specifieke wetenschappelijke & wiskundige onderzoeksvraag"}}
+of
+{{"needs_research": false, "research_question": ""}}
+"""
+        try:
+            t_raw, t_model = vraag_ai_met_failover(triage_prompt, voorkeur_shufflen=True)
+            t_raw = re.sub(r"^```json\s*|\s*```$", "", t_raw, flags=re.MULTILINE).strip()
+            triage = json.loads(t_raw, strict=False)
+            if triage.get("needs_research") and triage.get("research_question"):
+                r_titel = f"[RESEARCH] Wetenschappelijke grondslag voor Epic #{issue_num}: {titel.replace('[EPIC]', '').strip()}"
+                r_body = (
+                    f"### 🔄 Bidirectioneel R&D-Verzoek vanuit Epic #{issue_num}\n"
+                    f"*Aangevraagd door Chief Architect (`{t_model}`).*\n\n"
+                    f"#### Onderzoeksvraag\n{triage['research_question']}\n\n"
+                    f"#### Oorspronkelijke Epic Context\n{body}\n\n"
+                    f"<!-- ORIGIN_EPIC:{issue_num} -->"
+                )
+                subprocess.run(["gh", "issue", "create", "--title", r_titel, "--body", r_body], check=True)
+                subprocess.run(["gh", "issue", "comment", issue_num, "--body", f"### 🔬 Escalatie naar R&D-afdeling\nDit Epic vereist eerst wetenschappelijke en wiskundige modellering. Er is automatisch een onderzoeksopdracht aangemaakt (`{r_titel}`). Zodra het R&D-dossier klaar is, wordt dit Epic automatisch hervat met de bewezen formules."])
+                print(f"SUCCESS: Epic #{issue_num} doorgestuurd naar R&D voor wetenschappelijke onderbouwing.")
+                return
+        except Exception as e:
+            print(f"[Triage Waarschuwing] Direct door naar splitsing: {e}")
 
     os.makedirs("specs", exist_ok=True)
 
