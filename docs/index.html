@@ -73,8 +73,8 @@
         </tr><tr>
             <td><strong>issue_72</strong><br><small style="color:#94a3b8">2026-12-05 11:57:59 UTC</small></td>
             <td><span class="tier">S2</span></td>
-            <td><code>bereken_optimale_arbitrage_vlaanderen()</code><br><div style="margin-top:0.5rem"></div></td>
-            <td>Berekent de optimale laad- en ontlaadstrategie voor een Vlaamse thuisbatterij om de arbitrage-winst te maximaliseren onder rekening te houden met dynamische tarieven, zonneproductie en batterij-efficiëntie. De functie accepteert: prices: List[float], pv: List[float], load: List[float], capacity: float, rte: float. Retourneert: List[Dict[str, float]] met per kwartier &#x27;charge_kw&#x27; en &#x27;discharge_kw&#x27;.</td>
+            <td><code>optimaliseer_thuisbatterij_arbitrage_ll()</code><br><div style="margin-top:0.5rem"></div></td>
+            <td>Implementeer een O(n) algoritme dat per kwartier (len = N) de optimale laad‑ en ontlaad‑krachten (charge_kw, discharge_kw) voor een thuisbatterij berekent, gegeven elektriciteitsprijzen, zonne‑productie, basis‑load, batterijcapaciteit (kWh), round‑trip‑efficiency (0 &lt; rte ≤ 1) en een maximaal toegestane piekvermogen (kW). Functie‑handtekening: optimaliseer_thuisbatterij_arbitrage_ll(prices: List[float], pv: List[float], load: List[float], capacity_kwh: float, rte: float, peak_limit_kw: float) -&gt; List[Dict[str, float]]</td>
             <td><div style="display:flex;align-items:center;gap:0.4rem;margin-bottom:0.35rem"><span class="rating-box" style="background:#64748b" title="Geverifieerd door Z3 &amp; Unit-tests.">-</span><span class="badge" style="background:#ef4444">REJECTED</span></div><div style="display:flex;gap:0.25rem;flex-wrap:wrap"><span class="pill ok">Bandit ✓</span><span class="pill fail">Ruff ✗</span><span class="pill ok">Mypy ✓</span><span class="pill ok">Z3 ✓</span><span class="pill perf">O(1) · -ms</span></div></td>
             <td><code>google/gemini-3.5-flash-lite</code><br><small style="color:#94a3b8">Pogingen: 3</small></td>
             <td><code>S: 0546004446548f...</code><br><code>R: 40496b5336b539...</code></td>
