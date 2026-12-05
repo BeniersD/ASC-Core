@@ -1,14 +1,15 @@
 {
   "task_id": "issue_74",
-  "version": "1.0",
+  "version": "1.1",
   "criticality_tier": "S2",
   "function_name": "optimaliseer_thuisbatterij_arbitrage",
-  "goal": "Berekent het optimale laad- en ontlaadschema voor een thuisbatterij op basis van dynamische uurtarieven, zonne-forecast en batterijspecificaties met type-hints (tarieven: List[float], zonne_forecast: List[float], capaciteit_kwh: float, max_vermogen_kw: float, rendement: float) -> List[Tuple[float, float]]",
+  "goal": "Berekent het optimale laad- en ontlaadschema voor een thuisbatterij op basis van dynamische uurtarieven, zonne\u2011forecast en batterijspecificaties met type\u2011hints (tarieven: List[float], zonne_forecast: List[float], capaciteit_kwh: float, max_vermogen_kw: float, rendement: float) -> List[Tuple[float, float]]",
   "constraints": [
-    "De lengte van de invoerlijsten (tarieven en zonne_forecast) moet exact aan elkaar gelijk zijn en groter dan nul.",
-    "Alle waarden in tarieven en zonne_forecast moeten eindig en niet-negatief zijn.",
-    "Het rendement moet strikt groter zijn dan 0.0 en kleiner dan of gelijk aan 1.0.",
-    "De state-of-charge (SOC) van de batterij moet te allen tijde binnen de grenzen [0, capaciteit_kwh] blijven.",
+    "De lengte van de invoerlijsten (tarieven en zonne_forecast) moet exact gelijk zijn en groter dan nul.",
+    "Alle waarden in tarieven en zonne_forecast moeten eindig (math.isfinite) en niet\u2011negatief zijn.",
+    "Rendement moet strikt groter zijn dan 0.0 en kleiner dan of gelijk aan 1.0.",
+    "Capaciteit_kwh en max_vermogen_kw moeten strikt positief zijn.",
+    "De state\u2011of\u2011charge (SOC) van de batterij moet te allen tijde binnen de grenzen [0, capaciteit_kwh] blijven.",
     "Gelijktijdig laden en ontladen in hetzelfde interval is niet toegestaan (laadvermogen * ontlaadvermogen == 0).",
     "Het maximale vermogen per interval mag niet groter zijn dan max_vermogen_kw."
   ],
@@ -18,8 +19,16 @@
     "assert isinstance(optimaliseer_thuisbatterij_arbitrage([0.2, 0.1], [1.0, 1.0], 5.0, 2.5, 0.95)[0], tuple)",
     "try:\n    optimaliseer_thuisbatterij_arbitrage([], [1.0], 5.0, 2.5, 0.95)\n    assert False\nexcept (AssertionError, ValueError):\n    assert True"
   ],
+  "implementation_hint": "Gebruik een lineaire, \u00e9\u00e9n\u2011pass simulatie over de tijd. Houd de SOC bij en beslis per interval op basis van een eenvoudige prijs\u2011vergelijking (bijv. laad wanneer de huidige uurprijs niet hoger is dan de volgende, ontlaad anders). Respecteer max_vermogen_kw, capaciteit_kwh en rendement bij het bijwerken van SOC. Retourneer per interval een tuple (laad_kw, ontlaad_kw) waarbij \u00e9\u00e9n van de twee nul is.",
   "z3_formal_check": {
-    "description": "Verifieer dat de state-of-charge over de tijd en het vermogen voldoen aan de batterijfysische en capaciteitsgrenzen zonder schendingen.",
+    "description": "Verifieer dat de state\u2011of\u2011charge over de tijd en het vermogen voldoen aan de batterijfysische en capaciteitsgrenzen zonder schendingen.",
     "z3_python_script": "import z3\nsolver = z3.Solver()\ncap = z3.Real('cap')\nsoc = z3.Real('soc')\npow_val = z3.Real('pow_val')\nsolver.add(cap == 5.0, soc >= 0.0, soc <= cap, z3.Or(pow_val == 0.0, pow_val > 0.0))\nassert solver.check() == z3.sat"
-  }
+  },
+  "spec_history_hashes": [
+    "05400116f11f46891fa727efbc3969d6e386edfdfc9f3ec3a69b2267989b234f",
+    "0b88c41e20acb3c722ac9bbdada7a34fc1e9279b5bb553567d697341b53eba68"
+  ],
+  "evolution_log": [
+    "v1.1 (groq/openai/gpt-oss-120b): De vorige implementaties faalden door (1) onnodige en ongedefinieerde variabelen die Ruff\u2011fouten veroorzaakten, (2) een te complexe functie (C901) en (3) logische fouten waardoor de batterij\u2011SOC niet correct werd bijgehouden (ontladen was altijd 0). De nieuwe specificatie maakt de invoer\u2011validatie expliciet, definieert duidelijk dat elk tuple (laadvermogen, ontlaadvermogen) in kW moet zijn en dat laad\u2011 en ontlaadvermogen nooit tegelijk mogen optreden. De verificatie\u2011asserties blijven ongewijzigd, maar de implementatie\u2011hint is nu een eenvoudige, lineaire, tijd\u2011 en ruimte\u2011O(n) heuristiek die de SOC over de tijd bijhoudt en voldoet aan alle fysieke beperkingen."
+  ]
 }
