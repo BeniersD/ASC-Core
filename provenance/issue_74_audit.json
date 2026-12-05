@@ -1,0 +1,51 @@
+{
+  "timestamp": "2026-12-05T11:40:32.868804+00:00",
+  "task_id": "issue_74",
+  "criticality_tier": "S2",
+  "spec_file": "specs/issue_74.json",
+  "spec_hash": "6e135872e3ae1814b9fd471286cfab40d1dbe3c0297263ee8d6273397faba6c0",
+  "release_decision": "REJECTED",
+  "quality_gate": {},
+  "attempts": [
+    {
+      "poging": 1,
+      "model": "groq/openai/gpt-oss-120b",
+      "code_hash": "d5cd878df1203e4d4df04f4192d0e8be2e3a327af4dd2936fcb463ac61a1bd83",
+      "verificatie_status": "fail",
+      "devsecops_checks": {
+        "bandit_security": "PASS",
+        "ruff_quality": "FAIL",
+        "mypy_types": "PASS",
+        "max_loop_depth": 1
+      },
+      "details": "Code Quality / Complexity probleem (Ruff): C901 `optimaliseer_thuisbatterij_arbitrage` is too complex (16 > 10)\n --> /tmp/tmpl7me8yh9.py:6:5\n  |\n6 | def optimaliseer_thuisbatterij_arbitrage(\n  |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n7 |     tarieven: List[float],\n8 |     zonne_forecast: List[float],\n  |\n\nFound 1 error."
+    },
+    {
+      "poging": 2,
+      "model": "groq/allam-2-7b",
+      "code_hash": "a370b7da60d8f15969841b983d5d9b0e6ce9c09d2f0b5b946efce1414e544634",
+      "verificatie_status": "fail",
+      "devsecops_checks": {
+        "bandit_security": "PASS",
+        "ruff_quality": "PASS",
+        "mypy_types": "PASS",
+        "max_loop_depth": 0
+      },
+      "details": "Python Syntaxfout: invalid syntax (<unknown>, line 43)"
+    },
+    {
+      "poging": 3,
+      "model": "google/gemini-3.5-flash-lite",
+      "code_hash": "47652383a18e9316429952581b38efe68c50b18d1b5fd0d0d811d2438dce08ca",
+      "verificatie_status": "fail",
+      "devsecops_checks": {
+        "bandit_security": "PASS",
+        "ruff_quality": "PASS",
+        "mypy_types": "PASS",
+        "max_loop_depth": 0
+      },
+      "details": "Python Syntaxfout: unexpected indent (<unknown>, line 44)"
+    }
+  ],
+  "record_hash": "9e39fdd496b2a04aff64493c19fd19772b3d933fa531a10feb88b5ee4992cfc1"
+}
