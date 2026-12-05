@@ -1,0 +1,57 @@
+{
+  "timestamp": "2026-12-05T00:23:59.000828+00:00",
+  "task_id": "issue_74",
+  "criticality_tier": "S2",
+  "spec_file": "specs/issue_74.json",
+  "spec_hash": "1be5edbc0d60d71033571af23d6e6a61bc3d4289804335f5f43b55dbf4779dd8",
+  "release_decision": "REJECTED",
+  "quality_gate": {},
+  "attempts": [
+    {
+      "poging": 1,
+      "model": "google/gemini-3.5-flash-lite",
+      "code_hash": "21e372a3e16316bc6e6f7e7b781dc4e95bd7e101238cd15d41d2f6570564705b",
+      "verificatie_status": "fail",
+      "devsecops_checks": {
+        "bandit_security": "PASS",
+        "ruff_quality": "FAIL",
+        "mypy_types": "PASS",
+        "max_loop_depth": 1
+      },
+      "details": "Code Quality / Complexity probleem (Ruff): B905 `zip()` without an explicit `strict=` parameter\n  --> /tmp/tmpl9ayuuzt.py:20:17\n   |\n18 |         raise ValueError(\"Capaciteit en max vermogen moeten positief zijn.\")\n19 |\n20 |     for t, z in zip(tarieven, zonne_forecast):\n   |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n21 |         if not (math.isfinite(t) and t >= 0.0) or not (math.isfinite(z) and z >= 0.0):\n22 |             raise ValueError(\"Alle waarden moeten eindig en niet-negatief zijn.\")\n   |\nhelp: Add explicit value for parameter `strict=`\n   |\n19 |\n   -     for t, z in zip(tarieven, zonne_forecast):\n20 +     for t, z in zip(tarieven, zonne_forecast, strict=False):\n21 |         if not (math.isfinite(t) and t >= 0.0) or not (math.isfinite(z) and z >= 0.0):\n   |\nnote: This is an unsafe fix and may change runtime behavior\n\nF841 Local variable `indexed_tarieven` is assigned to but never used\n  --> /tmp/tmpl9ayuuzt.py:31:5\n   |\n29 |     huidige_soc = 0.0\n30 |     \n31 |     indexed_tarieven = sorted(enumerate(tarieven), key=lambda x: x[1])\n   |     ^^^^^^^^^^^^^^^^\n32 |     \n33 |     # We vullen de basis simulatie in waarbij zonne-energie eerst voorrang krijgt\n   |\nhelp: Remove assignment to unused variable `indexed_tarieven`\n   |\n30 |     \n   -     indexed_tarieven = sorted(enumerate(tarieven), key=lambda x: x[1])\n31 +     sorted(enumerate(tarieven), key=lambda x: x[1])\n32 |     \n   |\nnote: This is an unsafe fix and may change runtime behavior\n\nF841 Local variable `tarief` is assigned to but never used\n  --> /tmp/tmpl9ayuuzt.py:35:9\n   |\n33 |     # We vullen de basis simulatie in waarbij zonne-energie eerst voorrang krijgt\n34 |     for i in range(n):\n35 |         tarief = tarieven[i]\n   |         ^^^^^^\n36 |         zon = zonne_forecast[i]\n   |\nhelp: Remove assignment to unused variable `tarief`\n   |\n34 |     for i in range(n):\n   -         tarief = tarieven[i]\n35 +         tarieven[i]\n36 |         zon = zonne_forecast[i]\n   |\nnote: This is an unsafe fix and may change runtime behavior\n\nFound 3 errors.\n3 unsafe fixes available with `--fix --unsafe-fixes`."
+    },
+    {
+      "poging": 2,
+      "model": "google/gemini-3.5-flash-lite",
+      "code_hash": "fb204b60579f0341e8d1697fe840f13cd433f018c59eb0248da081f71be22d82",
+      "verificatie_status": "fail",
+      "devsecops_checks": {
+        "bandit_security": "PASS",
+        "ruff_quality": "PASS",
+        "mypy_types": "PASS",
+        "max_loop_depth": 1,
+        "execution_ms": 0.581,
+        "peak_memory_kb": 28.03,
+        "sonarqube_rating": "B",
+        "time_complexity": "O(n)",
+        "space_complexity": "O(n)",
+        "code_review": "De lus is al lineair en voldoet aan de vereiste complexiteit. Er is geen asymptotische verbetering mogelijk. De huidige code heeft echter logische fouten (ontlaad altijd 0, onjuiste toepassing van huidige_soc). Een correctere implementatie zou de batterijtoestand per dag expliciet modelleren en eventueel vectoriseerd berekenen. (Big-O: O(n) tijd / O(n) ruimte, door openrouter/liquid/lfm-3-1.7b:free)"
+      },
+      "details": "SonarQube Rating B (streefdoel A): De lus is al lineair en voldoet aan de vereiste complexiteit. Er is geen asymptotische verbetering mogelijk. De huidige code heeft echter logische fouten (ontlaad altijd 0, onjuiste toepassing van huidige_soc). Een correctere implementatie zou de batterijtoestand per dag expliciet modelleren en eventueel vectoriseerd berekenen. (Big-O: O(n) tijd / O(n) ruimte, door openrouter/liquid/lfm-3-1.7b:free)"
+    },
+    {
+      "poging": 3,
+      "model": "google/gemini-3.5-flash-lite",
+      "code_hash": "3c5938d9d46b768528a69518984fa41b85b044106300f61ad50189003fc4f6a1",
+      "verificatie_status": "fail",
+      "devsecops_checks": {
+        "bandit_security": "PASS",
+        "ruff_quality": "FAIL",
+        "mypy_types": "PASS",
+        "max_loop_depth": 1
+      },
+      "details": "Code Quality / Complexity probleem (Ruff): C901 `optimaliseer_thuisbatterij_arbitrage` is too complex (17 > 10)\n --> /tmp/tmp3ls_wshi.py:5:5\n  |\n5 | def optimaliseer_thuisbatterij_arbitrage(\n  |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n6 |     tarieven: List[float],\n7 |     zonne_forecast: List[float],\n  |\n\nF841 Local variable `indexed_tarieven` is assigned to but never used\n  --> /tmp/tmp3ls_wshi.py:33:5\n   |\n31 |     # Eenvoudige, robuuste heuristiek voor arbitrage die voldoet aan alle constraints\n32 |     # We sorteren de indices op basis van tarief om te bepalen wanneer te laden (goedkoop) en ontladen (duur).\n33 |     indexed_tarieven = sorted(enumerate(tarieven), key=lambda x: x[1])\n   |     ^^^^^^^^^^^^^^^^\n34 |     \n35 |     # Start met een lege batterij (of halverwege, hier 0.0 om conservatief te beginnen)\n   |\nhelp: Remove assignment to unused variable `indexed_tarieven`\n   |\n32 |     # We sorteren de indices op basis van tarief om te bepalen wanneer te laden (goedkoop) en ontladen (duur).\n   -     indexed_tarieven = sorted(enumerate(tarieven), key=lambda x: x[1])\n33 +     sorted(enumerate(tarieven), key=lambda x: x[1])\n34 |     \n   |\nnote: This is an unsafe fix and may change runtime behavior\n\nF841 Local variable `soc` is assigned to but never used\n  --> /tmp/tmp3ls_wshi.py:36:5\n   |\n35 |     # Start met een lege batterij (of halverwege, hier 0.0 om conservatief te beginnen)\n36 |     soc = 0.0\n   |     ^^^\n37 |     \n38 |     # Om te voldoen aan de harde invarianten simuleren we vooruit\n   |\nhelp: Remove assignment to unused variable `soc`\n   |\n35 |     # Start met een lege batterij (of halverwege, hier 0.0 om conservatief te beginnen)\n   -     soc = 0.0\n36 |     \n   |\nnote: This is an unsafe fix and may change runtime behavior\n\nFound 3 errors.\n2 unsafe fixes available with `--fix --unsafe-fixes`."
+    }
+  ],
+  "record_hash": "b72e57ccbcc5a486a1028fe5ac47e8cfd70bd27e2c5c1ae2bb9071074919e3fc"
+}
