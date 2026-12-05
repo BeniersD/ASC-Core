@@ -194,6 +194,7 @@ def vraag_ai_met_failover(prompt: str, voorkeur_shufflen: bool = True) -> tuple[
         ("openrouter", _roep_openrouter),
         ("gemini", _roep_gemini),
         ("claude", _roep_claude),
+        ("pollinations", _roep_pollinations),
     ]
 
     actieve = [(naam, fn) for naam, fn in aanbieders if naam not in UITGESCHAKELDE_AANBIEDERS]
