@@ -8,110 +8,103 @@ from datetime import datetime, timezone
 
 sys.path.insert(0, os.path.dirname(__file__))
 from ai_router import vraag_ai_met_failover
-from architect import vraag_ai_spec
 
 def voer_wetenschappelijk_onderzoek_uit(issue_num: str, titel: str, beschrijving: str) -> dict:
+    kennis_context = ""
+    if os.path.exists("knowledge/graph.json"):
+        with open("knowledge/graph.json", "r", encoding="utf-8") as kf:
+            kennis_context = kf.read()[:3000]
+
     prompt = f"""
-Je bent de Principal Scientific Researcher & R&D Lead van ASC-Core (Autonomous Software Company).
-Voer een diepgaande, reproduceerbare wetenschappelijke & technische analyse uit voor dit onderzoeks-issue:
+Je bent de ASC-Core Principal R&D Scientist.
+Voer een diepgaande wetenschappelijke en wiskundige analyse uit voor dit R&D-vraagstuk:
 
-Research Issue #{issue_num}: {titel}
-Onderzoeksvraag: {beschrijving}
+Onderzoeksvraag (#{issue_num}): {titel}
+Context: {beschrijving}
 
-Lever een gestructureerd onderzoek en vertaal de bevindingen naar 2 tot 4 concrete, onafhankelijke Python-modules die deze wetenschap in de praktijk brengen.
+Bestaande bedrijfs-IP (knowledge/graph.json):
+{kennis_context}
 
-Geef UITSLUITEND geldig JSON terug (geen markdown, geen uitleg) met deze exacte structuur:
+Opdracht:
+1. Schrijf een grondig wetenschappelijk onderzoeksrapport in Markdown (inclusief wiskundige formules, randvoorwaarden, Big-O complexiteitsanalyse en bronverwijzingen).
+2. Vertaal deze wetenschappelijke bevindingen naar een concreet implementatieplan (een EPIC) van 3 tot 5 modulaire Python-functies die direct gebouwd en wiskundig geverifieerd kunnen worden.
+
+Geef UITSLUITEND geldig JSON terug (geen markdown fences) met exact deze velden:
 {{
-  "research_title": "Officiële onderzoekstitel",
-  "executive_summary": "Heldere wetenschappelijke samenvatting van het probleem en de oplossing",
-  "mathematical_models": [
-    "Formule 1 met uitleg van variabelen en eenheden",
-    "Formule 2 met randvoorwaarden"
-  ],
-  "verifiable_references": [
-    "Standaard / Wetgeving / Wetenschappelijke bron 1 (met jaartal/instantie)",
-    "Standaard / Wetenschappelijke bron 2"
-  ],
-  "algorithmic_complexity_target": "Bijv. O(n) tijd, O(1) geheugen",
-  "proposed_software_tasks": [
-    {{
-      "title": "Korte taaktitel voor R&D implementatie",
-      "description": "Exacte omschrijving van de Python-functie inclusief parameters, type-hints, retourwaarde en randgevallen."
-    }}
-  ]
+  "research_title": "Officiële wetenschappelijke titel",
+  "markdown_report": "# Wetenschappelijke Titel\\n\\n## 1. Theoretisch Kader... (escapes voor newlines als \\n)",
+  "epic_title": "Korte productnaam voor de software-implementatie",
+  "epic_instructions": "Gedetailleerde technische specificatie voor de Epic Splitter met alle exacte formules, functienamen, parameters, retourtypes en randgevallen"
 }}
 """
-    raw, model_id = vraag_ai_met_failover(prompt, voorkeur_shufflen=True)
-    raw = re.sub(r"^```json\s*|\s*```$", "", raw, flags=re.MULTILINE).strip()
-    data = json.loads(raw)
-    data["_research_model"] = model_id
-    return data
+    for poging in range(1, 4):
+        try:
+            raw, model_id = vraag_ai_met_failover(prompt, voorkeur_shufflen=True)
+            raw = re.sub(r"^```json\s*|\s*```$", "", raw, flags=re.MULTILINE).strip()
+            data = json.loads(raw, strict=False)
+            data["_model"] = model_id
+            return data
+        except Exception as e:
+            print(f"[Research Poging {poging}] JSON retry: {e}")
+    raise RuntimeError("Kon geen geldig R&D-rapport genereren na 3 pogingen.")
 
 def main():
     issue_num = os.environ.get("ISSUE_NUMBER", "0")
-    titel = os.environ.get("ISSUE_TITLE", "")
+    titel = os.environ.get("ISSUE_TITLE", "").replace("[RESEARCH]", "").strip()
     body = os.environ.get("ISSUE_BODY", "")
 
-    print(f"=== ASC-Core Scientific Research Agent start onderzoek #{issue_num} ===")
-    onderzoek = voer_wetenschappelijk_onderzoek_uit(issue_num, titel, body)
-    model_id = onderzoek.get("_research_model", "AI-Researcher")
+    print(f"=== ASC-Core Scientific R&D start onderzoek #{issue_num}: {titel} ===")
+    res = voer_wetenschappelijk_onderzoek_uit(issue_num, titel, body)
 
+    # 1. Sla het wetenschappelijke dossier op in research/
     os.makedirs("research", exist_ok=True)
-    os.makedirs("specs", exist_ok=True)
+    dossier_pad = f"research/research_{issue_num}.md"
+    rapport_md = res["markdown_report"]
+    dossier_hash = hashlib.sha256(rapport_md.encode("utf-8")).hexdigest()
 
-    # 1. Schrijf verifieerbaar wetenschappelijk onderzoeksrapport in research/
-    rapport_pad = f"research/research_{issue_num}.md"
-    tijdstip = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
-    formules_md = "\n".join(f"- {f}" for f in onderzoek.get("mathematical_models", []))
-    bronnen_md = "\n".join(f"- {b}" for b in onderzoek.get("verifiable_references", []))
-
-    rapport_tekst = (
-        f"# 🔬 ASC-Core Scientific Research Report #{issue_num}\n\n"
-        f"**Titel:** {onderzoek.get('research_title', titel)}  \n"
-        f"**Datum:** {tijdstip}  \n"
-        f"**Research Agent Model:** `{model_id}`  \n"
-        f"**Doelcomplexiteit:** `{onderzoek.get('algorithmic_complexity_target', 'O(n)')}`\n\n"
-        f"## 1. Managementsamenvatting\n{onderzoek.get('executive_summary', '')}\n\n"
-        f"## 2. Wiskundige Modellen & Invarianten\n{formules_md}\n\n"
-        f"## 3. Verifieerbare Bronnen & Standaarden\n{bronnen_md}\n"
+    volledig_dossier = (
+        f"{rapport_md}\n\n"
+        f"---\n"
+        f"**ASC-Core Provenance:** Gegenereerd door `{res['_model']}` op `{datetime.now(timezone.utc).isoformat()}` | SHA-256: `{dossier_hash}`\n"
     )
-    rapport_hash = hashlib.sha256(rapport_tekst.encode("utf-8")).hexdigest()
-    rapport_tekst += f"\n---\n*SHA-256 Research Provenance Hash: `{rapport_hash}`*\n"
+    with open(dossier_pad, "w", encoding="utf-8") as f:
+        f.write(volledig_dossier)
 
-    with open(rapport_pad, "w", encoding="utf-8") as f:
-        f.write(rapport_tekst)
-
-    # 2. Vertaal onderzoeksresultaten direct naar sub-Issues + bevroren software-specs
-    taken = onderzoek.get("proposed_software_tasks", [])[:6]
-    aangemaakt = []
-    for idx, taak in enumerate(taken, start=1):
-        sub_titel = f"[Research #{issue_num} - R&D {idx}] {taak['title']}"
-        sub_body = f"Gebaseerd op wetenschappelijk onderzoek `{rapport_pad}`.\n\n{taak['description']}"
-        res = subprocess.run(
-            ["gh", "issue", "create", "--title", sub_titel, "--body", sub_body],
-            capture_output=True, text=True
+    # 2. Check of dit onderzoek was aangevraagd vanuit een bestaand [EPIC] (Bottom-Up Netwerk!)
+    origin_match = re.search(r"<!-- ORIGIN_EPIC:(\d+) -->", body)
+    if origin_match:
+        origin_epic_num = origin_match.group(1)
+        view_res = subprocess.run(["gh", "issue", "view", origin_epic_num, "--json", "body"], capture_output=True, text=True)
+        oude_body = json.loads(view_res.stdout).get("body", "") if view_res.returncode == 0 else ""
+        nieuwe_body = (
+            f"{oude_body}\n\n---\n"
+            f"### [WETENSCHAPPELIJK ONDERBOUWD] R&D Dossier #{issue_num} (`{dossier_pad}`)\n"
+            f"{res['epic_instructions']}\n"
         )
-        if res.returncode == 0:
-            sub_num = res.stdout.strip().rstrip("/").split("/")[-1]
-            aangemaakt.append(f"- #{sub_num} — **{taak['title']}**")
-            try:
-                spec = vraag_ai_spec(sub_num, sub_titel, sub_body)
-                with open(f"specs/issue_{sub_num}.json", "w", encoding="utf-8") as sf:
-                    json.dump(spec, sf, indent=2)
-            except Exception as e:
-                print(f"Waarschuwing bij spec voor #{sub_num}: {e}")
+        subprocess.run(["gh", "issue", "edit", origin_epic_num, "--body", nieuwe_body], check=True)
+        subprocess.run(["gh", "issue", "comment", origin_epic_num, "--body", f"### ✅ Wetenschappelijk Onderzoek Voltooid (R&D #{issue_num})\nDe wiskundige modellen uit `{dossier_pad}` zijn toegevoegd aan dit Epic. De softwarefabriek hervat nu direct de bouw!"])
+        epic_ref = f"Epic #{origin_epic_num} (verrijkt & hervat)"
+    else:
+        epic_titel = f"[EPIC] {res['epic_title']} (R&D #{issue_num})"
+        epic_body = (
+            f"### 🔬 Wetenschappelijk Gefundeerde Implementatie-opdracht\n"
+            f"*Automatisch gegenereerd vanuit R&D Dossier [`{dossier_pad}`](../blob/main/{dossier_pad}) (`SHA-256: {dossier_hash[:16]}...`).*\n\n"
+            f"#### Technische Instructies & Wiskundige Formules\n"
+            f"{res['epic_instructions']}\n"
+        )
+        subprocess.run(["gh", "issue", "create", "--title", epic_titel, "--body", epic_body], check=True)
+        epic_ref = epic_titel
 
-    # 3. Rapporteer op het Research Issue en zet klaar voor de software-fabriek
-    commentaar = (
-        f"### 🔬 ASC-Core Scientific Research Afgerond\n\n"
-        f"* **Onderzoeksdossier:** `{rapport_pad}`\n"
-        f"* **Provenance Hash:** `{rapport_hash}`\n"
-        f"* **R&D Software-taken gestart ({len(aangemaakt)}):**\n\n"
-        + "\n".join(aangemaakt)
-    )
-    subprocess.run(["gh", "issue", "comment", issue_num, "--body", commentaar])
+    # 3. Rapporteer en sluit het oorspronkelijke [RESEARCH] Issue
+    subprocess.run([
+        "gh", "issue", "comment", issue_num, "--body",
+        f"### ✅ Wetenschappelijk Onderzoek Afgerond & Doorgezet naar Productie\n\n"
+        f"* **Onderzoeksdossier:** `{dossier_pad}`\n"
+        f"* **Vervolgopdracht aangemaakt:** `{epic_ref}`\n"
+        f"* **Provenance Hash:** `{dossier_hash}`"
+    ])
     subprocess.run(["gh", "issue", "close", issue_num])
-    print(f"SUCCESS: Onderzoek #{issue_num} afgerond en {len(aangemaakt)} R&D taken gestart.")
+    print(f"SUCCESS: R&D afgerond ({dossier_pad}) en doorgestuurd ({epic_ref})!")
 
 if __name__ == "__main__":
     main()
