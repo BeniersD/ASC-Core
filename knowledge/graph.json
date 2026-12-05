@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-05T11:37:37.682851+00:00",
+  "updated_at": "2026-12-05T11:41:38.613796+00:00",
   "software_modules": [
     {
       "function_name": "bereken_btw",
@@ -135,6 +135,20 @@
       "record_hash": "b26cfb72ae411f560fa441d228ec60e0c3ff860c435dfe375e68f3b1a3417212"
     },
     {
+      "function_name": "bereken_optimale_arbitrage",
+      "goal": "Berekent in O(n) tijd de optimale laad- en ontlaadprofielen over n kwartieren op basis van EPEX-prijzen, zonneproductie en laadverliezen met type\u2011hints (prices: List[float], pv: List[float], load: List[float], capacity: float, rte: float) -> List[Dict[str, float]].",
+      "big_o": "O(n)",
+      "mutation_score_pct": 100.0,
+      "record_hash": "10d5c23d381b4e224e076f7e8c509c82969263fcd9b4850bfb312a2a7b7eb1c5"
+    },
+    {
+      "function_name": "enforce_peak_constraints",
+      "goal": "Enforceert dynamische piekbeperkingen op een netvermogensprofiel door batterijontlading in te zetten tot een maximumvermogen, zo dat de resulterende piek zo veel mogelijk naar de doelpiek wordt gedrukt. Retourneert het aangepaste profiel en de effectief bereikte piek. Type-hints: (net_power: List[float], target_peak: float, max_batt_power: float) -> Tuple[List[float], float]",
+      "big_o": "O(n)",
+      "mutation_score_pct": 33.3,
+      "record_hash": "325fc23e33a925c698ffc7e393983d5be69829b1a0ce7c052e2c489126c7c491"
+    },
+    {
       "function_name": "bereken_veilige_offerte",
       "goal": "Bereken een veilige offerte met harde margegarantie. Valideer IBAN en invoer, pas volumekorting toe, garandeer minimale brutomarge van 8% boven inkoopprijs, en bereken BTW via bestaande modules. Retourneer een dict met status, prijzen en margeflag.",
       "big_o": "O(1)",
@@ -147,6 +161,13 @@
       "big_o": "O(N)",
       "mutation_score_pct": 44.4,
       "record_hash": "3aa9cd863eb84a5a4cb9669aa70f08e80b7aeb59f5a4520d6817c6bbcd7a2644"
+    },
+    {
+      "function_name": "bereken_thuisbatterij_piekafvlakking",
+      "goal": "Berekent de vereenvoudigde gepersonaliseerde piekafvlakking van een thuisbatterij op basis van een kwartierprofiel en een target piek, met type-hints (net_load_profile: List[float], max_capacity_kwh: float, max_power_kw: float, target_peak_kw: float) -> Tuple[float, List[float]].",
+      "big_o": "O(n)",
+      "mutation_score_pct": 50.0,
+      "record_hash": "3119555090276016d5d42ebc64eb06aa19ccca94f40c00156ff81f37fe12530c"
     },
     {
       "function_name": "task_001",
@@ -242,5 +263,5 @@
       "title": "Formal Verification and Stochastic Model Predictive Control for Residential Multi-Energy Microgrids under Capacity Tariffs"
     }
   ],
-  "knowledge_hash": "eef595bba40dca1db810ece326ba727cecd1e2ccd9ccf553706f661638a30a1f"
+  "knowledge_hash": "5499a621921cf10a4ae86b9b5191cd6e2f457587f69e63aa2f8360de5261d823"
 }

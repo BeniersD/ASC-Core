@@ -26,8 +26,11 @@ from src.optimize_microgrid_smpc import optimize_microgrid_smpc
 from src.compute_optimal_schedule import compute_optimal_schedule
 from src.simulate_peak_shaving import simulate_peak_shaving
 from src.verify_schedule_with_z3 import verify_schedule_with_z3
+from src.bereken_optimale_arbitrage import bereken_optimale_arbitrage
+from src.enforce_peak_constraints import enforce_peak_constraints
 from src.bereken_veilige_offerte import bereken_veilige_offerte
 from src.verify_battery_invariants import verify_battery_invariants
+from src.bereken_thuisbatterij_piekafvlakking import bereken_thuisbatterij_piekafvlakking
 
 app = FastAPI(
     title="ASC-Core Autonomous Software Company API",
@@ -37,7 +40,7 @@ app = FastAPI(
 
 @app.get("/health")
 def health_check():
-    return {"status": "healthy", "active_endpoints": 21}
+    return {"status": "healthy", "active_endpoints": 24}
 
 
 @app.post("/api/v1/bereken_btw", summary="bereken_btw")
@@ -211,6 +214,24 @@ def endpoint_verify_schedule_with_z3(payload: dict = Body(...)):
     except Exception as e:
         raise HTTPException(status_code=400, detail=str(e))
 
+@app.post("/api/v1/bereken_optimale_arbitrage", summary="bereken_optimale_arbitrage")
+def endpoint_bereken_optimale_arbitrage(payload: dict = Body(...)):
+    """Berekent in O(n) tijd de optimale laad- en ontlaadprofielen over n kwartieren op basis van EPEX-prijzen, zonneproductie en laadverliezen met type‑hints (prices: List[float], pv: List[float], load: List[float], capacity: float, rte: float) -> List[Dict[str, float]]."""
+    try:
+        res = bereken_optimale_arbitrage(**payload)
+        return {"status": "ok", "function": "bereken_optimale_arbitrage", "result": res}
+    except Exception as e:
+        raise HTTPException(status_code=400, detail=str(e))
+
+@app.post("/api/v1/enforce_peak_constraints", summary="enforce_peak_constraints")
+def endpoint_enforce_peak_constraints(payload: dict = Body(...)):
+    """Enforceert dynamische piekbeperkingen op een netvermogensprofiel door batterijontlading in te zetten tot een maximumvermogen, zo dat de resulterende piek zo veel mogelijk naar de doelpiek wordt gedrukt. Retourneert het aangepaste profiel en de effectief bereikte piek. Type-hints: (net_power: List[float], target_peak: float, max_batt_power: float) -> Tuple[List[float], float]"""
+    try:
+        res = enforce_peak_constraints(**payload)
+        return {"status": "ok", "function": "enforce_peak_constraints", "result": res}
+    except Exception as e:
+        raise HTTPException(status_code=400, detail=str(e))
+
 @app.post("/api/v1/bereken_veilige_offerte", summary="bereken_veilige_offerte")
 def endpoint_bereken_veilige_offerte(payload: dict = Body(...)):
     """Bereken een veilige offerte met harde margegarantie. Valideer IBAN en invoer, pas volumekorting toe, garandeer minimale brutomarge van 8% boven inkoopprijs, en bereken BTW via bestaande modules. Retourneer een dict met status, prijzen en margeflag."""
@@ -226,6 +247,15 @@ def endpoint_verify_battery_invariants(payload: dict = Body(...)):
     try:
         res = verify_battery_invariants(**payload)
         return {"status": "ok", "function": "verify_battery_invariants", "result": res}
+    except Exception as e:
+        raise HTTPException(status_code=400, detail=str(e))
+
+@app.post("/api/v1/bereken_thuisbatterij_piekafvlakking", summary="bereken_thuisbatterij_piekafvlakking")
+def endpoint_bereken_thuisbatterij_piekafvlakking(payload: dict = Body(...)):
+    """Berekent de vereenvoudigde gepersonaliseerde piekafvlakking van een thuisbatterij op basis van een kwartierprofiel en een target piek, met type-hints (net_load_profile: List[float], max_capacity_kwh: float, max_power_kw: float, target_peak_kw: float) -> Tuple[float, List[float]]."""
+    try:
+        res = bereken_thuisbatterij_piekafvlakking(**payload)
+        return {"status": "ok", "function": "bereken_thuisbatterij_piekafvlakking", "result": res}
     except Exception as e:
         raise HTTPException(status_code=400, detail=str(e))
 
