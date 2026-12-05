@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-05T00:12:41.714130+00:00",
+  "updated_at": "2026-12-05T00:15:27.491853+00:00",
   "software_modules": [
     {
       "function_name": "bereken_btw",
@@ -162,8 +162,10 @@
     },
     {
       "suite_name": "belgische_hr_suite",
-      "title": "Belgische HR en Loonadministratie Suite",
+      "title": "Belgische HR en Loonadministratie",
       "included_functions": [
+        "bereken_btw",
+        "valideer_rijksregisternummer",
         "bereken_belastbaar_loon",
         "bereken_vakantiegeld",
         "bereken_fietsvergoeding",
@@ -202,16 +204,11 @@
     },
     {
       "suite_name": "vlaamse_energie_suite",
-      "title": "Vlaamse Energie & Zonnepanelen Totaalplatform",
+      "title": "Vlaamse Energie en Zonnepanelen Totaalplatform",
       "included_functions": [
-        "valideer_ean_code",
-        "bereken_capaciteitstarief",
         "bereken_tvr",
         "simuleer_thuisbatterij_dag",
-        "bereken_mijnverbouwpremie_warmtepomp",
-        "optimize_microgrid_smpc",
-        "compute_optimal_schedule",
-        "simulate_peak_shaving"
+        "bereken_capaciteitstarief"
       ]
     },
     {
@@ -230,5 +227,5 @@
     }
   ],
   "published_papers": [],
-  "knowledge_hash": "55d77c0b211011c92bbc5f5ac9eb98f552f51004f998e9e3b824c914a11c88f5"
+  "knowledge_hash": "82cfc7ce720d8c547c9773a82acd57e55737639c473678a6cf9c3a4e4d9a024a"
 }
