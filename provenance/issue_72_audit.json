@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-05T12:05:39.788708+00:00",
+  "timestamp": "2026-12-05T12:06:12.075471+00:00",
   "task_id": "issue_72",
   "criticality_tier": "S2",
   "spec_file": "specs/issue_72.json",
@@ -10,7 +10,7 @@
     {
       "poging": 1,
       "model": "google/gemini-3.5-flash-lite",
-      "code_hash": "aa5db1ce270104bb0f55901ec5387d88ec337bd12b73fff27f9b26b8dc584fdb",
+      "code_hash": "7f4d8111cc7d6762f60f5e047b1bea7fcc20141023a76b1869480eeb7b06e78b",
       "verificatie_status": "fail",
       "devsecops_checks": {
         "bandit_security": "PASS",
@@ -18,12 +18,12 @@
         "mypy_types": "PASS",
         "max_loop_depth": 1
       },
-      "details": "Code Quality / Complexity probleem (Ruff): C901 `optimaliseer_thuisbatterij_arbitrage_ll` is too complex (13 > 10)\n --> /tmp/tmpnpltqzle.py:3:5\n  |\n1 | from typing import List, Dict\n2 |\n3 | def optimaliseer_thuisbatterij_arbitrage_ll(\n  |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n4 |     prices: List[float],\n5 |     pv: List[float],\n  |\n\nB007 Loop control variable `price` not used within loop body\n  --> /tmp/tmpnpltqzle.py:27:12\n   |\n25 |     current_soc = 0.0\n26 |\n27 |     for i, price in indexed_prices:\n   |            ^^^^^\n28 |         net = net_generation[i]\n   |\nhelp: Rename unused `price` to `_price`\n   |\n26 |\n   -     for i, price in indexed_prices:\n27 +     for i, _price in indexed_prices:\n28 |         net = net_generation[i]\n   |\nnote: This is an unsafe fix and may change runtime behavior\n\nFound 2 errors.\n1 unsafe fix available with `--fix --unsafe-fixes`."
+      "details": "Code Quality / Complexity probleem (Ruff): C901 `optimaliseer_thuisbatterij_arbitrage_ll` is too complex (16 > 10)\n --> /tmp/tmpt1m53qkh.py:3:5\n  |\n1 | from typing import List, Dict\n2 |\n3 | def optimaliseer_thuisbatterij_arbitrage_ll(\n  |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n4 |     prices: List[float],\n5 |     pv: List[float],\n  |\n\nB905 `zip()` without an explicit `strict=` parameter\n  --> /tmp/tmpt1m53qkh.py:19:41\n   |\n18 |     n = len(prices)\n19 |     net_generation = [p - l for p, l in zip(pv, load)]\n   |                                         ^^^^^^^^^^^^^\n20 |     \n21 |     indexed_prices = sorted(enumerate(prices), key=lambda x: x[1])\n   |\nhelp: Add explicit value for parameter `strict=`\n   |\n18 |     n = len(prices)\n   -     net_generation = [p - l for p, l in zip(pv, load)]\n19 +     net_generation = [p - l for p, l in zip(pv, load, strict=False)]\n20 |     \n   |\nnote: This is an unsafe fix and may change runtime behavior\n\nB905 `zip()` without an explicit `strict=` parameter\n  --> /tmp/tmpt1m53qkh.py:67:25\n   |\n66 |     result = []\n67 |     for c_val, d_val in zip(charge, discharge):\n   |                         ^^^^^^^^^^^^^^^^^^^^^^\n68 |         result.append({\n69 |             'charge_kw': round(c_val, 3),\n   |\nhelp: Add explicit value for parameter `strict=`\n   |\n66 |     result = []\n   -     for c_val, d_val in zip(charge, discharge):\n67 +     for c_val, d_val in zip(charge, discharge, strict=False):\n68 |         result.append({\n   |\nnote: This is an unsafe fix and may change runtime behavior\n\nFound 3 errors.\n2 unsafe fixes available with `--fix --unsafe-fixes`."
     },
     {
       "poging": 2,
-      "model": "groq/qwen/qwen3.8-27b",
-      "code_hash": "9fbcdb55a005adb93a81874b3890b345d680a89152569c246ff19a2feaafe075",
+      "model": "google/gemini-3.5-flash-lite",
+      "code_hash": "cfec0a8cad849db86e39cf386b339944d5812d90e839991c7d7f20e63fb8837b",
       "verificatie_status": "fail",
       "devsecops_checks": {
         "bandit_security": "PASS",
@@ -36,16 +36,16 @@
     {
       "poging": 3,
       "model": "google/gemini-3.5-flash-lite",
-      "code_hash": "0ea75c6331598a4f834ded678ffe95f2a16663833e10500f7ee6adf421ab2726",
+      "code_hash": "eef6ca62e3b753b6b9985488c3b93e2c6e8228e1f6103826b585cc7c66db4a15",
       "verificatie_status": "fail",
       "devsecops_checks": {
         "bandit_security": "PASS",
         "ruff_quality": "FAIL",
         "mypy_types": "PASS",
-        "max_loop_depth": 2
+        "max_loop_depth": 1
       },
-      "details": "Code Quality / Complexity probleem (Ruff): F401 [*] `heapq` imported but unused\n --> /tmp/tmp0k0izpn4.py:2:8\n  |\n1 | from typing import List, Dict\n2 | import heapq\n  |        ^^^^^\n3 |\n4 | def optimaliseer_thuisbatterij_arbitrage_ll(\n  |\nhelp: Remove unused import: `heapq`\n  |\n1 | from typing import List, Dict\n  - import heapq\n2 |\n  |\n\nC901 `optimaliseer_thuisbatterij_arbitrage_ll` is too complex (18 > 10)\n --> /tmp/tmp0k0izpn4.py:4:5\n  |\n2 | import heapq\n3 |\n4 | def optimaliseer_thuisbatterij_arbitrage_ll(\n  |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n5 |     prices: List[float], \n6 |     pv: List[float], \n  |\n\nB905 `zip()` without an explicit `strict=` parameter\n  --> /tmp/tmp0k0izpn4.py:18:41\n   |\n17 |     n = len(prices)\n18 |     net_generation = [p - l for p, l in zip(pv, load)]\n   |                                         ^^^^^^^^^^^^^\n19 |     \n20 |     charge_kw = [0.0] * n\n   |\nhelp: Add explicit value for parameter `strict=`\n   |\n17 |     n = len(prices)\n   -     net_generation = [p - l for p, l in zip(pv, load)]\n18 +     net_generation = [p - l for p, l in zip(pv, load, strict=False)]\n19 |     \n   |\nnote: This is an unsafe fix and may change runtime behavior\n\nB905 `zip()` without an explicit `strict=` parameter\n  --> /tmp/tmp0k0izpn4.py:32:65\n   |\n30 |                 d = min(-net, peak_limit_kw)\n31 |                 discharge_kw[i] = round(d, 3)\n32 |         return [{'charge_kw': c, 'discharge_kw': d} for c, d in zip(charge_kw, discharge_kw)]\n   |                                                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n33 |\n34 |     surplus_indices = []\n   |\nhelp: Add explicit value for parameter `strict=`\n   |\n31 |                 discharge_kw[i] = round(d, 3)\n   -         return [{'charge_kw': c, 'discharge_kw': d} for c, d in zip(charge_kw, discharge_kw)]\n32 +         return [{'charge_kw': c, 'discharge_kw': d} for c, d in zip(charge_kw, discharge_kw, strict=False)]\n33 |\n   |\nnote: This is an unsafe fix and may change runtime behavior\n\nB905 `zip()` without an explicit `strict=` parameter\n   --> /tmp/tmp0k0izpn4.py:110:81\n    |\n108 |             s_idx += 1\n109 |\n110 |     return [{'charge_kw': round(c, 3), 'discharge_kw': round(d, 3)} for c, d in zip(charge_kw, discharge_kw)]\n    |                                                                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nhelp: Add explicit value for parameter `strict=`\n    |\n109 |\n    -     return [{'charge_kw': round(c, 3), 'discharge_kw': round(d, 3)} for c, d in zip(charge_kw, discharge_kw)]\n110 +     return [{'charge_kw': round(c, 3), 'discharge_kw': round(d, 3)} for c, d in zip(charge_kw, discharge_kw, strict=False)]\n    |\nnote: This is an unsafe fix and may change runtime behavior\n\nFound 5 errors.\n[*] 1 fixable with `--fix` (3 unsafe fixes available with `--fix --unsafe-fixes`)."
+      "details": "Code Quality / Complexity probleem (Ruff): F401 [*] `heapq` imported but unused\n --> /tmp/tmpy74feed5.py:2:8\n  |\n1 | from typing import List, Dict\n2 | import heapq\n  |        ^^^^^\n3 |\n4 | def optimaliseer_thuisbatterij_arbitrage_ll(\n  |\nhelp: Remove unused import: `heapq`\n  |\n1 | from typing import List, Dict\n  - import heapq\n2 |\n  |\n\nC901 `optimaliseer_thuisbatterij_arbitrage_ll` is too complex (24 > 10)\n --> /tmp/tmpy74feed5.py:4:5\n  |\n2 | import heapq\n3 |\n4 | def optimaliseer_thuisbatterij_arbitrage_ll(\n  |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n5 |     prices: List[float], \n6 |     pv: List[float], \n  |\n\nB905 `zip()` without an explicit `strict=` parameter\n  --> /tmp/tmpy74feed5.py:18:41\n   |\n17 |     n = len(prices)\n18 |     net_generation = [p - l for p, l in zip(pv, load)]\n   |                                         ^^^^^^^^^^^^^\n19 |     \n20 |     charge_kw = [0.0] * n\n   |\nhelp: Add explicit value for parameter `strict=`\n   |\n17 |     n = len(prices)\n   -     net_generation = [p - l for p, l in zip(pv, load)]\n18 +     net_generation = [p - l for p, l in zip(pv, load, strict=False)]\n19 |     \n   |\nnote: This is an unsafe fix and may change runtime behavior\n\nFound 3 errors.\n[*] 1 fixable with `--fix` (1 unsafe fix available with `--fix --unsafe-fixes`)."
     }
   ],
-  "record_hash": "5668f49419941fe04abae5b3886c7408d0f84753d0bb17ab054f1b15c5facc61"
+  "record_hash": "7c4f0fb65f55bda6995ba0e77ede45c436687f5c1c8f82b4b465f27c87c54640"
 }
