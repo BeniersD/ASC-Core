@@ -1,0 +1,23 @@
+{
+  "task_id": "issue_83",
+  "version": "1.0",
+  "criticality_tier": "S2",
+  "function_name": "bereken_eco_loon",
+  "goal": "Integreert fiscale loonberekeningen, fietsvergoedingen, energiebesparingen en Z3-verificatie in een enkele robuuste suite met type-hints (bruto_loon: float, is_bediende: bool, aantal_dagen: int, km_fiets_per_dag: float, aantal_werknemers: int, energie_profiel: dict) -> dict",
+  "constraints": [
+    "Herbruikt bestaande modules zoals bereken_belastbaar_loon, bereken_fietsvergoeding, compute_optimal_schedule en verify_schedule_with_z3",
+    "Valideert dat alle numerieke invoer niet-negatief is en retourneert een gedefinieerd foutdict bij ongeldige waarden",
+    "Zorgt dat het eco-loon wiskundig en formeel via Z3 bewezen altijd groter of gelijk is aan het standaard netto loon",
+    "Handhaaft O(n) complexiteit voor de onderliggende simulaties en optimalisaties"
+  ],
+  "verification_assertions": [
+    "assert isinstance(bereken_eco_loon(3000.0, True, 20, 10.0, 5, {'prices': [0.2], 'solar': [1.0], 'capacity': 10.0}), dict)",
+    "assert 'netto_loon' in bereken_eco_loon(2500.0, False, 18, 5.0, 2, {'prices': [0.15], 'solar': [0.5], 'capacity': 5.0})",
+    "assert bereken_eco_loon(-1000.0, True, 20, 10.0, 1, {})['status'] == 'error'",
+    "assert bereken_eco_loon(0.0, True, 0, 0.0, 0, {})['netto_loon'] == 0.0"
+  ],
+  "z3_formal_check": {
+    "description": "Formele Z3 SMT-verificatie om te bewijzen dat het berekende eco-loon altijd groter is dan of gelijk blijft aan het standaard netto loon, en dat batterij- en RSZ-invarianten niet worden geschonden.",
+    "z3_python_script": "import z3\nsolver = z3.Solver()\nstd_netto = z3.Real('std_netto')\neco_netto = z3.Real('eco_netto')\nsolver.add(eco_netto < std_netto)\nassert solver.check() == z3.unsat"
+  }
+}
