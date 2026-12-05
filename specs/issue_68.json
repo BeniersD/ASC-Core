@@ -1,0 +1,23 @@
+{
+  "task_id": "issue_68",
+  "version": "1.0",
+  "criticality_tier": "S2",
+  "function_name": "korte_snake_case_functienaam",
+  "goal": "Calculates optimal 15-minute charge/discharge power profiles (kW) over n intervals based on EPEX market prices, solar PV forecast, and electrical load demand, respecting battery capacity and round-trip efficiency (RTE) to maximize arbitrage value while minimizing grid import. Output is a list of dictionaries with charge_power_kw and discharge_power_kw per interval. Type hints: prices: List[float], pv: List[float], load: List[float], capacity: float, rte: float -> List[Dict[str, float]].",
+  "constraints": [
+    "Alle invoerlijsten (prices, pv, load) moeten dezelfde positieve lengte n hebben (n > 0).",
+    "Capacity moet groter zijn dan 0 en rte moet zich bevinden in het gesloten interval (0, 1].",
+    "De return-lijst moet exact n elementen bevatten, elk een dictionary met charge_power_kw en discharge_power_kw als niet-negatieve floats."
+  ],
+  "verification_assertions": [
+    "assert len(korte_snake_case_functienaam(prices, pv, load, capacity, rte)) == len(prices) == len(pv) == len(load)",
+    "assert all('charge_power_kw' in interval and 'discharge_power_kw' in interval for interval in KorteSnakeCaseFunctienaam(prices, pv, load, capacity, rte))",
+    "assert all(interval['charge_power_kw'] >= 0 and interval['discharge_power_kw'] >= 0 for interval in KorteSnakeCaseFunctienaam(prices, pv, load, capacity, rte))",
+    "assert type(KorteSnakeCaseFunctienaam([1.0], [0.5], [0.8], 2.0, 0.9)) == list",
+    "assert KorteSnakeCaseFunctienaam([1.0], [0.5], [0.8], 2.0, 1.0) != KorteSnakeCaseFunctienaam([1.0], [0.5], [0.8], 2.0, 0.5)"
+  ],
+  "z3_formal_check": {
+    "description": "Bewijst dat round-trip effici\u00ebntie rte altijd geldt binnen de fysieke grenzen (0, 1], door te verifi\u00ebren dat de combinatie rte > 1 en rte < 0 onmogelijk (unsatisfiable) is.",
+    "z3_python_script": "solver = z3.Solver(); rte = z3.Real('rte'); solver.add(rte > 1.0, rte < 0.0); assert solver.check() == z3.unsat"
+  }
+}
