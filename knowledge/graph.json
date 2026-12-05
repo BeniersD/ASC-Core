@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-05T11:41:38.613796+00:00",
+  "updated_at": "2026-12-05T11:54:53.705503+00:00",
   "software_modules": [
     {
       "function_name": "bereken_btw",
@@ -190,8 +190,9 @@
     },
     {
       "suite_name": "belgische_hr_suite",
-      "title": "Belgische HR en Loonadministratie Suite",
+      "title": "Belgische HR & Loonadministratie Suite",
       "included_functions": [
+        "valideer_rijksregisternummer",
         "bereken_belastbaar_loon",
         "bereken_vakantiegeld",
         "bereken_fietsvergoeding",
@@ -232,13 +233,16 @@
       "suite_name": "vlaamse_energie_suite",
       "title": "Vlaamse Energie & Zonnepanelen Totaalplatform",
       "included_functions": [
-        "bereken_capaciteitstarief",
         "bereken_tvr",
         "simuleer_thuisbatterij_dag",
+        "bereken_capaciteitstarief",
         "valideer_ean_code",
         "bereken_mijnverbouwpremie_warmtepomp",
         "optimize_microgrid_smpc",
-        "simulate_peak_shaving"
+        "simulate_peak_shaving",
+        "bereken_optimale_arbitrage",
+        "enforce_peak_constraints",
+        "bereken_thuisbatterij_piekafvlakking"
       ]
     },
     {
@@ -263,5 +267,5 @@
       "title": "Formal Verification and Stochastic Model Predictive Control for Residential Multi-Energy Microgrids under Capacity Tariffs"
     }
   ],
-  "knowledge_hash": "5499a621921cf10a4ae86b9b5191cd6e2f457587f69e63aa2f8360de5261d823"
+  "knowledge_hash": "a7c47ec0a3a459735295d8a0bf688dc81097cb541f13443e9a272784e433005a"
 }
