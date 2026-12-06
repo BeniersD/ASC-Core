@@ -1,9 +1,9 @@
 {
-  "org_version": "1.1.0",
+  "org_version": "1.2.0",
   "maturity_level": "Phase 3 - Autonomous & Self-Evolving",
   "quality_policy": {
     "min_sonarqube_rating": "A",
-    "target_mutation_score_pct": 50.0,
+    "target_mutation_score_pct": 60.0,
     "require_z3_proof": true,
     "max_parallel_workers": 20
   },
@@ -32,10 +32,15 @@
       "role_id": "mutation_resilience_optimizer",
       "title": "Mutation Resilience & Domain Optimization Specialist",
       "mandate": "Focuses on remediating weak mutation modules (such as issue_10, 12, 13, 15, 17) and hardening AST test suites for specialized domains like Belgian taxation and energy optimization."
+    },
+    {
+      "role_id": "mutation_resilience_belgium",
+      "title": "Belgian Taxation Mutation Resilience Engineer",
+      "mandate": "Hardens mutation test suites for Belgian fiscal modules, ensures compliance with local regulations, and drives mutation score improvements for weak modules."
     }
   ],
   "auto_approve_proposals": false,
-  "_last_metrics_hash": "381ea4e74c0a7bf83811e284b1904c840123991d4bc17d84e4b07ea1f27b1465",
-  "_evolved_by": "google/gemini-3.5-flash-lite",
-  "_updated_at": "2026-12-05T12:10:11.029776+00:00"
+  "_last_metrics_hash": "b7381ea07e64ce20c6ddfdf71fbaf5086566c64368ffbf6bf8d9828ec2a8c78c",
+  "_evolved_by": "groq/openai/gpt-oss-20b",
+  "_updated_at": "2026-12-06T13:06:25.476334+00:00"
 }

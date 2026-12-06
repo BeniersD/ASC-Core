@@ -5,3 +5,8 @@
 * **Actieve Rollen:** 5
 * **Toelichting:** Versie verhoogd naar 1.1.0. Om de huidige zwakke mutatiescores (gemiddeld 44.7% tegenover een streefwaarde van 85%) direct aan te pakken en modules met scores van 0.0% (zoals issue_10, 13 en 17) te versterken, is de nieuwe rol 'Mutation Resilience & Domain Optimization Specialist' toegevoegd. Tevens is de 'target_mutation_score_pct' tijdelijk realistisch bijgesteld naar 50.0% als haalbare opstap naar volledige kwaliteitsnaleving.
 
+## Versie 1.2.0 — 2026-12-06T13:06:25.476334+00:00
+* **Besluitvormer (COO Agent):** `groq/openai/gpt-oss-20b`
+* **Actieve Rollen:** 6
+* **Toelichting:** De organisatie is geüpgraded naar versie 1.2.0 en een nieuwe specialistische rol "Belgian Taxation Mutation Resilience Engineer" is toegevoegd om de zwakke mutation scores in Belgische fiscale modules te verbeteren. De target_mutation_score_pct is verhoogd naar 60% om de algehele codekwaliteit te stimuleren, gebaseerd op het huidige gemiddelde van 44,4%. Deze aanpassingen versterken de autonomie, kwaliteit en domeinspecialisatie van ASC-Core.
+
