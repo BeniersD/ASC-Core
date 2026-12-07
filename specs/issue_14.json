@@ -15,5 +15,6 @@
     "assert bereken_fietsvergoeding(100.0, 100) == 2500.0",
     "assert bereken_fietsvergoeding(10.0, 10, 50.0) == 50.0",
     "assert bereken_fietsvergoeding(0.0, 10) == 0.0"
-  ]
+  ],
+  "criticality_tier": "S2"
 }

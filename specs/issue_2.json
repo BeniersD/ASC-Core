@@ -2,7 +2,7 @@
   "task_id": "issue_2",
   "version": "1.0",
   "function_name": "valideer_iban",
-  "goal": "Valideer een Belgische IBAN door eerst alle witruimte te verwijderen, te controleren of de string begint met 'BE', en te verifi\u00ebren dat de totale lengte exact 16 tekens is waarbij de laatste 14 tekens cijfers zijn.",
+  "goal": "Valideer een Belgische IBAN door eerst alle witruimte te verwijderen, te controleren of de string begint met 'BE', en te verifiëren dat de totale lengte exact 16 tekens is waarbij de laatste 14 tekens cijfers zijn.",
   "constraints": [
     "De functie moet alle spaties uit de invoer verwijderen voordat de validatie plaatsvindt.",
     "De ingevoerde string (na verwijdering van spaties) moet beginnen met de prefix 'BE'.",
@@ -16,5 +16,6 @@
     "assert valideer_iban('BE6853900754703') == False",
     "assert valideer_iban('BE6853900754703A') == False",
     "assert valideer_iban('NL68539007547034') == False"
-  ]
+  ],
+  "criticality_tier": "S2"
 }

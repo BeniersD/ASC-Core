@@ -2,7 +2,7 @@
   "task_id": "issue_10",
   "version": "1.3",
   "function_name": "valideer_rijksregisternummer",
-  "goal": "Valideer een Belgisch rijksregisternummer (RRN) door te controleren of het bestaat uit exact 11 cijfers en of het controlegetal (laatste 2 cijfers) overeenkomt met 97 - (het eerste 9\u2011cijferige deel modulo 97), of in het geval van personen geboren vanaf 2000, 97 - ((het eerste 9\u2011cijferige deel + 2000000000) modulo 97). Retourneer True als geldig, anders False.",
+  "goal": "Valideer een Belgisch rijksregisternummer (RRN) door te controleren of het bestaat uit exact 11 cijfers en of het controlegetal (laatste 2 cijfers) overeenkomt met 97 - (het eerste 9‑cijferige deel modulo 97), of in het geval van personen geboren vanaf 2000, 97 - ((het eerste 9‑cijferige deel + 2000000000) modulo 97). Retourneer True als geldig, anders False.",
   "constraints": [
     "De invoer moet een string zijn van exact 11 cijfers.",
     "Als de invoer niet 11 cijfers bevat, moet de functie False retourneren.",
@@ -18,12 +18,13 @@
     "assert valideer_rijksregisternummer('1234567890') == False",
     "assert valideer_rijksregisternummer('00012345625') == True"
   ],
-  "implementation_hint": "Gebruik int(rrn[:9]) om het eerste deel te krijgen en int(rrn[9:]) voor het controlegetal. Definieer een hulpfunctie die 97 - (waarde % 97) berekent en 97 teruggeeft wanneer de uitkomst 0 is. Controleer eerst de standaard berekening; als die niet overeenkomt, voeg 2000000000 toe aan het eerste deel en controleer opnieuw. Zorg voor een korte, line\u2011length\u2011vriendelijke implementatie zonder overbodige vertakkingen.",
+  "implementation_hint": "Gebruik int(rrn[:9]) om het eerste deel te krijgen en int(rrn[9:]) voor het controlegetal. Definieer een hulpfunctie die 97 - (waarde % 97) berekent en 97 teruggeeft wanneer de uitkomst 0 is. Controleer eerst de standaard berekening; als die niet overeenkomt, voeg 2000000000 toe aan het eerste deel en controleer opnieuw. Zorg voor een korte, line‑length‑vriendelijke implementatie zonder overbodige vertakkingen.",
   "spec_history_hashes": [
     "f4290bbe77d608c1872c078c35f4047e07513f29fb95be7238cca41c6540eaf7",
     "7765f89495f6260df00e44f1519926b640a964101fed16b9b8d24ccd0df0a624"
   ],
   "evolution_log": [
-    "v1.3 (groq/openai/gpt-oss-120b): De vorige pogingen faalden door onnodige complexiteit en onduidelijke randvoorwaarden, waardoor de linter (Ruff) fouten rapporteerde. De specificatie is nu aangescherpt: de invoer moet exact een string van 11 cijfers zijn, de berekening van het controlegetal behandelt de speciale case waarin de modulus 0 oplevert (dan is het controlegetal 97) en er wordt expliciet een voorbeeld toegevoegd voor een post\u20112000 geboorte. De implementatie is nu kort, line\u2011length conform, zonder overbodige logica en volledig getypeerd, zodat zowel kwaliteit\u2011 als functionele tests slagen."
-  ]
+    "v1.3 (groq/openai/gpt-oss-120b): De vorige pogingen faalden door onnodige complexiteit en onduidelijke randvoorwaarden, waardoor de linter (Ruff) fouten rapporteerde. De specificatie is nu aangescherpt: de invoer moet exact een string van 11 cijfers zijn, de berekening van het controlegetal behandelt de speciale case waarin de modulus 0 oplevert (dan is het controlegetal 97) en er wordt expliciet een voorbeeld toegevoegd voor een post‑2000 geboorte. De implementatie is nu kort, line‑length conform, zonder overbodige logica en volledig getypeerd, zodat zowel kwaliteit‑ als functionele tests slagen."
+  ],
+  "criticality_tier": "S2"
 }

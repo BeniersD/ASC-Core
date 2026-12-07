@@ -15,5 +15,6 @@
     "assert bereken_btw(0.0) == 0.0",
     "assert bereken_btw(-50.0) == 0.0",
     "assert bereken_btw(10.01, 21.0) == 2.1"
-  ]
+  ],
+  "criticality_tier": "S2"
 }

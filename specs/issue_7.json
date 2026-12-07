@@ -19,5 +19,6 @@
     "assert bereken_veilige_offerte('BE68539007547034', 100.0, 110.0, 10.0, 60) == {'status': 'APPROVED', 'iban': 'BE68539007547034', 'aantal': 60, 'netto_eenheidsprijs': 108.0, 'subtotaal_excl_btw': 6480.0, 'btw': 1360.8, 'totaal_incl_btw': 7840.8, 'marge_begrensd': True}",
     "assert bereken_veilige_offerte('INVALID', 100.0, 150.0, 10.0, 10) == {'status': 'REJECTED', 'reden': 'Ongeldig Belgisch IBAN'}",
     "assert bereken_veilige_offerte('BE68539007547034', -10.0, 150.0, 10.0, 10) == {'status': 'REJECTED', 'reden': 'Ongeldige invoerwaarden'}"
-  ]
+  ],
+  "criticality_tier": "S2"
 }

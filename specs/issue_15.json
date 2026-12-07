@@ -17,5 +17,6 @@
     "assert bereken_maaltijdcheques(1, 0.0, 8.0) == {'werknemer_totaal': 0.0, 'werkgever_totaal': 8.0}",
     "assert bereken_maaltijdcheques(0, 1.0, 7.0) == {'werknemer_totaal': 0.0, 'werkgever_totaal': 0.0}",
     "assert bereken_maaltijdcheques(10, 2.0, 7.0) == {'werknemer_totaal': 20.0, 'werkgever_totaal': 70.0}"
-  ]
+  ],
+  "criticality_tier": "S2"
 }
