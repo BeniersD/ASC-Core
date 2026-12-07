@@ -182,7 +182,11 @@ def _roep_claude(prompt: str) -> tuple[str, str]:
     )
     return resp.content[0].text, "anthropic/claude-sonnet-4-6"
 
-def vraag_ai_met_failover(prompt: str, voorkeur_shufflen: bool = True) -> tuple[str, str]:
+def vraag_ai_met_failover(
+    prompt: str,
+    voorkeur_shufflen: bool = True,
+    exclude_providers: set[str] | None = None,
+) -> tuple[str, str]:
     aanbieders = [
         ("mistral", _roep_mistral),
         ("zhipu", _roep_zhipu),
@@ -197,10 +201,18 @@ def vraag_ai_met_failover(prompt: str, voorkeur_shufflen: bool = True) -> tuple[
         ("pollinations", _roep_pollinations),
     ]
 
-    actieve = [(naam, fn) for naam, fn in aanbieders if naam not in UITGESCHAKELDE_AANBIEDERS]
+    exclude = exclude_providers or set()
+    actieve = [
+        (naam, fn) for naam, fn in aanbieders
+        if naam not in UITGESCHAKELDE_AANBIEDERS and naam not in exclude
+    ]
     if not actieve:
         UITGESCHAKELDE_AANBIEDERS.clear()
-        actieve = aanbieders
+        actieve = [(naam, fn) for naam, fn in aanbieders if naam not in exclude]
+    if not actieve:
+        raise RuntimeError(
+            f'Alle aanbieders zijn uitgesloten via exclude_providers={exclude}'
+        )
 
     if voorkeur_shufflen:
         random.shuffle(actieve)
