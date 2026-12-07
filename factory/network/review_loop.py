@@ -76,6 +76,7 @@ def convergeer(
     engineer: Role,
     verifier: Role,
     reviewer: Role,
+    chaos: Role | None = None,
     max_iteraties: int = 5,
 ) -> LoopResult:
     """Voert de convergentielus uit tot succes of escalatie."""
@@ -124,6 +125,24 @@ def convergeer(
                 feedback_to_next=_feedback_dicts(feedback),
             ))
             continue
+
+        # Stap 2b — Chaos QA (optioneel)
+        chaos_status = "skipped"
+        chaos_fb_dicts: list[dict] = []
+        if chaos is not None:
+            chaos_result = chaos.execute({"spec": spec, "code": code})
+            chaos_status = "passed" if chaos_result.ok else "failed"
+            chaos_fb_dicts = _feedback_dicts(chaos_result.feedback)
+            if not chaos_result.ok:
+                feedback = chaos_result.feedback
+                previous_code = code
+                audit_iterations.append(IterationRecord(
+                    iteration=iteratie, engineer_model=model, code_hash=code_hash,
+                    verifier_status="passed", verifier_feedback=[],
+                    reviewer_status=None, reviewer_feedback=[],
+                    feedback_to_next=chaos_fb_dicts,
+                ))
+                continue
 
         # Stap 3 — Reviewer (ander model)
         rev_result = reviewer.execute({

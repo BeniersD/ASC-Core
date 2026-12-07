@@ -27,6 +27,7 @@ from typing import Any
 from factory.network.review_loop import LoopResult, convergeer
 from factory.roles.base import Feedback, Role, RoleResult, RoleStatus
 from factory.roles.verifier import VerifierRole
+from factory.roles.chaos_qa import ChaosQARole
 from factory.spec_schema import Spec, SpecValidationError, validate_spec
 
 
@@ -113,7 +114,7 @@ def _write_audit(task_id: str, audit: dict, output_dir: str = "provenance/archiv
     return path
 
 
-def dry_run(spec_path: str, reviewer_outcome: str = "ok") -> DryRunResult:
+def dry_run(spec_path: str, reviewer_outcome: str = "ok", with_chaos: bool = False) -> DryRunResult:
     """Voert de dry-run uit voor één spec."""
     with open(spec_path, "r", encoding="utf-8") as f:
         raw = json.load(f)
@@ -165,6 +166,7 @@ def dry_run(spec_path: str, reviewer_outcome: str = "ok") -> DryRunResult:
         _PassThroughEngineer(existing_code),
         VerifierRole(),
         _FixedReviewer(reviewer_outcome),
+        chaos=ChaosQARole() if with_chaos else None,
         max_iteraties=2,
     )
 
@@ -204,6 +206,9 @@ def main() -> int:
 
     args = sys.argv[1:]
     reviewer_outcome = "ok"
+    with_chaos = "--chaos" in args
+    if with_chaos:
+        args = [a for a in args if a != "--chaos"]
     if "--reviewer" in args:
         idx = args.index("--reviewer")
         reviewer_outcome = args[idx + 1]
@@ -212,7 +217,7 @@ def main() -> int:
     if "--all" in args:
         specs = sorted(glob.glob("specs/*.json"))
         print(f"=== Dry-run over {len(specs)} specs ===\n")
-        results = [dry_run(p, reviewer_outcome) for p in specs]
+        results = [dry_run(p, reviewer_outcome, with_chaos=with_chaos) for p in specs]
         for r in results:
             _print_result(r)
         g0_pass = sum(1 for r in results if r.g0_ok)
@@ -228,7 +233,7 @@ def main() -> int:
         return 2
 
     spec_path = args[0]
-    result = dry_run(spec_path, reviewer_outcome)
+    result = dry_run(spec_path, reviewer_outcome, with_chaos=with_chaos)
     print(f"=== Dry-run: {spec_path} ===")
     print(f"  task_id:      {result.task_id}")
     print(f"  G0:           {'PASS' if result.g0_ok else 'FAIL: ' + (result.g0_error or '')}")
