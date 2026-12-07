@@ -1,0 +1,107 @@
+name: Smoke Test - Echte Engineer op één Module
+
+on:
+  workflow_dispatch:
+    inputs:
+      spec_path:
+        description: 'Pad naar spec'
+        required: true
+        default: 'specs/issue_1.json'
+      max_iteraties:
+        description: 'Maximum iteraties'
+        required: true
+        default: '3'
+
+permissions:
+  contents: write
+  issues: write
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Installeer dependencies
+        run: pip install --quiet groq google-genai anthropic openrouter z3-solver bandit ruff mypy
+
+      - name: Smoke test
+        env:
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          MISTRAL_API_KEY: ${{ secrets.MISTRAL_API_KEY }}
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          SPEC_PATH: ${{ inputs.spec_path }}
+          MAX_IT: ${{ inputs.max_iteraties }}
+        run: |
+          python - << 'PY_EOF'
+          import json, os, sys, pathlib
+          from factory.network.review_loop import convergeer
+          from factory.roles.engineer import EngineerRole
+          from factory.roles.verifier import VerifierRole
+          from factory.roles.reviewer import ReviewerRole
+          from factory.roles.chaos_qa import ChaosQARole
+          from factory.spec_schema import validate_file
+
+          spec_path = os.environ["SPEC_PATH"]
+          max_it = int(os.environ["MAX_IT"])
+
+          print(f"=== Smoke test: {spec_path} (max {max_it} iteraties) ===")
+          spec = validate_file(spec_path)
+          spec_dict = {
+              "task_id": spec.task_id, "version": spec.version,
+              "criticality_tier": spec.criticality_tier,
+              "function_name": spec.function_name, "goal": spec.goal,
+              "constraints": list(spec.constraints),
+              "verification_assertions": list(spec.verification_assertions),
+          }
+
+          result = convergeer(
+              spec_dict,
+              EngineerRole(), VerifierRole(), ReviewerRole(),
+              chaos=ChaosQARole(), max_iteraties=max_it,
+          )
+
+          print(f"\nStatus: {result.status.value}")
+          print(f"Iteraties: {result.iterations}")
+          print(f"Duur: {result.duration_ms:.1f}ms")
+          for it in result.audit["iterations"]:
+              print(f"  iter {it['iteration']}: model={it['engineer_model']} verifier={it['verifier_status']}")
+
+          pathlib.Path("smoke_result.json").write_text(json.dumps({
+              "spec_path": spec_path, "status": result.status.value,
+              "iterations": result.iterations, "audit": result.audit,
+              "final_code": result.code,
+          }, indent=2))
+
+          if not result.ok:
+              sys.exit(1)
+          PY_EOF
+
+      - name: Upload resultaat
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: smoke-result-${{ github.run_number }}
+          path: smoke_result.json
+          if-no-files-found: warn
+
+      - name: Samenvatting
+        if: always()
+        run: |
+          if [ -f smoke_result.json ]; then
+            echo "## Smoke Resultaat" >> $GITHUB_STEP_SUMMARY
+            echo '```json' >> $GITHUB_STEP_SUMMARY
+            head -50 smoke_result.json >> $GITHUB_STEP_SUMMARY
+            echo '```' >> $GITHUB_STEP_SUMMARY
+          fi
