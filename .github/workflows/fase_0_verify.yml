@@ -1,0 +1,53 @@
+name: Fase 0 - Fundament Verificatie
+
+on:
+  push:
+    paths:
+      - 'CONSTITUTION.md'
+      - 'factory/**'
+      - 'tests/fase_0/**'
+      - '.github/workflows/fase_0_verify.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Bootstrap __init__.py (idempotent)
+        run: |
+          touch factory/__init__.py tests/__init__.py tests/fase_0/__init__.py
+
+      - name: Toon grondwet-header
+        run: |
+          echo "=== Grondwet ==="
+          head -10 CONSTITUTION.md
+          echo "..."
+          echo "Aantal regels: $(grep -c '^## Regel' CONSTITUTION.md)"
+
+      - name: Toon kwaliteitsbeleid per tier
+        run: python -m factory.quality_policy
+
+      - name: Toon gate-contract
+        run: python -m factory.gate_contract
+
+      - name: Valideer bestaande specs tegen G0 (rapportage)
+        continue-on-error: true
+        run: |
+          echo "=== G0-rapportage over bestaande specs ==="
+          for spec in specs/*.json; do
+            python -m factory.spec_schema "$spec" || true
+          done
+
+      - name: Fase-0 acceptatietest (hard, mag niet falen)
+        run: python -m tests.fase_0.test_phase_0
