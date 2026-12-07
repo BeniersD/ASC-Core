@@ -1,0 +1,187 @@
+"""
+ASC-Core — Review Loop (Regel 1, 3, 5, 9)
+
+Verbindt engineer, verifier en reviewer in een convergentielus.
+
+Stopt bij:
+- alle gates groen  → SUCCESS
+- reviewer escalatie → ESCALATE
+- max iteraties bereikt → ESCALATE
+
+Elke iteratie wordt vastgelegd in een audit (Regel 3: geen destructief geheugen).
+Eindhash is content-addressed over (spec_hash, final_code_hash) (Regel 5).
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+import time
+from dataclasses import dataclass
+from datetime import datetime, timezone
+from typing import Any
+
+from factory.roles.base import Feedback, Role, RoleStatus
+
+
+def _sha256(text: str) -> str:
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()
+
+
+@dataclass
+class IterationRecord:
+    iteration: int
+    engineer_model: str
+    code_hash: str
+    verifier_status: str
+    verifier_feedback: list[dict[str, Any]]
+    reviewer_status: str | None
+    reviewer_feedback: list[dict[str, Any]]
+    feedback_to_next: list[dict[str, Any]]
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "iteration": self.iteration,
+            "engineer_model": self.engineer_model,
+            "code_hash": self.code_hash,
+            "verifier_status": self.verifier_status,
+            "verifier_feedback": self.verifier_feedback,
+            "reviewer_status": self.reviewer_status,
+            "reviewer_feedback": self.reviewer_feedback,
+            "feedback_to_next": self.feedback_to_next,
+        }
+
+
+@dataclass
+class LoopResult:
+    status: RoleStatus
+    code: str | None
+    iterations: int
+    duration_ms: float
+    audit: dict[str, Any]
+
+    @property
+    def ok(self) -> bool:
+        return self.status == RoleStatus.OK
+
+
+def _feedback_dicts(feedback: list[Feedback]) -> list[dict[str, Any]]:
+    return [
+        {"gate": f.gate_id, "reason": f.reason, "detail": f.detail, "suggestion": f.suggestion}
+        for f in feedback
+    ]
+
+
+def convergeer(
+    spec: dict,
+    engineer: Role,
+    verifier: Role,
+    reviewer: Role,
+    max_iteraties: int = 5,
+) -> LoopResult:
+    """Voert de convergentielus uit tot succes of escalatie."""
+    start = time.perf_counter()
+    spec_hash = _sha256(json.dumps(spec, sort_keys=True, ensure_ascii=False))
+
+    feedback: list[Feedback] = []
+    previous_code: str | None = None
+    audit_iterations: list[IterationRecord] = []
+    final_code: str | None = None
+    final_status = RoleStatus.ESCALATE
+
+    for iteratie in range(1, max_iteraties + 1):
+        # Stap 1 — Engineer
+        eng_result = engineer.execute({
+            "spec": spec, "feedback": feedback, "previous_code": previous_code,
+        })
+        if not eng_result.ok:
+            feedback = eng_result.feedback or [
+                Feedback(gate_id="engineer", reason="engineer faalde", detail="", suggestion="")
+            ]
+            audit_iterations.append(IterationRecord(
+                iteration=iteratie, engineer_model="(faalde)", code_hash="",
+                verifier_status="skipped", verifier_feedback=[],
+                reviewer_status=None, reviewer_feedback=[],
+                feedback_to_next=_feedback_dicts(feedback),
+            ))
+            continue
+
+        code = eng_result.output.get("code", "")
+        provider = eng_result.output.get("provider", "")
+        model = eng_result.output.get("model", "")
+        code_hash = _sha256(code)
+        final_code = code
+
+        # Stap 2 — Verifier
+        ver_result = verifier.execute({"spec": spec, "code": code})
+        if not ver_result.ok:
+            feedback = ver_result.feedback
+            previous_code = code
+            audit_iterations.append(IterationRecord(
+                iteration=iteratie, engineer_model=model, code_hash=code_hash,
+                verifier_status="failed",
+                verifier_feedback=_feedback_dicts(ver_result.feedback),
+                reviewer_status=None, reviewer_feedback=[],
+                feedback_to_next=_feedback_dicts(feedback),
+            ))
+            continue
+
+        # Stap 3 — Reviewer (ander model)
+        rev_result = reviewer.execute({
+            "spec": spec, "code": code,
+            "engineer_provider": provider,
+            "exec_ms": ver_result.output.get("exec_ms"),
+        })
+
+        if rev_result.status == RoleStatus.ESCALATE:
+            audit_iterations.append(IterationRecord(
+                iteration=iteratie, engineer_model=model, code_hash=code_hash,
+                verifier_status="passed", verifier_feedback=[],
+                reviewer_status="escalate",
+                reviewer_feedback=_feedback_dicts(rev_result.feedback),
+                feedback_to_next=_feedback_dicts(rev_result.feedback),
+            ))
+            final_status = RoleStatus.ESCALATE
+            break
+
+        if not rev_result.ok:
+            feedback = rev_result.feedback
+            previous_code = code
+            audit_iterations.append(IterationRecord(
+                iteration=iteratie, engineer_model=model, code_hash=code_hash,
+                verifier_status="passed", verifier_feedback=[],
+                reviewer_status="failed",
+                reviewer_feedback=_feedback_dicts(rev_result.feedback),
+                feedback_to_next=_feedback_dicts(feedback),
+            ))
+            continue
+
+        # Alles groen
+        audit_iterations.append(IterationRecord(
+            iteration=iteratie, engineer_model=model, code_hash=code_hash,
+            verifier_status="passed", verifier_feedback=[],
+            reviewer_status="passed", reviewer_feedback=[],
+            feedback_to_next=[],
+        ))
+        final_status = RoleStatus.OK
+        break
+
+    duration_ms = (time.perf_counter() - start) * 1000.0
+    audit = {
+        "spec_hash": spec_hash,
+        "final_code_hash": _sha256(final_code) if final_code else None,
+        "status": final_status.value,
+        "total_iterations": len(audit_iterations),
+        "iterations": [r.to_dict() for r in audit_iterations],
+        "duration_ms": round(duration_ms, 3),
+        "timestamp": datetime.now(timezone.utc).isoformat(),
+    }
+
+    return LoopResult(
+        status=final_status, code=final_code,
+        iterations=len(audit_iterations),
+        duration_ms=duration_ms, audit=audit,
+    )
+
+
+if __name__ == "__main__":
+    print("review_loop geïmporteerd — gebruik tests/fase_2/test_review_loop.py")
