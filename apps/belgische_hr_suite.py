@@ -1,18 +1,21 @@
 """
-ASC-Core Integrated Application: Belgische HR & Vergoedingen Suite
+ASC-Core Integrated Application: Belgische HR en Salarisadministratie Suite
 Gegenereerd & Geverifieerd door: google/gemini-3.5-flash-lite
 """
 
 from src.bereken_belastbaar_loon import bereken_belastbaar_loon
+from src.bereken_vakantiegeld import bereken_vakantiegeld
 from src.bereken_fietsvergoeding import bereken_fietsvergoeding
-from src.valideer_rijksregisternummer import valideer_rijksregisternummer
+from src.bereken_maaltijdcheques import bereken_maaltijdcheques
 
-def voer_suite_uit(brutoloon: float, kilometers_enkele_reis: float, aantal_dagen_gewerkt: float, jaarlijks_plafond: float, rrn: str) -> dict:
+def voer_suite_uit(brutoloon: float, jaartal: float, is_bediende: bool, aantal_dagen: int, kilometers_enkele_reis: float, aantal_dagen_gewerkt: int, aantal_cheques: int, eigen_bijdrage: float, werkgevers_bijdrage: float) -> dict:
     belastbaar = bereken_belastbaar_loon(brutoloon)
-    fiets = bereken_fietsvergoeding(kilometers_enkele_reis, aantal_dagen_gewerkt, jaarlijks_plafond)
-    rrn_geldig = valideer_rijksregisternummer(rrn)
+    vakantiegeld = bereken_vakantiegeld(jaartal, is_bediende, aantal_dagen)
+    fiets = bereken_fietsvergoeding(kilometers_enkele_reis, aantal_dagen_gewerkt)
+    cheques = bereken_maaltijdcheques(aantal_cheques, eigen_bijdrage, werkgevers_bijdrage)
     return {
         "belastbaar_loon": belastbaar,
+        "vakantiegeld": vakantiegeld,
         "fietsvergoeding": fiets,
-        "rrn_geldig": rrn_geldig
+        "maaltijdcheques": cheques
     }
