@@ -43,6 +43,7 @@ jobs:
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
           SPEC_PATH: ${{ inputs.spec_path }}
           MAX_IT: ${{ inputs.max_iteraties }}
+          PYTHONUNBUFFERED: '1'
         run: |
           python - << 'PY_EOF'
           import json, os, sys, pathlib

@@ -54,14 +54,21 @@ def _call_groq(model: str, prompt: str, timeout: float) -> str:
 
 def _call_gemini(model: str, prompt: str, timeout: float) -> str:
     from google import genai
-    client = genai.Client(api_key=os.environ["GEMINI_API_KEY"].strip())
+    from google.genai import types
+    client = genai.Client(
+        api_key=os.environ["GEMINI_API_KEY"].strip(),
+        http_options=types.HttpOptions(timeout=int(timeout * 1000)),
+    )
     resp = client.models.generate_content(model=model, contents=prompt)
     return resp.text
 
 
 def _call_claude(model: str, prompt: str, timeout: float) -> str:
     import anthropic
-    client = anthropic.Anthropic(api_key=os.environ["ANTHROPIC_API_KEY"].strip())
+    client = anthropic.Anthropic(
+        api_key=os.environ["ANTHROPIC_API_KEY"].strip(),
+        timeout=timeout,
+    )
     resp = client.messages.create(
         model=model, max_tokens=4096,
         messages=[{"role": "user", "content": prompt}],
