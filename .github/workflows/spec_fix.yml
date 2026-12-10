@@ -1,0 +1,54 @@
+name: Spec Fix - AI voor G0-fails
+
+on:
+  workflow_dispatch:
+    inputs:
+      only:
+        description: 'Comma-separated spec-namen (leeg = alle AI-fails)'
+        required: false
+        default: 'issue_4,issue_59,issue_68,issue_72,issue_73,task_001'
+
+permissions:
+  contents: write
+
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Installeer dependencies
+        run: pip install --quiet groq google-genai anthropic openrouter z3-solver bandit ruff mypy
+      - name: Run spec_fixer
+        env:
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          MISTRAL_API_KEY: ${{ secrets.MISTRAL_API_KEY }}
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          ONLY: ${{ inputs.only }}
+          PYTHONUNBUFFERED: '1'
+        run: |
+          ARGS=""
+          if [ -n "$ONLY" ]; then
+            ARGS="--only=$ONLY"
+          fi
+          python -m factory.network.spec_fixer $ARGS
+
+      - name: Commit resultaat
+        if: success()
+        run: |
+          git config user.name "ASC-Core Spec Fixer"
+          git config user.email "fixer@asc-core.local"
+          git add specs/ 2>/dev/null || true
+          if [ -n "$(git status --porcelain specs/)" ]; then
+            git commit -m "Spec fixer: AI-reparatie van G0-fails [skip ci]"
+            git push origin main
+          fi

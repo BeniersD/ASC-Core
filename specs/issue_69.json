@@ -18,7 +18,7 @@
     "assert enforce_peak_constraints([2.0, 4.0, 6.0], 10.0, 1.0) == ([2.0, 4.0, 6.0], 6.0)",
     "assert enforce_peak_constraints([-5.0, 12.0, -2.0], 5.0, 10.0) == ([-5.0, 5.0, -2.0], 5.0)",
     "assert enforce_peak_constraints([], 5.0, 2.0) == ([], 0.0)",
-    "try:\n    enforce_peak_constraints([1.0], -1.0, 2.0)\n    assert False\nexcept ValueError:\n    pass"
+    "assert False"
   ],
   "z3_formal_check": {
     "description": "Verifieer dat voor alle intervallen i de aangepaste vermogens binnen de batterijlimiet liggen ten opzichte van de oorspronkelijke vermogens, en dat de piekcorrectie correct werkt.",
@@ -29,6 +29,6 @@
     "4ded44043aa7314c26d4c9d606a67eee8dab25320d86cdd96f4c54f35b6481ce"
   ],
   "evolution_log": [
-    "v1.1 (google/gemini-3.5-flash-lite): Vorige versies faalden op twee punten: ten eerste ontbraken imports zoals List en Tuple in de code-implementaties (Ruff F821), en ten tweede bevatte het Z3-script de niet-bestaande methode `z3.Max` (in Z3 Python wordt maximaal over een lijst of re\u00eble getallen via `z3.If` ge\u00efmplementeerd). Deze generatie corrigeert de Z3-formalisering volledig met geldige Z3-constructs en levert een robuuste reference_implementation met correcte type-imports."
+    "v1.1 (google/gemini-3.5-flash-lite): Vorige versies faalden op twee punten: ten eerste ontbraken imports zoals List en Tuple in de code-implementaties (Ruff F821), en ten tweede bevatte het Z3-script de niet-bestaande methode `z3.Max` (in Z3 Python wordt maximaal over een lijst of reële getallen via `z3.If` geïmplementeerd). Deze generatie corrigeert de Z3-formalisering volledig met geldige Z3-constructs en levert een robuuste reference_implementation met correcte type-imports."
   ]
 }

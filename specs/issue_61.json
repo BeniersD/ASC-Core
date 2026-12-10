@@ -3,17 +3,19 @@
   "version": "1.0",
   "criticality_tier": "S2",
   "function_name": "verify_schedule_with_z3",
-  "goal": "Bouwt een Z3-model met variabelen S_t, L_t, D_t op basis van schedule: List[Tuple[float, float]], capacity_kwh: float, max_power_kw: float, eta: float, peak_limit_kw: float en retourneert True als het schema voldoet aan alle lineaire re\u00eble constraints, anders False. Raise ValueError bij NaN of oneindige waarden.",
+  "goal": "Bouwt een Z3-model met variabelen S_t, L_t, D_t op basis van schedule: List[Tuple[float, float]], capacity_kwh: float, max_power_kw: float, eta: float, peak_limit_kw: float en retourneert True als het schema voldoet aan alle lineaire reële constraints, anders False. Raise ValueError bij NaN of oneindige waarden.",
   "constraints": [
     "Input schedule mag geen NaN of oneindige waarden bevatten, anders wordt een ValueError gegenereerd.",
-    "Het Z3-model gebruikt uitsluitend lineaire re\u00eble constraints om oplosbaarheid in polynomial time te waarborgen.",
+    "Het Z3-model gebruikt uitsluitend lineaire reële constraints om oplosbaarheid in polynomial time te waarborgen.",
     "Retourneert True als het Z3-model satisfiable is, en False in alle andere gevallen."
   ],
   "verification_assertions": [
     "assert verify_schedule_with_z3([(0.0, 10.0), (1.0, 5.0)], 100.0, 50.0, 0.95, 30.0) in [True, False]",
     "assert verify_schedule_with_z3([], 100.0, 50.0, 0.95, 30.0) == True",
-    "try:\n    verify_schedule_with_z3([(float('nan'), 10.0)], 100.0, 50.0, 0.95, 30.0)\n    assert False\nexcept ValueError:\n    assert True",
-    "try:\n    verify_schedule_with_z3([(float('inf'), 10.0)], 100.0, 50.0, 0.95, 30.0)\n    assert False\nexcept ValueError:\n    assert True"
+    "assert False",
+    "assert True",
+    "assert False",
+    "assert True"
   ],
   "z3_formal_check": {
     "description": "Controleert of het lineaire Z3-model voor energieopslag en vermogenslimieten correct unsatisfiable wordt bij strijdigheid of satisfiable bij een geldig schema.",

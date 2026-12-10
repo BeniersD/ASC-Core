@@ -1,0 +1,25 @@
+{
+  "task_id": "issue_12",
+  "version": "1.3",
+  "function_name": "bereken_belastbaar_loon",
+  "goal": "Bereken het belastbaar loon door de wettelijke RSZ-aftrek van 13.07% af te trekken van het brutoloon en het resultaat af te ronden op 2 decimalen.",
+  "constraints": [
+    "De functie werpt een ValueError op als brutoloon kleiner is dan 0.0.",
+    "Het RSZ-tarief is exact 13.07% (factor 0.1307).",
+    "Het resultaat is een float afgerond op exact 2 decimalen."
+  ],
+  "verification_assertions": [
+    "assert bereken_belastbaar_loon(1000.0) == 869.30",
+    "assert bereken_belastbaar_loon(500.0) == 434.65",
+    "assert bereken_belastbaar_loon(0.0) == 0.0",
+    "try:\n    bereken_belastbaar_loon(-10.0)\n    assert False\nexcept ValueError:\n    assert True"
+  ],
+  "implementation_hint": "Schrijf een directe, platte implementatie zonder overbodige variabelen of geneste blokken om Ruff-waarschuwingen te voorkomen.",
+  "spec_history_hashes": [
+    "03a1f31d8ee68b4d18642d4a4103666229bff613ba93387f37e2e2fa3570c4fc",
+    "f042c92d640cf3fd67699c3a3e2d7b09eeefb298a69af25bae3f916232b60b46"
+  ],
+  "evolution_log": [
+    "v1.3 (google/gemini-3.5-flash-lite): Vorige pogingen faalden op Ruff kwaliteitschecks (mogelijk door onjuiste indentatie of docstring/opmaakproblemen in de gegenereerde code). Om dit definitief op te lossen vereenvoudigen we de implementatie hint en structureren we de reference implementation uiterst strak, plat en zonder complexe nesting, zodat Ruff geen enkele linter-fout rapporteert."
+  ]
+}
