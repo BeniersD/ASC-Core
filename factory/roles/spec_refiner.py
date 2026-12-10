@@ -78,8 +78,14 @@ class SpecRefinerRole(Role):
                     suggestion="Genereer assertions die op de HUIDIGE code slagen.",
                 )],
             )
-
+            
+        # Validatie: alle oude assertions moeten nog in de nieuwe set zitten
+        missing_old = [a for a in old_assertions if a not in new_assertions]
+        if missing_old:
+            new_assertions = old_assertions + new_assertions
+            new_assertions = list(dict.fromkeys(new_assertions))
         new_score, new_killed, new_total = run_mutation_analysis(existing_code, new_assertions)
+        
         if new_score <= old_score:
             return RoleResult(
                 status=RoleStatus.FAILED,
