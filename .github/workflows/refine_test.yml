@@ -1,0 +1,164 @@
+name: Refine Test - Spec Refiner op één Module
+
+on:
+  workflow_dispatch:
+    inputs:
+      spec_path:
+        description: 'Pad naar spec'
+        required: true
+        default: 'specs/issue_1.json'
+
+permissions:
+  contents: write
+
+jobs:
+  refine:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Installeer dependencies
+        run: pip install --quiet groq google-genai anthropic openrouter z3-solver bandit ruff mypy
+
+      - name: Refine spec
+        env:
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          MISTRAL_API_KEY: ${{ secrets.MISTRAL_API_KEY }}
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          SPEC_PATH: ${{ inputs.spec_path }}
+          PYTHONUNBUFFERED: '1'
+        run: |
+          python - << 'PYEOF'
+          import json, os, sys, pathlib
+          from factory.spec_schema import validate_file
+          from factory.roles.verifier import VerifierRole
+          from factory.roles.chaos_qa import ChaosQARole
+          from factory.roles.spec_refiner import SpecRefinerRole
+
+          spec_path = os.environ["SPEC_PATH"]
+          print(f"=== Refine test: {spec_path} ===")
+
+          spec = validate_file(spec_path)
+          code_path = f"src/{spec.function_name}.py"
+          if not pathlib.Path(code_path).exists():
+              print(f"Code niet gevonden: {code_path}")
+              sys.exit(1)
+          code = pathlib.Path(code_path).read_text()
+
+          spec_dict = {
+              "task_id": spec.task_id, "version": spec.version,
+              "criticality_tier": spec.criticality_tier,
+              "function_name": spec.function_name, "goal": spec.goal,
+              "constraints": list(spec.constraints),
+              "verification_assertions": list(spec.verification_assertions),
+          }
+
+          ver = VerifierRole().execute({"spec": spec_dict, "code": code})
+          if not ver.ok:
+              print(f"Code faalt verifier: {[f.gate_id for f in ver.feedback]}")
+              sys.exit(1)
+          print(f"Verifier: PASSED")
+
+          chaos = ChaosQARole().execute({"spec": spec_dict, "code": code})
+          print(f"Chaos: {chaos.output['mutation_score_pct']}% ({chaos.output['mutants_killed']}/{chaos.output['mutants_total']})")
+          if chaos.ok:
+              print("Chaos slaagt al, geen refine nodig")
+              sys.exit(0)
+
+          fb_dicts = [{"gate": f.gate_id, "reason": f.reason, "detail": f.detail} for f in chaos.feedback]
+          result = SpecRefinerRole().execute({"spec": spec_dict, "feedback": fb_dicts, "existing_code": code})
+
+          if not result.ok:
+              print(f"X Refine faalde: {[f.reason for f in result.feedback]}")
+              for f in result.feedback:
+                  print(f"  [{f.gate_id}] {f.reason}")
+                  print(f"    detail: {f.detail[:300]}")
+              sys.exit(1)
+
+          out = result.output
+          print(f"\nOK Refined: {out['old_score']}% -> {out['new_score']}%")
+          print(f"  Mutanten: {out['old_killed']} -> {out['new_killed']}")
+          print(f"  Nieuwe assertions: {out['assertions_added']}")
+          print(f"  Model: {out['refiner_model']}")
+
+          print(f"\nNieuwe assertions:")
+          for a in out["spec"]["verification_assertions"]:
+              print(f"  {a}")
+
+          pathlib.Path("refine_result.json").write_text(json.dumps({
+              "spec_path": spec_path,
+              "old_score": out["old_score"],
+              "new_score": out["new_score"],
+              "new_spec": out["spec"],
+              "refiner_model": out["refiner_model"],
+          }, indent=2))
+          PYEOF
+
+      - name: Upload refine result
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: refine-result-${{ github.run_number }}
+          path: refine_result.json
+          if-no-files-found: warn
+
+      - name: Commit refined spec (met backup)
+        if: success()
+        run: |
+          python - << 'COMMIT_EOF'
+          import json
+          from datetime import datetime, timezone
+          from pathlib import Path
+
+          data = json.loads(Path("refine_result.json").read_text())
+          spec_path = Path(data["spec_path"])
+          task_id = data["new_spec"]["task_id"]
+
+          archive_dir = Path("specs/archive")
+          archive_dir.mkdir(exist_ok=True)
+          ts = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+          backup = archive_dir / f"{task_id}_{ts}_pre_refine.json"
+          backup.write_text(spec_path.read_text())
+
+          spec_path.write_text(json.dumps(data["new_spec"], indent=2, ensure_ascii=False))
+
+          with open("/tmp/commit_msg.txt", "w") as f:
+              f.write(f"Refine: {task_id} ({data['old_score']}% -> {data['new_score']}%)\n")
+
+          print(f"Backup: {backup}")
+          print(f"Spec updated: {spec_path}")
+          COMMIT_EOF
+
+          git config user.name "ASC-Core Spec Refiner"
+          git config user.email "spec-refiner@asc-core.local"
+          if [ -n "$(git status --porcelain specs/)" ]; then
+            git add specs/
+            git commit -F /tmp/commit_msg.txt
+            git push origin main
+          else
+            echo "Geen wijzigingen in specs/"
+          fi
+
+      - name: Samenvatting
+        if: always()
+        run: |
+          if [ -f refine_result.json ]; then
+            echo "## Refine Resultaat" >> $GITHUB_STEP_SUMMARY
+            echo "" >> $GITHUB_STEP_SUMMARY
+            echo "Zie artifact \`refine-result-${{ github.run_number }}\`" >> $GITHUB_STEP_SUMMARY
+            echo "" >> $GITHUB_STEP_SUMMARY
+            echo '```json' >> $GITHUB_STEP_SUMMARY
+            head -30 refine_result.json >> $GITHUB_STEP_SUMMARY
+            echo '```' >> $GITHUB_STEP_SUMMARY
+          fi
