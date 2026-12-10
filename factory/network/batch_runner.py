@@ -31,7 +31,7 @@ class BatchResult:
     last_feedback: str = ""
 
 
-def _run_one(spec_path: str, max_it: int) -> BatchResult:
+def _run_one(spec_path: str, max_it: int, prefer_provider: str | None = None) -> BatchResult:
     task_id = Path(spec_path).stem
     try:
         spec = validate_file(spec_path)
@@ -57,6 +57,7 @@ def _run_one(spec_path: str, max_it: int) -> BatchResult:
             EngineerRole(), VerifierRole(), ReviewerRole(),
             chaos=ChaosQARole(),
             max_iteraties=max_it,
+            prefer_provider=prefer_provider,
         )
     except Exception as e:
         return BatchResult(spec_path, task_id, "crashed", error=str(e)[:300])
@@ -96,6 +97,7 @@ def run_batch(
     only: list[str] | None = None,
     max_it: int = 2,
     limit: int | None = None,
+    prefer_provider: str | None = None,
 ) -> dict:
     specs = sorted(glob.glob("specs/*.json"))
     if only:
@@ -108,7 +110,7 @@ def run_batch(
 
     for i, sp in enumerate(specs, 1):
         print(f"\n[{i}/{len(specs)}] {sp}")
-        r = _run_one(sp, max_it)
+        r = _run_one(sp, max_it, prefer_provider=prefer_provider)
         results.append(r)
         if r.status == "g0_failed":
             print(f"  SKIP (G0): {r.error}")

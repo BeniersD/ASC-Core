@@ -31,8 +31,11 @@ class EngineerRole(Role):
         previous_code: str | None = task.get("previous_code")
 
         prompt = self._build_prompt(spec, feedback, previous_code)
+        prefer = task.get("prefer_provider") or None
         try:
-            code, model_id = vraag_ai_met_failover(prompt, voorkeur_shufflen=True)
+            code, model_id = vraag_ai_met_failover(
+                prompt, voorkeur_shufflen=True, prefer=prefer,
+            )
             code = self._clean_code(code)
             provider = model_id.split("/", 1)[0] if "/" in model_id else model_id
             return RoleResult(

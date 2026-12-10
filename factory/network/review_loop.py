@@ -82,6 +82,7 @@ def convergeer(
     reviewer: Role,
     chaos: Role | None = None,
     max_iteraties: int = 5,
+    prefer_provider: str | None = None,
 ) -> LoopResult:
     """Voert de convergentielus uit tot succes of escalatie."""
     start = time.perf_counter()
@@ -97,6 +98,7 @@ def convergeer(
         # Stap 1 — Engineer
         eng_result = engineer.execute({
             "spec": spec, "feedback": feedback, "previous_code": previous_code,
+            "prefer_provider": prefer_provider,
         })
         if not eng_result.ok:
             feedback = eng_result.feedback or [
