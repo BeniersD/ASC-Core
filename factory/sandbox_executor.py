@@ -61,10 +61,9 @@ _SANDBOX_BOOTSTRAP = textwrap.dedent('''
 
 
 def _make_runner_script(code: str, assertions: list[str]) -> str:
+    """Runner draait elke assertion apart zodat we weten WELKE faalde."""
     lines = [
         "import sys, traceback",
-        "SANDBOX_ERROR_KIND = 'ok'",
-        "SANDBOX_ERROR_DETAIL = ''",
         "",
         "# --- BOOTSTRAP ---",
         _SANDBOX_BOOTSTRAP,
@@ -72,25 +71,20 @@ def _make_runner_script(code: str, assertions: list[str]) -> str:
         "# --- TEST-CODE ---",
         code,
         "",
-        "# --- ASSERTIONS ---",
-        "try:",
-    ]
-    for assertion in assertions:
-        lines.append(f"    {assertion}")
-    lines += [
-        "except AssertionError as e:",
-        "    SANDBOX_ERROR_KIND = 'assertion'",
-        "    SANDBOX_ERROR_DETAIL = str(e) or 'assertion failed'",
-        "except Exception as e:",
-        "    SANDBOX_ERROR_KIND = 'runtime'",
-        "    SANDBOX_ERROR_DETAIL = f'{type(e).__name__}: {e}'",
-        "    traceback.print_exc()",
+        "# --- ASSERTIONS (één per keer) ---",
+        "for _a in " + repr(assertions) + ":",
+        "    try:",
+        "        exec(_a, globals())",
+        "    except AssertionError as e:",
+        "        _msg = str(e) or 'geen detail'",
+        "        print('__SANDBOX_FAILED__:assertion:' + _a + ' -> ' + _msg)",
+        "        sys.exit(1)",
+        "    except Exception as e:",
+        "        print('__SANDBOX_FAILED__:runtime:' + _a + ' -> ' + type(e).__name__ + ': ' + str(e))",
+        "        traceback.print_exc()",
+        "        sys.exit(1)",
         "",
-        "if SANDBOX_ERROR_KIND == 'ok':",
-        "    print('__SANDBOX_PASSED__')",
-        "else:",
-        "    print('__SANDBOX_FAILED__:' + SANDBOX_ERROR_KIND + ':' + SANDBOX_ERROR_DETAIL)",
-        "    sys.exit(1)",
+        "print('__SANDBOX_PASSED__')",
     ]
     return "\n".join(lines)
 

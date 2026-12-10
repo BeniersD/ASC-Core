@@ -106,4 +106,14 @@ Zet "is_optimal" alleen op false als het algoritme aantoonbaar inefficiënter is
             data = json.loads(raw, strict=False)
             return data if isinstance(data, dict) else None
         except json.JSONDecodeError:
-            return None
+            pass
+        # Reparatie-poging: zoek eerste { ... } blok
+        start = raw.find("{")
+        end = raw.rfind("}")
+        if start >= 0 and end > start:
+            try:
+                data = json.loads(raw[start:end+1], strict=False)
+                return data if isinstance(data, dict) else None
+            except json.JSONDecodeError:
+                pass
+        return None
