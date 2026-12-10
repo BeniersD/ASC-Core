@@ -27,6 +27,8 @@ class BatchResult:
     iterations: int = 0
     error: str = ""
     models_used: list[str] = field(default_factory=list)
+    failed_gates: list[str] = field(default_factory=list)
+    last_feedback: str = ""
 
 
 def _run_one(spec_path: str, max_it: int) -> BatchResult:
@@ -60,11 +62,35 @@ def _run_one(spec_path: str, max_it: int) -> BatchResult:
         return BatchResult(spec_path, task_id, "crashed", error=str(e)[:300])
 
     models = [it.get("engineer_model", "") for it in result.audit.get("iterations", [])]
+
+    # Verzamel gefaalde gates + laatste feedback
+    failed_gates = []
+    last_fb = ""
+    for it in result.audit.get("iterations", []):
+        for label, key in [("V", "verifier_feedback"), ("C", "chaos_feedback"), ("R", "reviewer_feedback")]:
+            for fb in it.get(key, []):
+                gate = fb.get("gate", "?")
+                failed_gates.append(gate)
+                last_fb = f"[{gate}] {fb.get('reason', '')[:100]}"
+
+    # Schrijf audit naar provenance/archive/ (Regel 3)
+    import os
+    from datetime import datetime, timezone
+    os.makedirs("provenance/archive", exist_ok=True)
+    ts = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+    audit_path = Path(f"provenance/archive/{task_id}_{ts}_batch.json")
+    audit_path.write_text(json.dumps({
+        "spec_path": spec_path, "task_id": task_id,
+        "status": result.status.value, "loop": result.audit,
+    }, indent=2))
+
     return BatchResult(
         spec_path=spec_path, task_id=task_id,
         status=result.status.value,
         iterations=result.iterations,
         models_used=models,
+        failed_gates=list(dict.fromkeys(failed_gates)),
+        last_feedback=last_fb,
     )
 
 
