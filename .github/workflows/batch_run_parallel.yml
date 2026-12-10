@@ -1,0 +1,157 @@
+name: Batch Run Parallel - Alle specs (matrix)
+
+on:
+  workflow_dispatch:
+    inputs:
+      only_specs:
+        description: 'Comma-separated (leeg = alle specs)'
+        required: false
+        default: ''
+      max_iteraties:
+        description: 'Max iteraties per spec'
+        required: true
+        default: '2'
+      max_parallel:
+        description: 'Max parallelle jobs (1-10)'
+        required: true
+        default: '5'
+
+permissions:
+  contents: write
+
+jobs:
+  discover:
+    runs-on: ubuntu-latest
+    outputs:
+      specs: ${{ steps.find.outputs.specs }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: find
+        run: |
+          ONLY="${{ inputs.only_specs }}"
+          if [ -z "$ONLY" ]; then
+            SPECS=$(ls specs/*.json | python3 -c "import sys,json; print(json.dumps(sys.stdin.read().strip().split(chr(10))))")
+          else
+            SPECS=$(echo "$ONLY" | python3 -c "import sys,json; names=[x.strip() for x in sys.stdin.read().split(',') if x.strip()]; print(json.dumps([f'specs/{n}.json' for n in names]))")
+          fi
+          echo "specs=$SPECS" >> $GITHUB_OUTPUT
+          echo "Gevonden: $SPECS"
+
+  process:
+    needs: discover
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      max-parallel: ${{ fromJSON(inputs.max_parallel) }}
+      matrix:
+        spec: ${{ fromJSON(needs.discover.outputs.specs) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Installeer dependencies
+        run: pip install --quiet groq google-genai anthropic openrouter z3-solver bandit ruff mypy
+      - name: Verwerk 1 spec
+        env:
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          MISTRAL_API_KEY: ${{ secrets.MISTRAL_API_KEY }}
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          SPEC_PATH: ${{ matrix.spec }}
+          MAX_IT: ${{ inputs.max_iteraties }}
+          PYTHONUNBUFFERED: '1'
+        run: |
+          python3 << 'PYEOF'
+          import json, os, sys
+          from pathlib import Path
+          from factory.network.batch_runner import _run_one
+
+          spec_path = os.environ["SPEC_PATH"]
+          max_it = int(os.environ["MAX_IT"])
+          print(f"=== {spec_path} ===")
+          result = _run_one(spec_path, max_it)
+          print(f"status: {result.status}")
+          Path(f"/tmp/result_{Path(spec_path).stem}.json").write_text(json.dumps({
+              "spec_path": result.spec_path,
+              "task_id": result.task_id,
+              "status": result.status,
+              "iterations": result.iterations,
+              "error": result.error,
+              "failed_gates": result.failed_gates,
+              "last_feedback": result.last_feedback,
+          }, indent=2))
+          PYEOF
+
+      - name: Upload result
+        uses: actions/upload-artifact@v4
+        with:
+          name: result-${{ strategy.job-index }}
+          path: /tmp/result_*.json
+          if-no-files-found: warn
+
+  summary:
+    needs: [discover, process]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Download alle resultaten
+        uses: actions/download-artifact@v4
+        with:
+          pattern: result-*
+          merge-multiple: true
+          path: /tmp/results/
+        continue-on-error: true
+
+      - name: Voeg samen tot batch-metrics
+        run: |
+          python3 << 'PYEOF'
+          import glob, json
+          from datetime import datetime, timezone
+          from pathlib import Path
+
+          results = []
+          for f in sorted(glob.glob("/tmp/results/result_*.json")):
+              try:
+                  results.append(json.loads(Path(f).read_text()))
+              except Exception as e:
+                  print(f"Onleesbaar: {f}: {e}")
+
+          summary = {
+              "timestamp": datetime.now(timezone.utc).isoformat(),
+              "total": len(results),
+              "ok": sum(1 for r in results if r["status"] == "ok"),
+              "escalate": sum(1 for r in results if r["status"] == "escalate"),
+              "g0_failed": sum(1 for r in results if r["status"] == "g0_failed"),
+              "no_code": sum(1 for r in results if r["status"] == "no_code"),
+              "crashed": sum(1 for r in results if r["status"] == "crashed"),
+              "results": results,
+          }
+          Path("metrics").mkdir(exist_ok=True)
+          ts = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+          out = Path(f"metrics/batch_{ts}.json")
+          out.write_text(json.dumps(summary, indent=2))
+
+          print(f"=== SAMENVATTING ===")
+          print(f"  OK:        {summary['ok']}/{summary['total']}")
+          print(f"  Escalate:  {summary['escalate']}/{summary['total']}")
+          print(f"  G0-fail:   {summary['g0_failed']}/{summary['total']}")
+          print(f"  No-code:   {summary['no_code']}/{summary['total']}")
+          print(f"  Crashed:   {summary['crashed']}/{summary['total']}")
+          PYEOF
+
+      - name: Commit metrics
+        run: |
+          git config user.name "ASC-Core Parallel Batch"
+          git config user.email "batch@asc-core.local"
+          git add metrics/ 2>/dev/null || true
+          if [ -n "$(git status --porcelain metrics/)" ]; then
+            git commit -m "Parallel batch resultaat [skip ci]"
+            git push origin main || true
+          fi
