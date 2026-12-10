@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-07T22:11:43.843567+00:00",
+  "timestamp": "2026-12-10T22:13:10.808615+00:00",
   "task_id": "issue_83",
   "criticality_tier": "S2",
   "spec_file": "specs/issue_83.json",
@@ -9,21 +9,8 @@
   "attempts": [
     {
       "poging": 1,
-      "model": "google/gemini-3.5-flash-lite",
-      "code_hash": "2205cb623c90ef8021a4fc9d2d7159a374920bc6cc1a9288a2d9c06d0daa4414",
-      "verificatie_status": "fail",
-      "devsecops_checks": {
-        "bandit_security": "PASS",
-        "ruff_quality": "PASS",
-        "mypy_types": "FAIL",
-        "max_loop_depth": 1
-      },
-      "details": "Static Type fout (Mypy): /tmp/tmp8kp3dhyx.py:30: error: Too many arguments for \"bereken_belastbaar_loon\"  [call-arg]\n/tmp/tmp8kp3dhyx.py:44: error: Missing positional arguments \"solar_forecast\", \"capacity_kwh\", \"max_power_kw\", \"eta\", \"peak_limit_kw\" in call to \"compute_optimal_schedule\"  [call-arg]\n/tmp/tmp8kp3dhyx.py:44: error: Argument 1 to \"compute_optimal_schedule\" has incompatible type \"dict[str, Any]\"; expected \"list[float]\"  [arg-type]\n/tmp/tmp8kp3dhyx.py:45: error: Missing positional arguments \"capacity_kwh\", \"max_power_kw\", \"eta\", \"peak_limit_kw\" in call to \"verify_schedule_with_z3\"  [call-arg]\nFound 4 errors in 1 file (checked 1 source file)"
-    },
-    {
-      "poging": 2,
-      "model": "google/gemini-3.5-flash-lite",
-      "code_hash": "dac49b1ba2514176ec3b82bc1c78737c238a936c85ea6b507127050e54893844",
+      "model": "gemini/gemini-3.5-flash-lite",
+      "code_hash": "7a66d2b48d46c09aa1e1e6f08cd425678189110255f996fdfe4ae9d36c808431",
       "verificatie_status": "fail",
       "devsecops_checks": {
         "bandit_security": "PASS",
@@ -31,21 +18,34 @@
         "mypy_types": "PASS",
         "max_loop_depth": 0
       },
-      "details": "Code Quality / Complexity probleem (Ruff): F401 [*] `typing.List` imported but unused\n --> /tmp/tmp3a400kq5.py:1:31\n  |\n1 | from typing import Dict, Any, List\n  |                               ^^^^\n2 | import z3\n3 | from src.bereken_belastbaar_loon import bereken_belastbaar_loon\n  |\nhelp: Remove unused import: `typing.List`\n  |\n  - from typing import Dict, Any, List\n1 + from typing import Dict, Any\n2 | import z3\n  |\n\nFound 1 error.\n[*] 1 fixable with `--fix`."
+      "details": "Code Quality / Complexity probleem (Ruff): B905 `zip()` without an explicit `strict=` parameter\n  --> /tmp/tmp8oa6yu7j.py:48:61\n   |\n46 |         solar = energie_profiel.get(\"solar\", [0.0])\n47 |         if prices and solar:\n48 |             energie_besparing = float(sum(p * s for p, s in zip(prices, solar))) * float(max(1, aantal_werknemers))\n   |                                                             ^^^^^^^^^^^^^^^^^^\n49 |\n50 |     eco_loon = std_netto + fiets_bedrag + energie_besparing\n   |\nhelp: Add explicit value for parameter `strict=`\n   |\n47 |         if prices and solar:\n   -             energie_besparing = float(sum(p * s for p, s in zip(prices, solar))) * float(max(1, aantal_werknemers))\n48 +             energie_besparing = float(sum(p * s for p, s in zip(prices, solar, strict=False))) * float(max(1, aantal_werknemers))\n49 |\n   |\nnote: This is an unsafe fix and may change runtime behavior\n\nFound 1 error.\n1 unsafe fix available with `--fix --unsafe-fixes`."
     },
     {
-      "poging": 3,
-      "model": "google/gemini-3.5-flash-lite",
-      "code_hash": "27d62d31409e654494035d0fb4b7ec9c34053392ceaa33958adf0c5edda1ea72",
+      "poging": 2,
+      "model": "openrouter/openrouter/free",
+      "code_hash": "860e011bd6d3ebd22861f0b1048b155950e3119a8964c595207ebecafff3114f",
       "verificatie_status": "fail",
       "devsecops_checks": {
         "bandit_security": "PASS",
-        "ruff_quality": "PASS",
-        "mypy_types": "FAIL",
-        "max_loop_depth": 0
+        "ruff_quality": "FAIL",
+        "mypy_types": "PASS",
+        "max_loop_depth": 2
       },
-      "details": "Static Type fout (Mypy): /tmp/tmp2tkvm6ek.py:34: error: Too many arguments for \"bereken_belastbaar_loon\"  [call-arg]\n/tmp/tmp2tkvm6ek.py:35: error: \"float\" has no attribute \"get\"  [attr-defined]\n/tmp/tmp2tkvm6ek.py:44: error: Missing positional arguments \"max_power_kw\", \"eta\", \"peak_limit_kw\" in call to \"compute_optimal_schedule\"  [call-arg]\n/tmp/tmp2tkvm6ek.py:45: error: Missing positional arguments \"capacity_kwh\", \"max_power_kw\", \"eta\", \"peak_limit_kw\" in call to \"verify_schedule_with_z3\"  [call-arg]\nFound 4 errors in 1 file (checked 1 source file)"
+      "details": "Code Quality / Complexity probleem (Ruff): C901 `_extract_float` is too complex (11 > 10)\n  --> /tmp/tmpls4_viyp.py:46:5\n   |\n46 | def _extract_float(value: object, keys: tuple[str, ...]) -> float | None:\n   |     ^^^^^^^^^^^^^^\n47 |     if isinstance(value, bool):\n48 |         return None\n   |\n\nC901 `_call_adaptive` is too complex (11 > 10)\n   --> /tmp/tmpls4_viyp.py:101:5\n    |\n101 | def _call_adaptive(func: Any, candidates: dict[str, object]) -> object | None:\n    |     ^^^^^^^^^^^^^^\n102 |     if func is None or not callable(func):\n103 |         return None\n    |\n\nC901 `_extract_profile_list` is too complex (11 > 10)\n   --> /tmp/tmpls4_viyp.py:163:5\n    |\n163 | def _extract_profile_list(\n    |     ^^^^^^^^^^^^^^^^^^^^^\n164 |     profile: dict[str, object], keys: tuple[str, ...]\n165 | ) -> list[float] | None:\n    |\n\nC901 `bereken_eco_loon` is too complex (44 > 10)\n   --> /tmp/tmpls4_viyp.py:241:5\n    |\n241 | def bereken_eco_loon(\n    |     ^^^^^^^^^^^^^^^^\n242 |     bruto_loon: float,\n243 |     is_bediende: bool,\n    |\n\nFound 4 errors."
+    },
+    {
+      "poging": 3,
+      "model": "gemini/gemini-3.5-flash-lite",
+      "code_hash": "5a0796a8f36925065fee8537d8f0e3be67b7e131f6f3628d52ed5998ed8c7946",
+      "verificatie_status": "fail",
+      "devsecops_checks": {
+        "bandit_security": "PASS",
+        "ruff_quality": "FAIL",
+        "mypy_types": "PASS",
+        "max_loop_depth": 1
+      },
+      "details": "Code Quality / Complexity probleem (Ruff): F401 [*] `typing.Union` imported but unused\n --> /tmp/tmprnvucaoq.py:1:54\n  |\n1 | from typing import Any, Dict, List, Optional, Tuple, Union\n  |                                                      ^^^^^\n2 | import z3\n  |\nhelp: Remove unused import: `typing.Union`\n  |\n  - from typing import Any, Dict, List, Optional, Tuple, Union\n1 + from typing import Any, Dict, List, Optional, Tuple\n2 | import z3\n  |\n\nB007 Loop control variable `k` not used within loop body\n  --> /tmp/tmprnvucaoq.py:31:9\n   |\n29 |     if func is None or not callable(func):\n30 |         return None\n31 |     for k, v in candidates.items():\n   |         ^\n32 |         try:\n33 |             return func(k=v)\n   |\nhelp: Rename unused `k` to `_k`\n   |\n30 |         return None\n   -     for k, v in candidates.items():\n31 +     for _k, v in candidates.items():\n32 |         try:\n   |\nnote: This is an unsafe fix and may change runtime behavior\n\nFound 2 errors.\n[*] 1 fixable with `--fix` (1 unsafe fix available with `--fix --unsafe-fixes`)."
     }
   ],
-  "record_hash": "03d617f96b87e2f27aab0c5ecacc4da51c28e905aa9f687415648ab616d4933f"
+  "record_hash": "5e2bacf2ef874859ecbc37ee7cca372f0a7348b8612f79eeceb041224ca7d29b"
 }
