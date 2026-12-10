@@ -1,0 +1,67 @@
+{
+  "spec_path": "specs/issue_42.json",
+  "task_id": "issue_42",
+  "status": "escalate",
+  "loop": {
+    "spec_hash": "89d9f4d60499f6897780fa79cf406e2e27f8447f7678254623199e441e561a45",
+    "final_code_hash": "fbe331ab1f0a7893ebe2c835bf7891c435976946b4cb13420024e6ffb6cd55a9",
+    "status": "escalate",
+    "total_iterations": 2,
+    "iterations": [
+      {
+        "iteration": 1,
+        "engineer_model": "gemini/gemini-3.5-flash-lite",
+        "code_hash": "cc5220ed6c0d4433e20597cdc3afed59dd7fe38a882d1154386a0879bc231251",
+        "verifier_status": "failed",
+        "verifier_feedback": [
+          {
+            "gate": "G7",
+            "reason": "assertion faalde",
+            "detail": "assert simuleer_thuisbatterij_dag([1.0]*24, [0.0]*24, 5.0) == {'totaal_zelfverbruik': 0.0, 'totale_netafname': 24.0, 'totale_netinjectie': 0.0} -> geen detail",
+            "suggestion": "Onderzoek randgevallen. Voeg asserts toe voor edge cases."
+          }
+        ],
+        "chaos_status": null,
+        "chaos_feedback": [],
+        "reviewer_status": null,
+        "reviewer_feedback": [],
+        "feedback_to_next": [
+          {
+            "gate": "G7",
+            "reason": "assertion faalde",
+            "detail": "assert simuleer_thuisbatterij_dag([1.0]*24, [0.0]*24, 5.0) == {'totaal_zelfverbruik': 0.0, 'totale_netafname': 24.0, 'totale_netinjectie': 0.0} -> geen detail",
+            "suggestion": "Onderzoek randgevallen. Voeg asserts toe voor edge cases."
+          }
+        ]
+      },
+      {
+        "iteration": 2,
+        "engineer_model": "gemini/gemini-3.5-flash-lite",
+        "code_hash": "fbe331ab1f0a7893ebe2c835bf7891c435976946b4cb13420024e6ffb6cd55a9",
+        "verifier_status": "failed",
+        "verifier_feedback": [
+          {
+            "gate": "G7",
+            "reason": "assertion faalde",
+            "detail": "assert simuleer_thuisbatterij_dag([1.0]*24, [0.0]*24, 5.0) == {'totaal_zelfverbruik': 0.0, 'totale_netafname': 24.0, 'totale_netinjectie': 0.0} -> geen detail",
+            "suggestion": "Onderzoek randgevallen. Voeg asserts toe voor edge cases."
+          }
+        ],
+        "chaos_status": null,
+        "chaos_feedback": [],
+        "reviewer_status": null,
+        "reviewer_feedback": [],
+        "feedback_to_next": [
+          {
+            "gate": "G7",
+            "reason": "assertion faalde",
+            "detail": "assert simuleer_thuisbatterij_dag([1.0]*24, [0.0]*24, 5.0) == {'totaal_zelfverbruik': 0.0, 'totale_netafname': 24.0, 'totale_netinjectie': 0.0} -> geen detail",
+            "suggestion": "Onderzoek randgevallen. Voeg asserts toe voor edge cases."
+          }
+        ]
+      }
+    ],
+    "duration_ms": 32794.445,
+    "timestamp": "2026-12-10T22:59:20.207057+00:00"
+  }
+}

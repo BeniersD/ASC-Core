@@ -1,0 +1,67 @@
+{
+  "spec_path": "specs/issue_15.json",
+  "task_id": "issue_15",
+  "status": "escalate",
+  "loop": {
+    "spec_hash": "2ec39dedf35d29f62dcfed570440b347147a2206328ea6c27be6e9a85ec90ed3",
+    "final_code_hash": "78cf3565cf227eb57285e0590978e42bc2b1d5cd5f5cc4b4cf55e5cbf242578d",
+    "status": "escalate",
+    "total_iterations": 2,
+    "iterations": [
+      {
+        "iteration": 1,
+        "engineer_model": "gemini/gemini-3.5-flash-lite",
+        "code_hash": "105064e235bf09f568e1517e88064897236119ac744cef6395a6030a08426885",
+        "verifier_status": "failed",
+        "verifier_feedback": [
+          {
+            "gate": "G2",
+            "reason": "sandbox-fout",
+            "detail": "runtime: runtime error",
+            "suggestion": "Code moet draaien in isolatie zonder fouten."
+          }
+        ],
+        "chaos_status": null,
+        "chaos_feedback": [],
+        "reviewer_status": null,
+        "reviewer_feedback": [],
+        "feedback_to_next": [
+          {
+            "gate": "G2",
+            "reason": "sandbox-fout",
+            "detail": "runtime: runtime error",
+            "suggestion": "Code moet draaien in isolatie zonder fouten."
+          }
+        ]
+      },
+      {
+        "iteration": 2,
+        "engineer_model": "gemini/gemini-3.5-flash-lite",
+        "code_hash": "78cf3565cf227eb57285e0590978e42bc2b1d5cd5f5cc4b4cf55e5cbf242578d",
+        "verifier_status": "failed",
+        "verifier_feedback": [
+          {
+            "gate": "G5",
+            "reason": "ruff vond issue",
+            "detail": "F401 [*] `typing.Union` imported but unused\n --> /tmp/tmphwq10k6p.py:1:26\n  |\n1 | from typing import Dict, Union\n  |                          ^^^^^\n2 |\n3 | def bereken_maaltijdcheques(aantal_cheques: int, eigen_bijdrage: float, werkgevers_bijdrage: float) -> Dict[str, float]:\n  |\nhelp: Remove unused import: `typing.Union`\n  |\n  - from typing import Dict, Union\n1 + from typing import Dict\n2 |\n  |\n\nFound 1 error.\n[*] 1 fixable with `--fix`.",
+            "suggestion": "Los stijl- en complexity-problemen op."
+          }
+        ],
+        "chaos_status": null,
+        "chaos_feedback": [],
+        "reviewer_status": null,
+        "reviewer_feedback": [],
+        "feedback_to_next": [
+          {
+            "gate": "G5",
+            "reason": "ruff vond issue",
+            "detail": "F401 [*] `typing.Union` imported but unused\n --> /tmp/tmphwq10k6p.py:1:26\n  |\n1 | from typing import Dict, Union\n  |                          ^^^^^\n2 |\n3 | def bereken_maaltijdcheques(aantal_cheques: int, eigen_bijdrage: float, werkgevers_bijdrage: float) -> Dict[str, float]:\n  |\nhelp: Remove unused import: `typing.Union`\n  |\n  - from typing import Dict, Union\n1 + from typing import Dict\n2 |\n  |\n\nFound 1 error.\n[*] 1 fixable with `--fix`.",
+            "suggestion": "Los stijl- en complexity-problemen op."
+          }
+        ]
+      }
+    ],
+    "duration_ms": 4013.585,
+    "timestamp": "2026-12-10T22:58:10.620085+00:00"
+  }
+}

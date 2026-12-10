@@ -1,0 +1,113 @@
+{
+  "timestamp": "2026-12-10T23:05:30.827035+00:00",
+  "total": 7,
+  "ok": 2,
+  "escalate": 5,
+  "g0_failed": 0,
+  "no_code": 0,
+  "crashed": 0,
+  "results": [
+    {
+      "spec_path": "specs/issue_15.json",
+      "task_id": "issue_15",
+      "status": "escalate",
+      "iterations": 2,
+      "error": "",
+      "models_used": [
+        "gemini/gemini-3.5-flash-lite",
+        "gemini/gemini-3.5-flash-lite"
+      ],
+      "failed_gates": [
+        "G2",
+        "G5"
+      ],
+      "last_feedback": "[G5] ruff vond issue"
+    },
+    {
+      "spec_path": "specs/issue_16.json",
+      "task_id": "issue_16",
+      "status": "escalate",
+      "iterations": 2,
+      "error": "",
+      "models_used": [
+        "gemini/gemini-3.5-flash-lite",
+        "openrouter/openrouter/free"
+      ],
+      "failed_gates": [
+        "G7",
+        "G11"
+      ],
+      "last_feedback": "[G11] reviewer-response onparseerbaar"
+    },
+    {
+      "spec_path": "specs/issue_42.json",
+      "task_id": "issue_42",
+      "status": "escalate",
+      "iterations": 2,
+      "error": "",
+      "models_used": [
+        "gemini/gemini-3.5-flash-lite",
+        "gemini/gemini-3.5-flash-lite"
+      ],
+      "failed_gates": [
+        "G7"
+      ],
+      "last_feedback": "[G7] assertion faalde"
+    },
+    {
+      "spec_path": "specs/issue_43.json",
+      "task_id": "issue_43",
+      "status": "escalate",
+      "iterations": 2,
+      "error": "",
+      "models_used": [
+        "gemini/gemini-3.5-flash-lite",
+        "openrouter/openrouter/free"
+      ],
+      "failed_gates": [
+        "G7"
+      ],
+      "last_feedback": "[G7] assertion faalde"
+    },
+    {
+      "spec_path": "specs/issue_56.json",
+      "task_id": "issue_56",
+      "status": "ok",
+      "iterations": 1,
+      "error": "",
+      "models_used": [
+        "gemini/gemini-3.5-flash-lite"
+      ],
+      "failed_gates": [],
+      "last_feedback": ""
+    },
+    {
+      "spec_path": "specs/issue_74.json",
+      "task_id": "issue_74",
+      "status": "ok",
+      "iterations": 1,
+      "error": "",
+      "models_used": [
+        "gemini/gemini-3.5-flash-lite"
+      ],
+      "failed_gates": [],
+      "last_feedback": ""
+    },
+    {
+      "spec_path": "specs/issue_75.json",
+      "task_id": "issue_75",
+      "status": "escalate",
+      "iterations": 2,
+      "error": "",
+      "models_used": [
+        "gemini/gemini-3.5-flash-lite",
+        "gemini/gemini-3.5-flash-lite"
+      ],
+      "failed_gates": [
+        "G5",
+        "G7"
+      ],
+      "last_feedback": "[G7] assertion faalde"
+    }
+  ]
+}
