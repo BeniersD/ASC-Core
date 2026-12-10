@@ -122,7 +122,7 @@ jobs:
           if-no-files-found: warn
 
       - name: Commit refined spec (met backup)
-        if: success()
+        if: success() && hashFiles('refine_result.json') != ''
         run: |
           python - << 'COMMIT_EOF'
           import json
