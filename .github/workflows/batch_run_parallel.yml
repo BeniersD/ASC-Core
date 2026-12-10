@@ -14,7 +14,7 @@ on:
       max_parallel:
         description: 'Max parallelle jobs (1-50)'
         required: true
-        default: '20'
+        default: '10'
 
 permissions:
   contents: write
@@ -53,13 +53,6 @@ jobs:
           python-version: '3.11'
       - name: Installeer dependencies
         run: pip install --quiet groq google-genai anthropic openrouter z3-solver bandit ruff mypy
-      - name: Bepaal voorkeursprovider
-        id: prefer
-        run: |
-          PROVIDERS=(groq gemini mistral openrouter cerebras)
-          IDX=$(( ${{ strategy.job-index }} % 5 ))
-          echo "provider=${PROVIDERS[$IDX]}" >> $GITHUB_OUTPUT
-          echo "Job ${{ strategy.job-index }} -> ${PROVIDERS[$IDX]}"
       - name: Verwerk 1 spec
         env:
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
@@ -70,7 +63,6 @@ jobs:
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
           SPEC_PATH: ${{ matrix.spec }}
           MAX_IT: ${{ inputs.max_iteraties }}
-          PREFER_PROVIDER: ${{ steps.prefer.outputs.provider }}
           PYTHONUNBUFFERED: '1'
         run: |
           python3 << 'PYEOF'
@@ -79,9 +71,8 @@ jobs:
           from factory.network.batch_runner import _run_one
           spec_path = os.environ["SPEC_PATH"]
           max_it = int(os.environ["MAX_IT"])
-          prefer = os.environ.get("PREFER_PROVIDER") or None
-          print(f"=== {spec_path} (prefer={prefer}) ===")
-          result = _run_one(spec_path, max_it, prefer_provider=prefer)
+          print(f"=== {spec_path} ===")
+          result = _run_one(spec_path, max_it)
           print(f"status: {result.status}")
           Path(f"/tmp/result_{Path(spec_path).stem}.json").write_text(json.dumps({
               "spec_path": result.spec_path,
