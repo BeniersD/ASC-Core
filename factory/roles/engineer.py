@@ -71,6 +71,8 @@ class EngineerRole(Role):
             "Je bent een Principal Software Engineer zonder systeemrechten.",
             "Genereer UITSLUITEND schone, veilige, volledig getypeerde Python-code.",
             "Geen markdown, geen uitleg, geen eigen prints of tests.",
+            "GEEN assert-statements in de code — de assertions staan in de spec en worden",
+            "door de verifier in een aparte sandbox uitgevoerd, NIET in jouw module.",
             "",
             "Specificatie:",
             json.dumps(spec, indent=2, ensure_ascii=False),

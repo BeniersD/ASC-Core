@@ -43,10 +43,10 @@ class VerifierRole(Role):
                               "Controleer haakjes, inspringing en of alle defs gesloten zijn.", metadata)
 
         # G3 — Bandit (statisch, geen uitvoering)
-        ok, detail = self._run_tool(["bandit", "-q", "-l"], code)
+        ok, detail = self._run_tool(["bandit", "-q", "-l", "-s", "B101"], code)
         if not ok:
             return self._fail("G3", "bandit vond issue", detail,
-                              "Verwijder onveilige constructies (eval, exec, shell=True).", metadata)
+                              "Verwijder onveilige constructies (eval, exec, shell=True, os.system).", metadata)
 
         # G5 — Ruff (statisch)
         ok, detail = self._run_tool(["ruff", "check", "--select", "F,B,C90", "--no-cache"], code)
