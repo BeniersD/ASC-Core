@@ -146,12 +146,23 @@ jobs:
           print(f"  Crashed:   {summary['crashed']}/{summary['total']}")
           PYEOF
 
-      - name: Commit metrics
+      - name: Commit metrics (met retry)
         run: |
           git config user.name "ASC-Core Parallel Batch"
           git config user.email "batch@asc-core.local"
           git add metrics/ 2>/dev/null || true
           if [ -n "$(git status --porcelain metrics/)" ]; then
             git commit -m "Parallel batch resultaat [skip ci]"
-            git push origin main || true
           fi
+          # Retry: pull rebase, dan push, max 5 pogingen
+          for attempt in 1 2 3 4 5; do
+            if git push origin main 2>/dev/null; then
+              echo "Push gelukt (poging $attempt)"
+              exit 0
+            fi
+            echo "Push faalde (poging $attempt), rebase..."
+            git pull --rebase origin main || git rebase --abort
+            sleep 3
+          done
+          echo "Push definitief gefaald na 5 pogingen"
+          exit 1
