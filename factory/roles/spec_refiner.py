@@ -94,8 +94,10 @@ class SpecRefinerRole(Role):
                 )],
             )
 
+        # Behoud oude assertions, voeg nieuwe toe (dedupe)
+        combined = list(dict.fromkeys(old_assertions + new_assertions))
         new_spec = dict(spec)
-        new_spec["verification_assertions"] = new_assertions
+        new_spec["verification_assertions"] = combined
 
         return RoleResult(
             status=RoleStatus.OK,
