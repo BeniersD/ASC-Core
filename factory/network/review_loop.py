@@ -34,6 +34,8 @@ class IterationRecord:
     code_hash: str
     verifier_status: str
     verifier_feedback: list[dict[str, Any]]
+    chaos_status: str | None
+    chaos_feedback: list[dict[str, Any]]
     reviewer_status: str | None
     reviewer_feedback: list[dict[str, Any]]
     feedback_to_next: list[dict[str, Any]]
@@ -45,6 +47,8 @@ class IterationRecord:
             "code_hash": self.code_hash,
             "verifier_status": self.verifier_status,
             "verifier_feedback": self.verifier_feedback,
+            "chaos_status": self.chaos_status,
+            "chaos_feedback": self.chaos_feedback,
             "reviewer_status": self.reviewer_status,
             "reviewer_feedback": self.reviewer_feedback,
             "feedback_to_next": self.feedback_to_next,
@@ -101,6 +105,7 @@ def convergeer(
             audit_iterations.append(IterationRecord(
                 iteration=iteratie, engineer_model="(faalde)", code_hash="",
                 verifier_status="skipped", verifier_feedback=[],
+                chaos_status=None, chaos_feedback=[],
                 reviewer_status=None, reviewer_feedback=[],
                 feedback_to_next=_feedback_dicts(feedback),
             ))
@@ -121,6 +126,7 @@ def convergeer(
                 iteration=iteratie, engineer_model=model, code_hash=code_hash,
                 verifier_status="failed",
                 verifier_feedback=_feedback_dicts(ver_result.feedback),
+                chaos_status=None, chaos_feedback=[],
                 reviewer_status=None, reviewer_feedback=[],
                 feedback_to_next=_feedback_dicts(feedback),
             ))
@@ -139,6 +145,7 @@ def convergeer(
                 audit_iterations.append(IterationRecord(
                     iteration=iteratie, engineer_model=model, code_hash=code_hash,
                     verifier_status="passed", verifier_feedback=[],
+                    chaos_status="failed", chaos_feedback=chaos_fb_dicts,
                     reviewer_status=None, reviewer_feedback=[],
                     feedback_to_next=chaos_fb_dicts,
                 ))
@@ -155,6 +162,7 @@ def convergeer(
             audit_iterations.append(IterationRecord(
                 iteration=iteratie, engineer_model=model, code_hash=code_hash,
                 verifier_status="passed", verifier_feedback=[],
+                chaos_status=chaos_status, chaos_feedback=chaos_fb_dicts,
                 reviewer_status="escalate",
                 reviewer_feedback=_feedback_dicts(rev_result.feedback),
                 feedback_to_next=_feedback_dicts(rev_result.feedback),
@@ -168,6 +176,7 @@ def convergeer(
             audit_iterations.append(IterationRecord(
                 iteration=iteratie, engineer_model=model, code_hash=code_hash,
                 verifier_status="passed", verifier_feedback=[],
+                chaos_status=chaos_status, chaos_feedback=chaos_fb_dicts,
                 reviewer_status="failed",
                 reviewer_feedback=_feedback_dicts(rev_result.feedback),
                 feedback_to_next=_feedback_dicts(feedback),
@@ -178,6 +187,7 @@ def convergeer(
         audit_iterations.append(IterationRecord(
             iteration=iteratie, engineer_model=model, code_hash=code_hash,
             verifier_status="passed", verifier_feedback=[],
+            chaos_status=chaos_status, chaos_feedback=chaos_fb_dicts,
             reviewer_status="passed", reviewer_feedback=[],
             feedback_to_next=[],
         ))

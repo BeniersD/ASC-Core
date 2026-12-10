@@ -77,7 +77,16 @@ jobs:
           print(f"Iteraties: {result.iterations}")
           print(f"Duur: {result.duration_ms:.1f}ms")
           for it in result.audit["iterations"]:
-              print(f"  iter {it['iteration']}: model={it['engineer_model']} verifier={it['verifier_status']}")
+              parts = [f"engineer={it['engineer_model']}",
+                       f"verifier={it['verifier_status']}"]
+              if it.get('chaos_status'):
+                  parts.append(f"chaos={it['chaos_status']}")
+              if it.get('reviewer_status'):
+                  parts.append(f"reviewer={it['reviewer_status']}")
+              print(f"  iter {it['iteration']}: " + " ".join(parts))
+              if it.get('feedback_to_next'):
+                  for fb in it['feedback_to_next'][:2]:
+                      print(f"    -> [{fb['gate']}] {fb['reason'][:80]}")
 
           pathlib.Path("smoke_result.json").write_text(json.dumps({
               "spec_path": spec_path, "status": result.status.value,
