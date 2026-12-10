@@ -1,7 +1,7 @@
 {
   "timestamp": "2026-12-10T23:31:47.072978+00:00",
   "suite_name": "belgische_hr_suite",
-  "title": "Belgische HR en Loonadministratie Suite",
+  "title": "Belgische HR en Salaris Suite",
   "included_functions": [
     "valideer_rijksregisternummer",
     "bereken_belastbaar_loon",

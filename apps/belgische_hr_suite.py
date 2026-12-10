@@ -1,5 +1,5 @@
 """
-ASC-Core Integrated Application: Belgische HR en Loonadministratie Suite
+ASC-Core Integrated Application: Belgische HR en Salaris Suite
 Gegenereerd & Geverifieerd door: gemini/gemini-3.5-flash-lite
 """
 
