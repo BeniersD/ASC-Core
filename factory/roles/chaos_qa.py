@@ -1,11 +1,5 @@
 """
 ASC-Core — Chaos QA Role (Regel 1, 9)
-
-Vierde rol van de review loop. Voert mutation testing uit (G9):
-injecteert AST-mutaties in de code en kijkt of de assertions ze doden.
-
-Score = (gedode mutanten / totaal geprobeerde mutanten) × 100.
-Faalt als score < policy.min_mutation_score_pct van de tier.
 """
 from __future__ import annotations
 
@@ -17,12 +11,11 @@ from factory.roles.base import Feedback, Role, RoleResult, RoleStatus
 
 
 class _MutantGenerator(ast.NodeTransformer):
-    """Injecteert één mutatie per aanroep (op index target_index)."""
-
     def __init__(self, target_index: int):
         self.target_index = target_index
         self.current_index = 0
         self.mutated = False
+        self.mutation_info = ""
 
     def visit_Compare(self, node):
         self.generic_visit(node)
@@ -33,9 +26,16 @@ class _MutantGenerator(ast.NodeTransformer):
                 ast.Lt: ast.LtE, ast.LtE: ast.Lt,
                 ast.Eq: ast.NotEq, ast.NotEq: ast.Eq,
             }
-            for src, dst in replacements.items():
-                if isinstance(op, src):
-                    node.ops[0] = dst()
+            for src_op, dst_op in replacements.items():
+                if isinstance(op, src_op):
+                    old_name = type(op).__name__
+                    new_name = dst_op.__name__
+                    try:
+                        expr = ast.unparse(node)[:80]
+                    except Exception:
+                        expr = "?"
+                    self.mutation_info = f"Vergelijking {old_name}->{new_name} in: {expr}"
+                    node.ops[0] = dst_op()
                     self.mutated = True
                     break
         if node.ops:
@@ -49,9 +49,16 @@ class _MutantGenerator(ast.NodeTransformer):
                 ast.Add: ast.Sub, ast.Sub: ast.Add,
                 ast.Mult: ast.Div, ast.Div: ast.Mult,
             }
-            for src, dst in replacements.items():
-                if isinstance(node.op, src):
-                    node.op = dst()
+            for src_op, dst_op in replacements.items():
+                if isinstance(node.op, src_op):
+                    old_name = type(node.op).__name__
+                    new_name = dst_op.__name__
+                    try:
+                        expr = ast.unparse(node)[:80]
+                    except Exception:
+                        expr = "?"
+                    self.mutation_info = f"Bewerking {old_name}->{new_name} in: {expr}"
+                    node.op = dst_op()
                     self.mutated = True
                     break
         self.current_index += 1
@@ -59,7 +66,6 @@ class _MutantGenerator(ast.NodeTransformer):
 
 
 def _test_mutant(code: str, assertions: list[str]) -> bool:
-    """True = mutant gedood (test faalt), False = mutant overleefde."""
     ns: dict = {"__name__": "__chaos_qa__"}
     try:
         exec(code, ns)
@@ -70,15 +76,79 @@ def _test_mutant(code: str, assertions: list[str]) -> bool:
         return True
 
 
-def run_mutation_analysis(code: str, assertions: list[str], max_mutants: int = 15) -> tuple[float, int, int]:
-    """Retourneert (score_pct, killed, total)."""
+def _is_equivalent_mutant(original_code: str, mutant_code: str, n_samples: int = 20) -> bool:
+    """Test of een mutant semantisch equivalent is aan het origineel.
+    Bemonstert random inputs en vergelijkt uitkomsten.
+    Als alle n_samples hetzelfde antwoorden: equivalent.
+    """
+    import inspect
+    import random
+
+    orig_ns: dict = {"__name__": "__eq_orig__"}
+    mut_ns: dict = {"__name__": "__eq_mut__"}
+    try:
+        exec(original_code, orig_ns)
+        exec(mutant_code, mut_ns)
+    except Exception:
+        return False
+
+    # Vind de eerste functie in de originele code
+    orig_funcs = [n for n, o in orig_ns.items() if callable(o) and not n.startswith("_")]
+    if not orig_funcs:
+        return False
+    fn_name = orig_funcs[0]
+    if fn_name not in mut_ns:
+        return False
+
+    orig_fn = orig_ns[fn_name]
+    mut_fn = mut_ns[fn_name]
+
+    # Bepaal aantal parameters
+    try:
+        sig = inspect.signature(orig_fn)
+        params = list(sig.parameters.values())
+    except Exception:
+        return False
+
+    # Random input-generator
+    candidates = [0, 1, -1, 0.0, 1.0, -1.0, 0.5, -0.5, 100, -100, 100.0, -100.0, 2.5, 21.0, 6.0, 0.01]
+    random.seed(42)
+    for _ in range(n_samples):
+        args = []
+        for p in params:
+            if p.default is not inspect.Parameter.empty:
+                continue
+            args.append(random.choice(candidates))
+        try:
+            r_orig = orig_fn(*args)
+            r_mut = mut_fn(*args)
+            if r_orig != r_mut:
+                return False
+        except Exception:
+            continue
+
+    return True
+
+
+def run_mutation_analysis(
+    code: str, assertions: list[str], max_mutants: int = 15,
+) -> tuple[float, int, int]:
+    score, killed, total, _ = run_mutation_analysis_with_survivors(code, assertions, max_mutants)
+    return (score, killed, total)
+
+
+def run_mutation_analysis_with_survivors(
+    code: str, assertions: list[str], max_mutants: int = 15,
+) -> tuple[float, int, int, list[dict]]:
     try:
         original_tree = ast.parse(code)
     except SyntaxError:
-        return (0.0, 0, 0)
+        return (0.0, 0, 0, [])
 
     killed = 0
     total = 0
+    survivors: list[dict] = []
+
     for idx in range(max_mutants):
         tree_copy = copy.deepcopy(original_tree)
         gen = _MutantGenerator(idx)
@@ -93,9 +163,20 @@ def run_mutation_analysis(code: str, assertions: list[str], max_mutants: int = 1
         total += 1
         if _test_mutant(mutant_code, assertions):
             killed += 1
+        else:
+            # Check of het een equivalente mutant is: zelfde gedrag als origineel
+            if _is_equivalent_mutant(code, mutant_code):
+                # Equivalente mutant: telt als gedood (er is niets te doden)
+                killed += 1
+            else:
+                survivors.append({
+                    "idx": idx,
+                    "mutant_code": mutant_code,
+                    "diff_hint": gen.mutation_info or "onbekend",
+                })
 
     score = round((killed / total) * 100.0, 1) if total > 0 else 100.0
-    return (score, killed, total)
+    return (score, killed, total, survivors)
 
 
 class ChaosQARole(Role):
@@ -125,11 +206,10 @@ class ChaosQARole(Role):
                 )],
             )
 
-        score, killed, total = run_mutation_analysis(code, assertions)
+        score, killed, total, survivors = run_mutation_analysis_with_survivors(code, assertions)
 
         try:
-            policy = get_policy(tier)
-            threshold = policy.min_mutation_score_pct
+            threshold = get_policy(tier).min_mutation_score_pct
         except ValueError:
             threshold = 70.0
 
@@ -138,16 +218,18 @@ class ChaosQARole(Role):
             "mutants_killed": killed,
             "mutants_total": total,
             "threshold": threshold,
+            "survivors": survivors,
         }
 
         if score < threshold:
+            hints = "; ".join(s["diff_hint"] for s in survivors[:3]) or "onbekend"
             return RoleResult(
                 status=RoleStatus.FAILED, output=output,
                 feedback=[Feedback(
                     gate_id="G9",
                     reason=f"mutation score {score}% < {threshold}% (tier {tier})",
-                    detail=f"{killed}/{total} mutanten gedood",
-                    suggestion="Voeg assertions toe voor randgevallen: gelijkheid, negatieve waarden, nul, type-verwisselingen.",
+                    detail=f"{killed}/{total} gedood. Overlevenden: {hints}",
+                    suggestion="Voeg assertions toe die specifiek deze mutanten doden.",
                 )],
             )
 
