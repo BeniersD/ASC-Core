@@ -96,13 +96,21 @@ jobs:
           for a in out["spec"]["verification_assertions"]:
               print(f"  {a}")
 
-          pathlib.Path("refine_result.json").write_text(json.dumps({
-              "spec_path": spec_path,
-              "old_score": out["old_score"],
-              "new_score": out["new_score"],
-              "new_spec": out["spec"],
-              "refiner_model": out["refiner_model"],
-          }, indent=2))
+          try:
+              result_json = json.dumps({
+                  "spec_path": spec_path,
+                  "old_score": out["old_score"],
+                  "new_score": out["new_score"],
+                  "new_spec": out["spec"],
+                  "refiner_model": out["refiner_model"],
+              }, indent=2)
+              pathlib.Path("refine_result.json").write_text(result_json)
+              print(f"[DEBUG] refine_result.json geschreven: {len(result_json)} bytes")
+          except Exception as e:
+              import traceback
+              traceback.print_exc()
+              print(f"[FOUT] Kan refine_result.json niet schrijven: {e}")
+              sys.exit(1)
           PYEOF
 
       - name: Upload refine result
