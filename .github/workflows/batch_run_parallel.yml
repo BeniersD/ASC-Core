@@ -12,9 +12,9 @@ on:
         required: true
         default: '2'
       max_parallel:
-        description: 'Max parallelle jobs (1-10)'
+        description: 'Max parallelle jobs (1-50)'
         required: true
-        default: '10'
+        default: '20'
 
 permissions:
   contents: write
@@ -53,7 +53,7 @@ jobs:
           python-version: '3.11'
       - name: Installeer dependencies
         run: pip install --quiet groq google-genai anthropic openrouter z3-solver bandit ruff mypy
-      - name: Bepaal voorkeursprovider (provider-affiniteit)
+      - name: Bepaal voorkeursprovider
         id: prefer
         run: |
           PROVIDERS=(groq gemini mistral openrouter cerebras)
@@ -77,7 +77,6 @@ jobs:
           import json, os, sys
           from pathlib import Path
           from factory.network.batch_runner import _run_one
-
           spec_path = os.environ["SPEC_PATH"]
           max_it = int(os.environ["MAX_IT"])
           prefer = os.environ.get("PREFER_PROVIDER") or None
@@ -94,7 +93,6 @@ jobs:
               "last_feedback": result.last_feedback,
           }, indent=2))
           PYEOF
-
       - name: Upload result
         uses: actions/upload-artifact@v4
         with:
@@ -124,14 +122,12 @@ jobs:
           import glob, json
           from datetime import datetime, timezone
           from pathlib import Path
-
           results = []
           for f in sorted(glob.glob("/tmp/results/result_*.json")):
               try:
                   results.append(json.loads(Path(f).read_text()))
               except Exception as e:
                   print(f"Onleesbaar: {f}: {e}")
-
           summary = {
               "timestamp": datetime.now(timezone.utc).isoformat(),
               "total": len(results),
@@ -146,7 +142,6 @@ jobs:
           ts = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
           out = Path(f"metrics/batch_{ts}.json")
           out.write_text(json.dumps(summary, indent=2))
-
           print(f"=== SAMENVATTING ===")
           print(f"  OK:        {summary['ok']}/{summary['total']}")
           print(f"  Escalate:  {summary['escalate']}/{summary['total']}")
@@ -154,7 +149,6 @@ jobs:
           print(f"  No-code:   {summary['no_code']}/{summary['total']}")
           print(f"  Crashed:   {summary['crashed']}/{summary['total']}")
           PYEOF
-
       - name: Commit metrics (met retry)
         run: |
           git config user.name "ASC-Core Parallel Batch"
@@ -163,7 +157,6 @@ jobs:
           if [ -n "$(git status --porcelain metrics/)" ]; then
             git commit -m "Parallel batch resultaat [skip ci]"
           fi
-          # Retry: pull rebase, dan push, max 5 pogingen
           for attempt in 1 2 3 4 5; do
             if git push origin main 2>/dev/null; then
               echo "Push gelukt (poging $attempt)"
