@@ -91,3 +91,6 @@
 {"ts": "2026-12-10T23:16:58.021031+00:00", "provider": "gemini", "model": "gemini-3.5-flash-lite", "task": "general", "latency_ms": 6190.4, "tokens_est": 9181, "ok": true}
 {"ts": "2026-12-10T23:17:00.919079+00:00", "provider": "gemini", "model": "gemini-3.5-flash-lite", "task": "general", "latency_ms": 2891.9, "tokens_est": 9240, "ok": true}
 {"ts": "2026-12-10T23:17:07.049780+00:00", "provider": "gemini", "model": "gemini-3.5-flash-lite", "task": "general", "latency_ms": 6127.9, "tokens_est": 9225, "ok": true}
+{"ts": "2026-12-10T23:31:38.342979+00:00", "provider": "gemini", "model": "gemini-3.5-flash-lite", "task": "general", "latency_ms": 4560.6, "tokens_est": 9181, "ok": true}
+{"ts": "2026-12-10T23:31:43.574503+00:00", "provider": "gemini", "model": "gemini-3.5-flash-lite", "task": "general", "latency_ms": 5224.1, "tokens_est": 9226, "ok": true}
+{"ts": "2026-12-10T23:31:47.071873+00:00", "provider": "gemini", "model": "gemini-3.5-flash-lite", "task": "general", "latency_ms": 3493.9, "tokens_est": 9231, "ok": true}
