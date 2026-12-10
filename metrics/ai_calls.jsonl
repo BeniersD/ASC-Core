@@ -51,3 +51,24 @@
 {"ts": "2026-12-10T22:31:44.041403+00:00", "provider": "gemini", "model": "gemini-3.5-flash-lite", "task": "general", "latency_ms": 1559.6, "tokens_est": 884, "ok": true}
 {"ts": "2026-12-10T22:31:46.022246+00:00", "provider": "gemini", "model": "gemini-3.5-flash-lite", "task": "general", "latency_ms": 1842.6, "tokens_est": 1545, "ok": true}
 {"ts": "2026-12-10T22:32:25.438427+00:00", "provider": "openrouter", "model": "openrouter/free", "task": "general", "latency_ms": 39066.8, "tokens_est": 830, "ok": true}
+{"ts": "2026-12-10T22:39:15.627549+00:00", "provider": "gemini", "model": "gemini-3.5-flash-lite", "task": "general", "latency_ms": 1889.2, "tokens_est": 988, "ok": true}
+{"ts": "2026-12-10T22:39:17.978761+00:00", "provider": "gemini", "model": "gemini-3.5-flash-lite", "task": "general", "latency_ms": 1320.8, "tokens_est": 1426, "ok": true}
+{"ts": "2026-12-10T22:39:46.273492+00:00", "provider": "openrouter", "model": "openrouter/free", "task": "general", "latency_ms": 27964.9, "tokens_est": 0, "ok": false, "error": "leeg antwoord"}
+{"ts": "2026-12-10T22:39:47.014339+00:00", "provider": "gemini", "model": "gemini-3.5-flash-lite", "task": "general", "latency_ms": 740.5, "tokens_est": 897, "ok": true}
+{"ts": "2026-12-10T22:42:54.478608+00:00", "provider": "openrouter", "model": "openrouter/free", "task": "general", "latency_ms": 187152.4, "tokens_est": 1027, "ok": true}
+{"ts": "2026-12-10T22:42:55.631661+00:00", "provider": "gemini", "model": "gemini-3.5-flash-lite", "task": "general", "latency_ms": 840.2, "tokens_est": 234, "ok": true}
+{"ts": "2026-12-10T22:42:56.674561+00:00", "provider": "gemini", "model": "gemini-3.5-flash-lite", "task": "general", "latency_ms": 1040.2, "tokens_est": 903, "ok": true}
+{"ts": "2026-12-10T22:43:26.834800+00:00", "provider": "openrouter", "model": "openrouter/free", "task": "general", "latency_ms": 29843.3, "tokens_est": 383, "ok": true}
+{"ts": "2026-12-10T22:43:28.166486+00:00", "provider": "gemini", "model": "gemini-3.5-flash-lite", "task": "general", "latency_ms": 1328.6, "tokens_est": 966, "ok": true}
+{"ts": "2026-12-10T22:43:29.770980+00:00", "provider": "gemini", "model": "gemini-3.5-flash-lite", "task": "general", "latency_ms": 1285.4, "tokens_est": 1387, "ok": true}
+{"ts": "2026-12-10T22:43:30.881521+00:00", "provider": "gemini", "model": "gemini-3.5-flash-lite", "task": "general", "latency_ms": 789.9, "tokens_est": 810, "ok": true}
+{"ts": "2026-12-10T22:48:17.141698+00:00", "provider": "openrouter", "model": "openrouter/free", "task": "general", "latency_ms": 285946.0, "tokens_est": 1013, "ok": true}
+{"ts": "2026-12-10T22:48:18.659084+00:00", "provider": "gemini", "model": "gemini-3.5-flash-lite", "task": "general", "latency_ms": 1201.7, "tokens_est": 881, "ok": true}
+{"ts": "2026-12-10T22:48:20.452025+00:00", "provider": "gemini", "model": "gemini-3.5-flash-lite", "task": "general", "latency_ms": 1473.1, "tokens_est": 1212, "ok": true}
+{"ts": "2026-12-10T22:48:21.707881+00:00", "provider": "gemini", "model": "gemini-3.5-flash-lite", "task": "general", "latency_ms": 934.1, "tokens_est": 938, "ok": true}
+{"ts": "2026-12-10T22:48:47.106690+00:00", "provider": "openrouter", "model": "openrouter/free", "task": "general", "latency_ms": 25071.4, "tokens_est": 415, "ok": true}
+{"ts": "2026-12-10T22:48:48.256089+00:00", "provider": "gemini", "model": "gemini-3.5-flash-lite", "task": "general", "latency_ms": 1146.7, "tokens_est": 1064, "ok": true}
+{"ts": "2026-12-10T22:52:57.444457+00:00", "provider": "openrouter", "model": "openrouter/free", "task": "general", "latency_ms": 249035.5, "tokens_est": 1557, "ok": true}
+{"ts": "2026-12-10T22:52:59.379759+00:00", "provider": "gemini", "model": "gemini-3.5-flash-lite", "task": "general", "latency_ms": 1556.4, "tokens_est": 609, "ok": true}
+{"ts": "2026-12-10T22:53:01.059867+00:00", "provider": "gemini", "model": "gemini-3.5-flash-lite", "task": "general", "latency_ms": 1676.9, "tokens_est": 884, "ok": true}
+{"ts": "2026-12-10T22:53:02.960349+00:00", "provider": "gemini", "model": "gemini-3.5-flash-lite", "task": "general", "latency_ms": 1572.0, "tokens_est": 1537, "ok": true}

@@ -1,0 +1,67 @@
+{
+  "spec_path": "specs/issue_75.json",
+  "task_id": "issue_75",
+  "status": "escalate",
+  "loop": {
+    "spec_hash": "8668194614266e3a50d02a66c4a37fedad23f7c86bf056cdd0847aab326804d5",
+    "final_code_hash": "85f29abc5ab646996f4cbd5754ef7c72cd82916be1f7b2fc976a20675f14ab13",
+    "status": "escalate",
+    "total_iterations": 2,
+    "iterations": [
+      {
+        "iteration": 1,
+        "engineer_model": "gemini/gemini-3.5-flash-lite",
+        "code_hash": "39cfebcdc11919e5e626767eb5e4f56c9878e0afc1570a338fbe27315d39dec5",
+        "verifier_status": "failed",
+        "verifier_feedback": [
+          {
+            "gate": "G7",
+            "reason": "assertion faalde",
+            "detail": "assertion failed",
+            "suggestion": "Onderzoek randgevallen. Voeg asserts toe voor edge cases."
+          }
+        ],
+        "chaos_status": null,
+        "chaos_feedback": [],
+        "reviewer_status": null,
+        "reviewer_feedback": [],
+        "feedback_to_next": [
+          {
+            "gate": "G7",
+            "reason": "assertion faalde",
+            "detail": "assertion failed",
+            "suggestion": "Onderzoek randgevallen. Voeg asserts toe voor edge cases."
+          }
+        ]
+      },
+      {
+        "iteration": 2,
+        "engineer_model": "gemini/gemini-3.5-flash-lite",
+        "code_hash": "85f29abc5ab646996f4cbd5754ef7c72cd82916be1f7b2fc976a20675f14ab13",
+        "verifier_status": "failed",
+        "verifier_feedback": [
+          {
+            "gate": "G7",
+            "reason": "assertion faalde",
+            "detail": "assertion failed",
+            "suggestion": "Onderzoek randgevallen. Voeg asserts toe voor edge cases."
+          }
+        ],
+        "chaos_status": null,
+        "chaos_feedback": [],
+        "reviewer_status": null,
+        "reviewer_feedback": [],
+        "feedback_to_next": [
+          {
+            "gate": "G7",
+            "reason": "assertion faalde",
+            "detail": "assertion failed",
+            "suggestion": "Onderzoek randgevallen. Voeg asserts toe voor edge cases."
+          }
+        ]
+      }
+    ],
+    "duration_ms": 3901.48,
+    "timestamp": "2026-12-10T22:53:03.282045+00:00"
+  }
+}

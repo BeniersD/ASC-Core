@@ -1,0 +1,67 @@
+{
+  "spec_path": "specs/issue_15.json",
+  "task_id": "issue_15",
+  "status": "escalate",
+  "loop": {
+    "spec_hash": "2ec39dedf35d29f62dcfed570440b347147a2206328ea6c27be6e9a85ec90ed3",
+    "final_code_hash": "44c6bd96e333b26d34b0c5f8aca838c712f2c2fb3fdff9466685e498e8843071",
+    "status": "escalate",
+    "total_iterations": 2,
+    "iterations": [
+      {
+        "iteration": 1,
+        "engineer_model": "gemini/gemini-3.5-flash-lite",
+        "code_hash": "83e8d4d38c7183b7b01b3a0c16be08396eb400631da98191c2beccf9664486f3",
+        "verifier_status": "failed",
+        "verifier_feedback": [
+          {
+            "gate": "G2",
+            "reason": "sandbox-fout",
+            "detail": "runtime: runtime error",
+            "suggestion": "Code moet draaien in isolatie zonder fouten."
+          }
+        ],
+        "chaos_status": null,
+        "chaos_feedback": [],
+        "reviewer_status": null,
+        "reviewer_feedback": [],
+        "feedback_to_next": [
+          {
+            "gate": "G2",
+            "reason": "sandbox-fout",
+            "detail": "runtime: runtime error",
+            "suggestion": "Code moet draaien in isolatie zonder fouten."
+          }
+        ]
+      },
+      {
+        "iteration": 2,
+        "engineer_model": "gemini/gemini-3.5-flash-lite",
+        "code_hash": "44c6bd96e333b26d34b0c5f8aca838c712f2c2fb3fdff9466685e498e8843071",
+        "verifier_status": "failed",
+        "verifier_feedback": [
+          {
+            "gate": "G2",
+            "reason": "sandbox-fout",
+            "detail": "runtime: runtime error",
+            "suggestion": "Code moet draaien in isolatie zonder fouten."
+          }
+        ],
+        "chaos_status": null,
+        "chaos_feedback": [],
+        "reviewer_status": null,
+        "reviewer_feedback": [],
+        "feedback_to_next": [
+          {
+            "gate": "G2",
+            "reason": "sandbox-fout",
+            "detail": "runtime: runtime error",
+            "suggestion": "Code moet draaien in isolatie zonder fouten."
+          }
+        ]
+      }
+    ],
+    "duration_ms": 4568.104,
+    "timestamp": "2026-12-10T22:39:18.304864+00:00"
+  }
+}

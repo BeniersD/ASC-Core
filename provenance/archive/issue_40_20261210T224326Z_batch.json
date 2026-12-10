@@ -1,0 +1,27 @@
+{
+  "spec_path": "specs/issue_40.json",
+  "task_id": "issue_40",
+  "status": "ok",
+  "loop": {
+    "spec_hash": "d7622054d07398da964a2f4b910430b4a7a015713bc818e2b2bd52ef9ed951d1",
+    "final_code_hash": "90c1f7a3f09461795d85ea95fd05c3bb883d26c643e9e7b7aa90b9f72bf1c0d8",
+    "status": "ok",
+    "total_iterations": 1,
+    "iterations": [
+      {
+        "iteration": 1,
+        "engineer_model": "gemini/gemini-3.5-flash-lite",
+        "code_hash": "90c1f7a3f09461795d85ea95fd05c3bb883d26c643e9e7b7aa90b9f72bf1c0d8",
+        "verifier_status": "passed",
+        "verifier_feedback": [],
+        "chaos_status": "passed",
+        "chaos_feedback": [],
+        "reviewer_status": "passed",
+        "reviewer_feedback": [],
+        "feedback_to_next": []
+      }
+    ],
+    "duration_ms": 31202.439,
+    "timestamp": "2026-12-10T22:43:26.835014+00:00"
+  }
+}

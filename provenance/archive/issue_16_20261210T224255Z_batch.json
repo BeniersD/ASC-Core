@@ -1,0 +1,67 @@
+{
+  "spec_path": "specs/issue_16.json",
+  "task_id": "issue_16",
+  "status": "escalate",
+  "loop": {
+    "spec_hash": "1502a733c3fc2ba553ac521167fb626c15b040a8deb5f18449eeb32ee0d81845",
+    "final_code_hash": "851ab894c5b261b06b664786f3c38be9eae7492e74facb74ae9a98bf0b324e7e",
+    "status": "escalate",
+    "total_iterations": 2,
+    "iterations": [
+      {
+        "iteration": 1,
+        "engineer_model": "gemini/gemini-3.5-flash-lite",
+        "code_hash": "1b0df1e256061ce5b525614c39991d48ed612f83efdb993e9dd655b47de96d2a",
+        "verifier_status": "failed",
+        "verifier_feedback": [
+          {
+            "gate": "G7",
+            "reason": "assertion faalde",
+            "detail": "assertion failed",
+            "suggestion": "Onderzoek randgevallen. Voeg asserts toe voor edge cases."
+          }
+        ],
+        "chaos_status": null,
+        "chaos_feedback": [],
+        "reviewer_status": null,
+        "reviewer_feedback": [],
+        "feedback_to_next": [
+          {
+            "gate": "G7",
+            "reason": "assertion faalde",
+            "detail": "assertion failed",
+            "suggestion": "Onderzoek randgevallen. Voeg asserts toe voor edge cases."
+          }
+        ]
+      },
+      {
+        "iteration": 2,
+        "engineer_model": "openrouter/openrouter/free",
+        "code_hash": "851ab894c5b261b06b664786f3c38be9eae7492e74facb74ae9a98bf0b324e7e",
+        "verifier_status": "passed",
+        "verifier_feedback": [],
+        "chaos_status": "passed",
+        "chaos_feedback": [],
+        "reviewer_status": "failed",
+        "reviewer_feedback": [
+          {
+            "gate": "G11",
+            "reason": "rating F, optimal=False",
+            "detail": "De huidige implementatie vermenigvuldigt de overuren met elkaar (`overuren_weekdagen * overuren_weekend`), wat wiskundig incorrect is volgens de specificatie (de toeslagen voor weekdagen en weekenden moeten apart worden berekend en bij elkaar worden opgeteld). Bovendien is het gebruik van `float` vo",
+            "suggestion": "De huidige implementatie vermenigvuldigt de overuren met elkaar (`overuren_weekdagen * overuren_weekend`), wat wiskundig incorrect is volgens de specificatie (de toeslagen voor weekdagen en weekenden moeten apart worden berekend en bij elkaar worden opgeteld). Bovendien is het gebruik van `float` vo"
+          }
+        ],
+        "feedback_to_next": [
+          {
+            "gate": "G11",
+            "reason": "rating F, optimal=False",
+            "detail": "De huidige implementatie vermenigvuldigt de overuren met elkaar (`overuren_weekdagen * overuren_weekend`), wat wiskundig incorrect is volgens de specificatie (de toeslagen voor weekdagen en weekenden moeten apart worden berekend en bij elkaar worden opgeteld). Bovendien is het gebruik van `float` vo",
+            "suggestion": "De huidige implementatie vermenigvuldigt de overuren met elkaar (`overuren_weekdagen * overuren_weekend`), wat wiskundig incorrect is volgens de specificatie (de toeslagen voor weekdagen en weekenden moeten apart worden berekend en bij elkaar worden opgeteld). Bovendien is het gebruik van `float` vo"
+          }
+        ]
+      }
+    ],
+    "duration_ms": 217326.398,
+    "timestamp": "2026-12-10T22:42:55.632062+00:00"
+  }
+}
