@@ -88,3 +88,6 @@
 {"ts": "2026-12-10T23:05:27.474037+00:00", "provider": "openrouter", "model": "openrouter/free", "task": "general", "latency_ms": 8306.2, "tokens_est": 567, "ok": true}
 {"ts": "2026-12-10T23:05:29.265554+00:00", "provider": "gemini", "model": "gemini-3.5-flash-lite", "task": "general", "latency_ms": 1789.4, "tokens_est": 884, "ok": true}
 {"ts": "2026-12-10T23:05:30.560574+00:00", "provider": "gemini", "model": "gemini-3.5-flash-lite", "task": "general", "latency_ms": 1170.9, "tokens_est": 1525, "ok": true}
+{"ts": "2026-12-10T23:16:58.021031+00:00", "provider": "gemini", "model": "gemini-3.5-flash-lite", "task": "general", "latency_ms": 6190.4, "tokens_est": 9181, "ok": true}
+{"ts": "2026-12-10T23:17:00.919079+00:00", "provider": "gemini", "model": "gemini-3.5-flash-lite", "task": "general", "latency_ms": 2891.9, "tokens_est": 9240, "ok": true}
+{"ts": "2026-12-10T23:17:07.049780+00:00", "provider": "gemini", "model": "gemini-3.5-flash-lite", "task": "general", "latency_ms": 6127.9, "tokens_est": 9225, "ok": true}
