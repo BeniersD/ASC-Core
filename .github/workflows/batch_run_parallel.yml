@@ -14,7 +14,7 @@ on:
       max_parallel:
         description: 'Max parallelle jobs (1-10)'
         required: true
-        default: '5'
+        default: '10'
 
 permissions:
   contents: write
