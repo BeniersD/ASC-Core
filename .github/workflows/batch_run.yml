@@ -1,0 +1,74 @@
+name: Batch Run - Alle specs door de kernel
+
+on:
+  workflow_dispatch:
+    inputs:
+      only_specs:
+        description: 'Comma-separated (leeg = alle)'
+        required: false
+        default: ''
+      max_iteraties:
+        description: 'Max iteraties per spec'
+        required: true
+        default: '2'
+
+permissions:
+  contents: write
+
+jobs:
+  batch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Installeer dependencies
+        run: pip install --quiet groq google-genai anthropic openrouter z3-solver bandit ruff mypy
+
+      - name: Run batch
+        env:
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          MISTRAL_API_KEY: ${{ secrets.MISTRAL_API_KEY }}
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          PYTHONUNBUFFERED: '1'
+        run: |
+          ONLY="${{ inputs.only_specs }}"
+          MAX_IT="${{ inputs.max_iteraties }}"
+          ARGS="--max-iter=$MAX_IT"
+          if [ -n "$ONLY" ]; then
+            ARGS="$ARGS --only=$ONLY"
+          fi
+          python -m factory.network.batch_runner $ARGS
+
+      - name: Commit batch resultaat
+        if: always()
+        run: |
+          git config user.name "ASC-Core Batch Runner"
+          git config user.email "batch@asc-core.local"
+          git add metrics/ provenance/archive/ specs/ 2>/dev/null || true
+          if [ -n "$(git status --porcelain)" ]; then
+            git commit -m "Batch run resultaat [skip ci]"
+            git push origin main || true
+          fi
+
+      - name: Samenvatting
+        if: always()
+        run: |
+          LATEST=$(ls -t metrics/batch_*.json 2>/dev/null | head -1)
+          if [ -n "$LATEST" ]; then
+            echo "## Batch Resultaat" >> $GITHUB_STEP_SUMMARY
+            echo "" >> $GITHUB_STEP_SUMMARY
+            echo '```json' >> $GITHUB_STEP_SUMMARY
+            head -20 "$LATEST" >> $GITHUB_STEP_SUMMARY
+            echo '```' >> $GITHUB_STEP_SUMMARY
+          fi
