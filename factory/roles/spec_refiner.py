@@ -4,7 +4,6 @@ ASC-Core — Spec Refiner Role (Regel 1, 9)
 from __future__ import annotations
 
 import json
-import re
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
@@ -19,7 +18,7 @@ from factory.sandbox_executor import run_in_sandbox
 class SpecRefinerRole(Role):
     name = "spec_refiner"
     tier = 2
-    description = "Verbetert assertions in een spec op basis van chaos-feedback"
+    description = "Verbetert assertions op basis van chaos-feedback"
 
     def can_handle(self, task: dict) -> bool:
         return (
@@ -50,6 +49,10 @@ class SpecRefinerRole(Role):
             )
 
         new_assertions = self._parse_assertions(response)
+        print(f"[SpecRefiner] Voorgestelde assertions ({len(new_assertions)}):")
+        for a in new_assertions:
+            print(f"  {a}")
+
         if not new_assertions:
             return RoleResult(
                 status=RoleStatus.ESCALATE,
@@ -80,12 +83,14 @@ class SpecRefinerRole(Role):
         if new_score <= old_score:
             return RoleResult(
                 status=RoleStatus.FAILED,
-                output={"old_score": old_score, "new_score": new_score},
+                output={"old_score": old_score, "new_score": new_score,
+                        "old_killed": f"{old_killed}/{old_total}",
+                        "new_killed": f"{new_killed}/{new_total}"},
                 feedback=[Feedback(
                     gate_id="spec_refiner",
                     reason=f"geen verbetering: {old_score}% -> {new_score}%",
-                    detail=f"old: {old_killed}/{old_total}, new: {new_killed}/{new_total}",
-                    suggestion="Voeg assertions toe die specifiek de overlevende mutanten doden.",
+                    detail=f"old {old_killed}/{old_total}, new {new_killed}/{new_total}",
+                    suggestion="Voeg assertions toe die specifiek de survivor-hints dekken.",
                 )],
             )
 
@@ -106,34 +111,47 @@ class SpecRefinerRole(Role):
         )
 
     def _build_prompt(self, spec, feedback, existing_code, old_assertions) -> str:
-        surviving = [fb.get("detail", "") for fb in feedback if fb.get("gate") == "G9"]
-        return f"""Je bent een Senior Test Engineer. Een module faalt op mutation testing (G9).
+        survivors = []
+        for fb in feedback:
+            if fb.get("gate") == "G9":
+                detail = fb.get("detail", "")
+                if "Overlevenden:" in detail:
+                    hints_str = detail.split("Overlevenden:", 1)[1].strip()
+                    survivors = [h.strip() for h in hints_str.split(";") if h.strip()]
+                elif detail:
+                    survivors = [detail]
 
-Specificatie: {json.dumps(spec, indent=2, ensure_ascii=False)}
+        survivors_block = ""
+        if survivors:
+            survivors_block = "OVERLEVENDE MUTANTEN:\n"
+            for j, s in enumerate(survivors, 1):
+                survivors_block += f"  {j}. {s}\n"
 
-Huidige assertions:
-{chr(10).join('- ' + a for a in old_assertions)}
-
-Bestaande GOEDGEKEURDE code:
-{existing_code}
-
-Chaos-feedback:
-{chr(10).join('- ' + m for m in surviving) or '- onbekend'}
-
-Genereer 3 tot 6 NIEUWE assertions die:
-1. Specifiek de overlevende mutanten doden
-2. Randgevallen testen (nul, negatief, gelijkheid)
-3. GEGARANDEERD SLAGEN op de bestaande code
-4. Beginnen met 'assert '
-
-Geef UITSLUITEND geldige JSON:
-{{"assertions": ["assert bereken_btw(0) == 0.0"]}}
-"""
+        return (
+            "Je bent een Senior Test Engineer. Een module faalt op mutation testing.\n\n"
+            f"Specificatie: {json.dumps(spec, indent=2, ensure_ascii=False)}\n\n"
+            "Huidige assertions:\n"
+            + "\n".join("- " + a for a in old_assertions)
+            + "\n\nBestaande GOEDGEKEURDE code:\n"
+            + existing_code
+            + "\n\n" + survivors_block
+            + "\nGenereer 2 tot 4 NIEUWE assertions die:\n"
+            "1. Specifiek de OVERLEVENDE mutanten doden\n"
+            "2. GEGARANDEERD SLAGEN op de bestaande code\n"
+            "3. Beginnen met 'assert '\n\n"
+            "Geef UITSLUITEND geldige JSON:\n"
+            '{"assertions": ["assert bereken_btw(0) == 0.0"]}\n'
+        )
 
     def _parse_assertions(self, raw: str) -> list[str]:
-        raw = re.sub(r"^```(?:json)?\s*|\s*```$", "", raw.strip(), flags=re.MULTILINE)
+        lines = raw.strip().splitlines()
+        while lines and lines[0].strip().startswith("`"):
+            lines.pop(0)
+        while lines and lines[-1].strip().startswith("`"):
+            lines.pop()
+        cleaned = "\n".join(lines).strip()
         try:
-            data = json.loads(raw, strict=False)
+            data = json.loads(cleaned, strict=False)
             if isinstance(data, dict) and isinstance(data.get("assertions"), list):
                 return [str(a).strip() for a in data["assertions"] if isinstance(a, str) and a.strip()]
             if isinstance(data, list):
@@ -154,7 +172,6 @@ def _cli():
 
     spec_path = sys.argv[1]
     dry = "--dry" in sys.argv
-
     spec = validate_file(spec_path)
     code_path = f"src/{spec.function_name}.py"
     if not Path(code_path).exists():
@@ -176,17 +193,13 @@ def _cli():
         sys.exit(1)
 
     chaos = ChaosQARole().execute({"spec": spec_dict, "code": code})
+    print(f"Chaos: {chaos.output['mutation_score_pct']}% ({chaos.output['mutants_killed']}/{chaos.output['mutants_total']})")
     if chaos.ok:
-        print(f"Chaos slaagt al ({chaos.output['mutation_score_pct']}%)")
+        print("Chaos slaagt al")
         sys.exit(0)
 
-    print(f"Chaos faalt: {chaos.output['mutation_score_pct']}% "
-          f"({chaos.output['mutants_killed']}/{chaos.output['mutants_total']})")
-
-    fb_dicts = [{"gate": f.gate_id, "reason": f.reason, "detail": f.detail} for f in chaos.feedback]
-    result = SpecRefinerRole().execute({
-        "spec": spec_dict, "feedback": fb_dicts, "existing_code": code,
-    })
+    fb = [{"gate": f.gate_id, "reason": f.reason, "detail": f.detail} for f in chaos.feedback]
+    result = SpecRefinerRole().execute({"spec": spec_dict, "feedback": fb, "existing_code": code})
 
     if not result.ok:
         print(f"X Refine faalde: {[f.reason for f in result.feedback]}")
@@ -194,25 +207,16 @@ def _cli():
 
     out = result.output
     print(f"\nOK Refined: {out['old_score']}% -> {out['new_score']}%")
-    print(f"  Mutanten: {out['old_killed']} -> {out['new_killed']}")
     print(f"  Nieuwe assertions: {out['assertions_added']}")
     print(f"  Model: {out['refiner_model']}")
 
-    if dry:
-        print("\n[DRY RUN] Nieuwe assertions:")
-        for a in out["spec"]["verification_assertions"]:
-            print(f"  {a}")
-        return
-
-    archive_dir = "specs/archive"
-    Path(archive_dir).mkdir(exist_ok=True)
-    ts = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
-    backup = Path(archive_dir) / f"{spec.task_id}_{ts}_pre_refine.json"
-    backup.write_text(Path(spec_path).read_text())
-
-    Path(spec_path).write_text(json.dumps(out["spec"], indent=2, ensure_ascii=False))
-    print(f"\n  Origineel gearchiveerd: {backup}")
-    print(f"  Nieuwe spec geschreven: {spec_path}")
+    if not dry:
+        Path("specs/archive").mkdir(exist_ok=True)
+        ts = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+        backup = Path("specs/archive") / f"{spec.task_id}_{ts}_pre_refine.json"
+        backup.write_text(Path(spec_path).read_text())
+        Path(spec_path).write_text(json.dumps(out["spec"], indent=2, ensure_ascii=False))
+        print(f"  Backup: {backup}")
 
 
 if __name__ == "__main__":
