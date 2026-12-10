@@ -1,0 +1,11 @@
+{
+  "spec_path": "specs/issue_83.json",
+  "task_id": "issue_83",
+  "g0_ok": true,
+  "g0_error": null,
+  "loop": {
+    "status": "skipped_no_code",
+    "expected": "src/bereken_eco_loon.py"
+  },
+  "timestamp": "2026-12-07T22:08:19.080861+00:00"
+}

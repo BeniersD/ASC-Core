@@ -1,0 +1,27 @@
+{
+  "spec_path": "/tmp/dryrun_5m4i0i16/spec.json",
+  "task_id": "task_9999",
+  "g0_ok": true,
+  "g0_error": null,
+  "loop": {
+    "spec_hash": "51758e0fb378d552fec032f0f43f8247e56f3c5b3d5e5558819806968a8c06c9",
+    "final_code_hash": "eb79b55b47779a30ba86f23e315bed8b7abe7f56c9c8d1081dbc3e44c3e6c5b4",
+    "status": "ok",
+    "total_iterations": 1,
+    "iterations": [
+      {
+        "iteration": 1,
+        "engineer_model": "mock/passthrough",
+        "code_hash": "eb79b55b47779a30ba86f23e315bed8b7abe7f56c9c8d1081dbc3e44c3e6c5b4",
+        "verifier_status": "passed",
+        "verifier_feedback": [],
+        "reviewer_status": "passed",
+        "reviewer_feedback": [],
+        "feedback_to_next": []
+      }
+    ],
+    "duration_ms": 451.886,
+    "timestamp": "2026-12-07T22:10:36.663765+00:00"
+  },
+  "timestamp": "2026-12-07T22:10:36.663803+00:00"
+}

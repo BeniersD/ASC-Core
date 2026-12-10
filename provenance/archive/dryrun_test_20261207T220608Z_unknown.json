@@ -1,0 +1,10 @@
+{
+  "spec_path": "/tmp/dryrun_52neduas/spec.json",
+  "task_id": "dryrun_test",
+  "g0_ok": false,
+  "g0_error": "G0 [task_id]: 'dryrun_test' matcht niet ^(issue|task)_\\d+$",
+  "loop": {
+    "status": "skipped_g0_failed"
+  },
+  "timestamp": "2026-12-07T22:06:08.011389+00:00"
+}

@@ -1,0 +1,10 @@
+{
+  "spec_path": "specs/issue_13.json",
+  "task_id": "issue_13",
+  "g0_ok": false,
+  "g0_error": "G0 [verification_assertions[3]]: moet beginnen met 'assert ': 'try:\n    bereken_vakantiegeld(-1000.0, T'",
+  "loop": {
+    "status": "skipped_g0_failed"
+  },
+  "timestamp": "2026-12-07T22:08:14.494266+00:00"
+}

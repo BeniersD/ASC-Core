@@ -1,0 +1,10 @@
+{
+  "spec_path": "specs/issue_61.json",
+  "task_id": "issue_61",
+  "g0_ok": false,
+  "g0_error": "G0 [verification_assertions[2]]: moet beginnen met 'assert ': 'try:\n    verify_schedule_with_z3([(float'",
+  "loop": {
+    "status": "skipped_g0_failed"
+  },
+  "timestamp": "2026-12-07T22:10:42.591930+00:00"
+}

@@ -1,0 +1,51 @@
+{
+  "spec_path": "specs/issue_42.json",
+  "task_id": "issue_42",
+  "g0_ok": true,
+  "g0_error": null,
+  "loop": {
+    "spec_hash": "89d9f4d60499f6897780fa79cf406e2e27f8447f7678254623199e441e561a45",
+    "final_code_hash": "c4b5f04c5721cf4a3ceaa664796d70fb0be0ccd43a25a8f727aed2a965d95d3c",
+    "status": "escalate",
+    "total_iterations": 2,
+    "iterations": [
+      {
+        "iteration": 1,
+        "engineer_model": "mock/passthrough",
+        "code_hash": "c4b5f04c5721cf4a3ceaa664796d70fb0be0ccd43a25a8f727aed2a965d95d3c",
+        "verifier_status": "passed",
+        "verifier_feedback": [],
+        "reviewer_status": null,
+        "reviewer_feedback": [],
+        "feedback_to_next": [
+          {
+            "gate": "G9",
+            "reason": "mutation score 60.0% < 70.0% (tier S2)",
+            "detail": "3/5 mutanten gedood",
+            "suggestion": "Voeg assertions toe voor randgevallen: gelijkheid, negatieve waarden, nul, type-verwisselingen."
+          }
+        ]
+      },
+      {
+        "iteration": 2,
+        "engineer_model": "(faalde)",
+        "code_hash": "",
+        "verifier_status": "skipped",
+        "verifier_feedback": [],
+        "reviewer_status": null,
+        "reviewer_feedback": [],
+        "feedback_to_next": [
+          {
+            "gate": "engineer",
+            "reason": "dry-run: geen verbetering mogelijk",
+            "detail": "passthrough levert altijd dezelfde code",
+            "suggestion": ""
+          }
+        ]
+      }
+    ],
+    "duration_ms": 405.709,
+    "timestamp": "2026-12-07T22:10:41.175089+00:00"
+  },
+  "timestamp": "2026-12-07T22:10:41.175113+00:00"
+}

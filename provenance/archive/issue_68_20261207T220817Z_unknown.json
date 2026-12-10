@@ -1,0 +1,10 @@
+{
+  "spec_path": "specs/issue_68.json",
+  "task_id": "issue_68",
+  "g0_ok": false,
+  "g0_error": "G0 [verification_assertions[2]]: moet beginnen met 'assert ': 'try:\n    bereken_optimale_arbitrage([0.1'",
+  "loop": {
+    "status": "skipped_g0_failed"
+  },
+  "timestamp": "2026-12-07T22:08:17.859275+00:00"
+}

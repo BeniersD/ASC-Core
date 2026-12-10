@@ -1,0 +1,10 @@
+{
+  "spec_path": "specs/issue_69.json",
+  "task_id": "issue_69",
+  "g0_ok": false,
+  "g0_error": "G0 [verification_assertions[5]]: moet beginnen met 'assert ': 'try:\n    enforce_peak_constraints([1.0],'",
+  "loop": {
+    "status": "skipped_g0_failed"
+  },
+  "timestamp": "2026-12-07T22:10:42.592465+00:00"
+}

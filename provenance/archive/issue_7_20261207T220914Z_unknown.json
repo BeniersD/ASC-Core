@@ -1,0 +1,58 @@
+{
+  "spec_path": "specs/issue_7.json",
+  "task_id": "issue_7",
+  "g0_ok": true,
+  "g0_error": null,
+  "loop": {
+    "spec_hash": "c74ee92d649a04d118e912988cfa75ef3b3dba2f54cb51a8cd630be7c5315c78",
+    "final_code_hash": "432457170f43bc5a1b78909e2d5497e2f3c293bcb3503bbca3ce9af9e5c998ca",
+    "status": "escalate",
+    "total_iterations": 2,
+    "iterations": [
+      {
+        "iteration": 1,
+        "engineer_model": "mock/passthrough",
+        "code_hash": "432457170f43bc5a1b78909e2d5497e2f3c293bcb3503bbca3ce9af9e5c998ca",
+        "verifier_status": "failed",
+        "verifier_feedback": [
+          {
+            "gate": "G2",
+            "reason": "sandbox-fout",
+            "detail": "import: verboden of ontbrekende import",
+            "suggestion": "Code moet draaien in isolatie zonder fouten."
+          }
+        ],
+        "reviewer_status": null,
+        "reviewer_feedback": [],
+        "feedback_to_next": [
+          {
+            "gate": "G2",
+            "reason": "sandbox-fout",
+            "detail": "import: verboden of ontbrekende import",
+            "suggestion": "Code moet draaien in isolatie zonder fouten."
+          }
+        ]
+      },
+      {
+        "iteration": 2,
+        "engineer_model": "(faalde)",
+        "code_hash": "",
+        "verifier_status": "skipped",
+        "verifier_feedback": [],
+        "reviewer_status": null,
+        "reviewer_feedback": [],
+        "feedback_to_next": [
+          {
+            "gate": "engineer",
+            "reason": "dry-run: geen verbetering mogelijk",
+            "detail": "passthrough levert altijd dezelfde code",
+            "suggestion": ""
+          }
+        ]
+      }
+    ],
+    "duration_ms": 373.744,
+    "timestamp": "2026-12-07T22:09:14.955592+00:00"
+  },
+  "timestamp": "2026-12-07T22:09:14.955621+00:00"
+}

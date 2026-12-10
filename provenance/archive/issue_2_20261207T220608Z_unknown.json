@@ -1,0 +1,10 @@
+{
+  "spec_path": "specs/issue_2.json",
+  "task_id": "issue_2",
+  "g0_ok": false,
+  "g0_error": "G0 [criticality_tier]: verplicht veld ontbreekt",
+  "loop": {
+    "status": "skipped_g0_failed"
+  },
+  "timestamp": "2026-12-07T22:06:08.159950+00:00"
+}

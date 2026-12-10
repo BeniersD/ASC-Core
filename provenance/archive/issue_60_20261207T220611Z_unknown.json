@@ -1,0 +1,58 @@
+{
+  "spec_path": "specs/issue_60.json",
+  "task_id": "issue_60",
+  "g0_ok": true,
+  "g0_error": null,
+  "loop": {
+    "spec_hash": "5b256346e708e3bc17a6260a6c80fcf3a8db6dd6c128876f3ed9642429bdac1f",
+    "final_code_hash": "b6c35f492fbce167e52df334392f8740a55e70355a6ec16efc8d726ca9b6932c",
+    "status": "escalate",
+    "total_iterations": 2,
+    "iterations": [
+      {
+        "iteration": 1,
+        "engineer_model": "mock/passthrough",
+        "code_hash": "b6c35f492fbce167e52df334392f8740a55e70355a6ec16efc8d726ca9b6932c",
+        "verifier_status": "failed",
+        "verifier_feedback": [
+          {
+            "gate": "G3",
+            "reason": "bandit vond issue",
+            "detail": "Run started:2026-12-07 22:06:11.116096+00:00\n\nTest results:\n>> Issue: [B101:assert_used] Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.\n   Severity: Low   Confidence: High\n   CWE: CWE-703 (https://cwe.mitre.org/data/definitions/703.html)\n   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b101_assert_used.html\n   Location: /tmp/tmpa80mj032.py:35:4\n34\t    # Controleer gelijke lengte\n35\t    assert len(schedule) == len(solar_forecast) == le",
+            "suggestion": "Verwijder onveilige constructies (eval, exec, shell=True)."
+          }
+        ],
+        "reviewer_status": null,
+        "reviewer_feedback": [],
+        "feedback_to_next": [
+          {
+            "gate": "G3",
+            "reason": "bandit vond issue",
+            "detail": "Run started:2026-12-07 22:06:11.116096+00:00\n\nTest results:\n>> Issue: [B101:assert_used] Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.\n   Severity: Low   Confidence: High\n   CWE: CWE-703 (https://cwe.mitre.org/data/definitions/703.html)\n   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b101_assert_used.html\n   Location: /tmp/tmpa80mj032.py:35:4\n34\t    # Controleer gelijke lengte\n35\t    assert len(schedule) == len(solar_forecast) == le",
+            "suggestion": "Verwijder onveilige constructies (eval, exec, shell=True)."
+          }
+        ]
+      },
+      {
+        "iteration": 2,
+        "engineer_model": "(faalde)",
+        "code_hash": "",
+        "verifier_status": "skipped",
+        "verifier_feedback": [],
+        "reviewer_status": null,
+        "reviewer_feedback": [],
+        "feedback_to_next": [
+          {
+            "gate": "engineer",
+            "reason": "dry-run: geen verbetering mogelijk",
+            "detail": "passthrough levert altijd dezelfde code",
+            "suggestion": ""
+          }
+        ]
+      }
+    ],
+    "duration_ms": 165.579,
+    "timestamp": "2026-12-07T22:06:11.140543+00:00"
+  },
+  "timestamp": "2026-12-07T22:06:11.140559+00:00"
+}

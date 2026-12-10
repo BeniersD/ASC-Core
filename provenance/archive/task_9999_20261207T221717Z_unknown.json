@@ -1,0 +1,11 @@
+{
+  "spec_path": "/tmp/dryrun_d3lj6d05/spec.json",
+  "task_id": "task_9999",
+  "g0_ok": true,
+  "g0_error": null,
+  "loop": {
+    "status": "skipped_no_code",
+    "expected": "src/dryrun_add.py"
+  },
+  "timestamp": "2026-12-07T22:17:17.617067+00:00"
+}

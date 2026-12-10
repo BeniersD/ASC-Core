@@ -1,0 +1,10 @@
+{
+  "spec_path": "specs/issue_73.json",
+  "task_id": "issue_73",
+  "g0_ok": false,
+  "g0_error": "G0 [verification_assertions]: min 4 items nodig, kreeg 3",
+  "loop": {
+    "status": "skipped_g0_failed"
+  },
+  "timestamp": "2026-12-07T22:08:18.309972+00:00"
+}

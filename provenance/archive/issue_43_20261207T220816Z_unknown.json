@@ -1,0 +1,27 @@
+{
+  "spec_path": "specs/issue_43.json",
+  "task_id": "issue_43",
+  "g0_ok": true,
+  "g0_error": null,
+  "loop": {
+    "spec_hash": "481701e87d4ceace0c00ce31c432283a7bd0e7c4b60450c2f95bf8bd11b32426",
+    "final_code_hash": "8727c39a400222a864c38d8487de45117cbae03861c599b50b54d459c2b7ff10",
+    "status": "ok",
+    "total_iterations": 1,
+    "iterations": [
+      {
+        "iteration": 1,
+        "engineer_model": "mock/passthrough",
+        "code_hash": "8727c39a400222a864c38d8487de45117cbae03861c599b50b54d459c2b7ff10",
+        "verifier_status": "passed",
+        "verifier_feedback": [],
+        "reviewer_status": "passed",
+        "reviewer_feedback": [],
+        "feedback_to_next": []
+      }
+    ],
+    "duration_ms": 375.013,
+    "timestamp": "2026-12-07T22:08:16.878747+00:00"
+  },
+  "timestamp": "2026-12-07T22:08:16.878775+00:00"
+}
