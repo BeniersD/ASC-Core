@@ -74,8 +74,6 @@ def _run_one(spec_path: str, max_it: int) -> BatchResult:
                 last_fb = f"[{gate}] {fb.get('reason', '')[:100]}"
 
     # Schrijf audit naar provenance/archive/ (Regel 3)
-    import os
-    from datetime import datetime, timezone
     os.makedirs("provenance/archive", exist_ok=True)
     ts = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
     audit_path = Path(f"provenance/archive/{task_id}_{ts}_batch.json")
