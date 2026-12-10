@@ -1,0 +1,7 @@
+{"ts": "2026-12-10T22:14:01.300691+00:00", "provider": "groq", "model": "llama-3.3-70b-versatile", "task": "general", "latency_ms": 100.2, "tokens_est": 0, "ok": false, "error": "HTTP Error 403: Forbidden"}
+{"ts": "2026-12-10T22:14:12.890014+00:00", "provider": "gemini", "model": "gemini-3.5-flash-lite", "task": "general", "latency_ms": 11588.2, "tokens_est": 9181, "ok": true}
+{"ts": "2026-12-10T22:14:13.097290+00:00", "provider": "mistral", "model": "mistral-small-latest", "task": "general", "latency_ms": 199.4, "tokens_est": 0, "ok": false, "error": "HTTP Error 402: Payment Required"}
+{"ts": "2026-12-10T22:14:41.078435+00:00", "provider": "openrouter", "model": "openrouter/free", "task": "general", "latency_ms": 27979.7, "tokens_est": 0, "ok": false, "error": "leeg antwoord"}
+{"ts": "2026-12-10T22:14:41.097929+00:00", "provider": "github", "model": "openai/gpt-4o-mini", "task": "general", "latency_ms": 18.8, "tokens_est": 0, "ok": false, "error": "<urlopen error [Errno -2] Name or service not known>"}
+{"ts": "2026-12-10T22:14:45.248163+00:00", "provider": "gemini", "model": "gemini-3.5-flash-lite", "task": "general", "latency_ms": 4149.0, "tokens_est": 9240, "ok": true}
+{"ts": "2026-12-10T22:14:45.447869+00:00", "provider": "mistral", "model": "mistral-small-latest", "task": "general", "latency_ms": 195.6, "tokens_est": 0, "ok": false, "error": "HTTP Error 402: Payment Required"}

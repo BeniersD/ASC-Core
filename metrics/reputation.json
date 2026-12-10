@@ -1,0 +1,22 @@
+{
+  "groq|general": {
+    "ok": 0,
+    "fail": 1
+  },
+  "gemini|general": {
+    "ok": 2,
+    "fail": 0
+  },
+  "mistral|general": {
+    "ok": 0,
+    "fail": 2
+  },
+  "openrouter|general": {
+    "ok": 0,
+    "fail": 1
+  },
+  "github|general": {
+    "ok": 0,
+    "fail": 1
+  }
+}
