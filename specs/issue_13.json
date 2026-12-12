@@ -13,11 +13,7 @@
   "verification_assertions": [
     "assert bereken_vakantiegeld(36000.0, True, 30) == 2760.0",
     "assert bereken_vakantiegeld(30000.0, False, 20) == 3322.08",
-    "assert isinstance(bereken_vakantiegeld(25000.0, True, 15), float)",
-    "assert False",
-    "assert True",
-    "assert False",
-    "assert True"
+    "assert isinstance(bereken_vakantiegeld(25000.0, True, 15), float)"
   ],
   "z3_formal_check": {
     "description": "Bewijs dat de berekende vakantiegeldformule voor bedienden strikt positief is bij een positief jaarloon en positief aantal dagen.",

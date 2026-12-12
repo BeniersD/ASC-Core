@@ -11,11 +11,7 @@
   ],
   "verification_assertions": [
     "assert verify_schedule_with_z3([(0.0, 10.0), (1.0, 5.0)], 100.0, 50.0, 0.95, 30.0) in [True, False]",
-    "assert verify_schedule_with_z3([], 100.0, 50.0, 0.95, 30.0) == True",
-    "assert False",
-    "assert True",
-    "assert False",
-    "assert True"
+    "assert verify_schedule_with_z3([], 100.0, 50.0, 0.95, 30.0) == True"
   ],
   "z3_formal_check": {
     "description": "Controleert of het lineaire Z3-model voor energieopslag en vermogenslimieten correct unsatisfiable wordt bij strijdigheid of satisfiable bij een geldig schema.",
