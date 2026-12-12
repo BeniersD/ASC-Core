@@ -29,6 +29,20 @@ def generate_assertions(code: str, fn_name: str, n: int = 5, max_probes: int = 2
     if not params:
         params = list(sig.parameters.values())
 
+    # Parameter-name hints (domein-kennis, geen AI)
+    PARAM_HINTS = {
+        "iban": ["BE68539007547034", "BE71096123456769", "INVALID", ""],
+        "rrn": ["85073003328", "90010112345", "00000000000", "12345678901"],
+        "ean": ["540123456789012345", "540000000000000000", "INVALID"],
+        "schedule": [[(0.0, 10.0), (1.0, 5.0)], [], [(1.0, 2.0)]],
+        "net_load_profile": [[1.0, 2.0, 3.0], [], [0.0] * 24, [1.0] * 24],
+        "solar_forecast": [[0.0, 1.0, 2.0], [], [0.0] * 24],
+        "prices": [[0.1, 0.2, 0.3], [], [0.5] * 24],
+        "pv": [[0.0, 1.0, 0.5], [], [0.0] * 24],
+        "load": [[1.0, 2.0, 1.5], [], [1.0] * 24],
+        "kwartierpieken": [[1.0, 2.0, 3.0], [], [2.5] * 12],
+    }
+
     # Type-aware kandidaten (Regel: geen onzinnige inputs)
     TYPE_CANDIDATES = {
         "float": [0.0, 1.0, 10.0, 100.0, 1000.0, 0.5, 21.0],
@@ -42,17 +56,23 @@ def generate_assertions(code: str, fn_name: str, n: int = 5, max_probes: int = 2
         "Dict[str, float]": [{}, {"a": 1.0}],
     }
 
-    def _candidates_for_annotation(annotation) -> list:
-        """Geef passende kandidaten voor een type-annotatie."""
+    def _candidates_for_param(param) -> list:
+        """Geef kandidaten op basis van parameter-naam EN type-annotatie."""
+        # 1. Parameter-naam hint (domein-kennis, geen AI)
+        name_lower = param.name.lower()
+        for hint_key, values in PARAM_HINTS.items():
+            if hint_key in name_lower:
+                return values
+        # 2. Type-annotatie
+        annotation = param.annotation
         if annotation is inspect.Parameter.empty:
             return [0, 1, 10, 100, 0.0, 1.0, 10.0, 100.0]
         s = str(annotation)
         if s in TYPE_CANDIDATES:
             return TYPE_CANDIDATES[s]
-        # Fallback: alles
         return [0.0, 1.0, 10.0, 100.0]
 
-    params_with_types = [(p, _candidates_for_annotation(p.annotation)) for p in params]
+    params_with_types = [(p, _candidates_for_param(p)) for p in params]
 
     assertions: list[str] = []
     seen: set[str] = set()

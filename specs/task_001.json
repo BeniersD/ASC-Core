@@ -7,5 +7,13 @@
     "Bij b == 0 moet het resultaat exact 0.0 zijn",
     "Voor b != 0 moet het resultaat gelijk zijn aan a / b"
   ],
-  "criticality_tier": "S2"
+  "criticality_tier": "S2",
+  "function_name": "veilige_deling",
+  "verification_assertions": [
+    "assert veilige_deling(10.0, 2.0) == 5.0",
+    "assert veilige_deling(100.0, 4.0) == 25.0",
+    "assert veilige_deling(0.0, 5.0) == 0.0",
+    "assert veilige_deling(10.0, 0.0) == 0.0",
+    "assert veilige_deling(-10.0, 2.0) == -5.0"
+  ]
 }

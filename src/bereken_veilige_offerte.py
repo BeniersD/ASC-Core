@@ -1,6 +1,12 @@
-def bereken_veilige_offerte(iban, inkoopprijs, bruto_verkoopprijs, korting_percentage, aantal_stuks):
-    from src.issue_2 import valideer_iban
-    from src.issue_1 import bereken_btw
+def bereken_veilige_offerte(
+    iban: str,
+    inkoopprijs: float,
+    bruto_verkoopprijs: float,
+    korting_percentage: float,
+    aantal_stuks: int,
+) -> dict:
+    from src.valideer_iban import valideer_iban
+    from src.bereken_btw import bereken_btw
 
     if not valideer_iban(iban):
         return {"status": "REJECTED", "reden": "Ongeldig Belgisch IBAN"}

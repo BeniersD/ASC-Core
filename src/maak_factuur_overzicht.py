@@ -1,5 +1,5 @@
-from src.issue_1 import bereken_btw
-from src.issue_2 import valideer_iban
+from src.bereken_btw import bereken_btw
+from src.valideer_iban import valideer_iban
 
 def maak_factuur_overzicht(iban: str, netto_bedrag: float, btw_percentage: float = 21.0) -> dict:
     if not valideer_iban(iban):
