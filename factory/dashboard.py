@@ -139,33 +139,35 @@ def genereer_dashboard():
 <title>ASC-Core Executive Dashboard</title>
 <script src="https://jsdelivr.net"></script>
 <style>
-  body {{ font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #0f172a; color: #f8fafc; margin: 0; padding: 2rem; }}
+  body {{ font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #f8fafc; color: #0f172a; margin: 0; padding: 2rem; }}
   .container {{ max-width: 1400px; margin: 0 auto; }}
-  h1 {{ color: #38bdf8; margin-bottom: 0.2rem; }}
-  h2.sec {{ color: #e2e8f0; font-size: 1.15rem; margin-top: 2rem; margin-bottom: 0.75rem; border-bottom: 1px solid #334155; padding-bottom: 0.4rem; }}
-  .sub {{ color: #94a3b8; margin-bottom: 1.5rem; }}
+  h1 {{ color: #0369a1; margin-bottom: 0.2rem; }}
+  h2.sec {{ color: #1e293b; font-size: 1.15rem; margin-top: 2rem; margin-bottom: 0.75rem; border-bottom: 1px solid #dbe3ef; padding-bottom: 0.4rem; }}
+  .sub {{ color: #64748b; margin-bottom: 1.5rem; }}
   .stats {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 1rem; margin-bottom: 1.5rem; }}
   .grid-2 {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1rem; margin-bottom: 1.5rem; }}
-  .card {{ background: #1e293b; padding: 1.2rem; border-radius: 0.75rem; border: 1px solid #334155; }}
-  .card h3 {{ margin: 0; font-size: 0.85rem; color: #94a3b8; text-transform: uppercase; }}
-  .card p {{ margin: 0.5rem 0 0; font-size: 1.8rem; font-weight: bold; color: #f8fafc; }}
-  table {{ width: 100%; border-collapse: collapse; background: #1e293b; border-radius: 0.75rem; overflow: hidden; }}
-  th, td {{ padding: 0.85rem 1rem; text-align: left; border-bottom: 1px solid #334155; vertical-align: top; }}
-  th {{ background: #0f172a; color: #94a3b8; font-size: 0.8rem; text-transform: uppercase; }}
+  .card {{ background: #ffffff; padding: 1.2rem; border-radius: 0.75rem; border: 1px solid #dbe3ef; box-shadow: 0 1px 2px rgba(15,23,42,0.04); }}
+  .card h3 {{ margin: 0; font-size: 0.85rem; color: #64748b; text-transform: uppercase; }}
+  .card p {{ margin: 0.5rem 0 0; font-size: 1.8rem; font-weight: bold; color: #0f172a; }}
+  table {{ width: 100%; border-collapse: collapse; background: #ffffff; border-radius: 0.75rem; overflow: hidden; border: 1px solid #dbe3ef; }}
+  th, td {{ padding: 0.85rem 1rem; text-align: left; border-bottom: 1px solid #e2e8f0; vertical-align: top; }}
+  th {{ background: #f1f5f9; color: #475569; font-size: 0.8rem; text-transform: uppercase; }}
   .badge {{ padding: 0.25rem 0.6rem; border-radius: 9999px; font-size: 0.72rem; font-weight: bold; color: #fff; display: inline-block; }}
   .rating-box {{ display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 6px; font-weight: 800; font-size: 0.85rem; color: #fff; }}
-  .tier {{ background: #334155; padding: 0.2rem 0.5rem; border-radius: 0.35rem; font-weight: bold; font-size: 0.8rem; }}
+  .tier {{ background: #e2e8f0; color: #334155; padding: 0.2rem 0.5rem; border-radius: 0.35rem; font-weight: bold; font-size: 0.8rem; }}
   .pill {{ display: inline-block; padding: 0.15rem 0.45rem; border-radius: 4px; font-size: 0.7rem; font-weight: 600; }}
   .pill.ok {{ background: rgba(16,185,129,0.15); color: #34d399; border: 1px solid rgba(16,185,129,0.3); }}
   .pill.fail {{ background: rgba(239,68,68,0.15); color: #f87171; border: 1px solid rgba(239,68,68,0.3); }}
   .pill.perf {{ background: rgba(56,189,248,0.15); color: #38bdf8; border: 1px solid rgba(56,189,248,0.3); }}
   .pill.chaos {{ background: rgba(168,85,247,0.15); color: #c084fc; border: 1px solid rgba(168,85,247,0.3); }}
   .run-btn {{ background: #2563eb; color: #fff; border: none; padding: 0.35rem 0.75rem; border-radius: 0.4rem; font-size: 0.8rem; font-weight: 600; cursor: pointer; }}
-  code {{ background: #0f172a; padding: 0.15rem 0.4rem; border-radius: 0.25rem; font-size: 0.82rem; color: #38bdf8; }}
-  .modal {{ display: none; position: fixed; inset: 0; background: rgba(2,6,23,0.85); z-index: 50; align-items: center; justify-content: center; padding: 1rem; }}
-  .modal-box {{ background: #1e293b; border: 1px solid #475569; border-radius: 0.75rem; max-width: 720px; width: 100%; padding: 1.5rem; }}
-  textarea, input {{ width: 100%; box-sizing: border-box; background: #0f172a; color: #e2e8f0; border: 1px solid #334155; border-radius: 0.4rem; padding: 0.6rem; font-family: monospace; margin-top: 0.4rem; }}
-  .out-box {{ background: #020617; border: 1px solid #334155; border-radius: 0.4rem; padding: 0.8rem; margin-top: 0.8rem; font-family: monospace; color: #34d399; white-space: pre-wrap; }}
+  code {{ background: #f1f5f9; padding: 0.15rem 0.4rem; border-radius: 0.25rem; font-size: 0.82rem; color: #0369a1; }}
+  .modal {{ display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.45); z-index: 50; align-items: center; justify-content: center; padding: 1rem; }}
+  .modal-box {{ background: #ffffff; border: 1px solid #dbe3ef; border-radius: 0.75rem; max-width: 720px; width: 100%; padding: 1.5rem; color: #0f172a; }}
+  textarea, input {{ width: 100%; box-sizing: border-box; background: #ffffff; color: #0f172a; border: 1px solid #cbd5e1; border-radius: 0.4rem; padding: 0.6rem; font-family: monospace; margin-top: 0.4rem; }}
+  .out-box {{ background: #f8fafc; border: 1px solid #dbe3ef; border-radius: 0.4rem; padding: 0.8rem; margin-top: 0.8rem; font-family: monospace; color: #15803d; white-space: pre-wrap; }}
+  [style*="color:#94a3b8"] {{ color: #64748b !important; }}
+  [style*="color:#cbd5e1"] {{ color: #475569 !important; }}
 </style>
 </head>
 <body>
