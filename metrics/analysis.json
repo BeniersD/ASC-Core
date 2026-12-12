@@ -1,0 +1,74 @@
+{
+  "ts": "2026-12-12T10:55:23.999048+00:00",
+  "batch_file": "metrics/batch_20261212T105048Z.json",
+  "summary": {
+    "total": 28,
+    "ok": 28,
+    "escalate": 0,
+    "g0_failed": 0,
+    "no_code": 0,
+    "crashed": 0,
+    "success_rate": 1.0
+  },
+  "gate_failures": {},
+  "providers": {
+    "groq": {
+      "ok": 0,
+      "fail": 3,
+      "total": 3,
+      "rate": 0.0
+    },
+    "gemini": {
+      "ok": 72,
+      "fail": 4,
+      "total": 76,
+      "rate": 0.95
+    },
+    "mistral": {
+      "ok": 0,
+      "fail": 4,
+      "total": 4,
+      "rate": 0.0
+    },
+    "openrouter": {
+      "ok": 26,
+      "fail": 4,
+      "total": 30,
+      "rate": 0.87
+    },
+    "github": {
+      "ok": 0,
+      "fail": 2,
+      "total": 2,
+      "rate": 0.0
+    },
+    "huggingface": {
+      "ok": 0,
+      "fail": 1,
+      "total": 1,
+      "rate": 0.0
+    },
+    "claude": {
+      "ok": 0,
+      "fail": 1,
+      "total": 1,
+      "rate": 0.0
+    }
+  },
+  "patterns": [
+    {
+      "type": "provider_groq_failing",
+      "rate": 0.0,
+      "recommendation": "Provider groq faalt vaak; overweeg exclude"
+    },
+    {
+      "type": "provider_mistral_failing",
+      "rate": 0.0,
+      "recommendation": "Provider mistral faalt vaak; overweeg exclude"
+    }
+  ],
+  "recommendations": [
+    "Provider groq faalt vaak; overweeg exclude",
+    "Provider mistral faalt vaak; overweeg exclude"
+  ]
+}

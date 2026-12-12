@@ -1,0 +1,1 @@
+{"ts": "2026-12-12T10:55:17.688097+00:00", "actor": "test", "action": "verify", "target": "smoke_test", "outcome": "ok", "duration_ms": 42.0, "details": {"detail": "test entry"}, "hash": "16beb780eebe6f09ef7bcf9d985528e8d42147ec34774523fe0d5d99f54d5dfa"}

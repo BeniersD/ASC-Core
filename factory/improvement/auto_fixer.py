@@ -1,15 +1,14 @@
 """
 ASC-Core — Auto Fixer (P6: zelfcorrectie)
 
-Na elke batch: detecteert failures, classificeert, past juiste fix toe.
-Geen menselijke tussenkomst voor bekende fouttypes.
+Detecteert + fixt G0-failures automatisch.
+Uitgebreid met: placeholder-strip, assertion-generator, criticality-tier.
 """
 from __future__ import annotations
 
 import glob
 import json
 import os
-import subprocess
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -17,9 +16,7 @@ from factory.network.assertion_generator import generate_for_spec
 from factory.spec_schema import SpecValidationError, validate_file
 
 
-def _classify_failure(task_id: str) -> str:
-    """Bepaal de faalcategorie voor een spec."""
-    spec_path = f"specs/{task_id}.json"
+def _classify(spec_path: str) -> str:
     if not os.path.exists(spec_path):
         return "no_spec"
     try:
@@ -29,7 +26,7 @@ def _classify_failure(task_id: str) -> str:
         if "placeholder" in err:
             return "g0_placeholder"
         if "verification_assertions" in err:
-            return "g0_too_few_assertions"
+            return "g0_too_few"
         if "criticality_tier" in err:
             return "g0_missing_tier"
         if "function_name" in err:
@@ -38,11 +35,18 @@ def _classify_failure(task_id: str) -> str:
     code_path = f"src/{spec.function_name}.py"
     if not os.path.exists(code_path):
         return "no_code"
-    return "code_fails_gates"
+    return "code_ok"
+
+
+def _backup(path: str) -> None:
+    archive = Path("specs/archive")
+    archive.mkdir(exist_ok=True)
+    ts = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+    name = Path(path).stem
+    (archive / f"{name}_{ts}_pre_autofix.json").write_text(Path(path).read_text())
 
 
 def _fix_placeholder(spec_path: str) -> bool:
-    """Strip placeholder-assertions, behoud de rest."""
     spec = json.loads(Path(spec_path).read_text())
     placeholders = {"assert True", "assert False", "assert 1", "assert 0"}
     echte = [a for a in spec.get("verification_assertions", []) if a.strip() not in placeholders]
@@ -56,8 +60,7 @@ def _fix_placeholder(spec_path: str) -> bool:
     return True
 
 
-def _fix_too_few_assertions(spec_path: str) -> bool:
-    """Genereer assertions uit bestaande code."""
+def _fix_too_few(spec_path: str) -> bool:
     result = generate_for_spec(spec_path, n=5)
     if result.get("status") != "ok":
         return False
@@ -69,7 +72,6 @@ def _fix_too_few_assertions(spec_path: str) -> bool:
 
 
 def _fix_missing_tier(spec_path: str) -> bool:
-    """Voeg criticality_tier=S2 toe."""
     spec = json.loads(Path(spec_path).read_text())
     if spec.get("criticality_tier") in ("S0", "S1", "S2", "S3"):
         return False
@@ -79,61 +81,49 @@ def _fix_missing_tier(spec_path: str) -> bool:
     return True
 
 
-def _backup(spec_path: str) -> None:
-    archive = Path("specs/archive")
-    archive.mkdir(exist_ok=True)
-    ts = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
-    name = Path(spec_path).stem
-    (archive / f"{name}_{ts}_pre_autofix.json").write_text(Path(spec_path).read_text())
+_FIXERS = {
+    "g0_placeholder": _fix_placeholder,
+    "g0_too_few": _fix_too_few,
+    "g0_missing_tier": _fix_missing_tier,
+}
 
 
 def fix_spec(task_id: str) -> dict:
-    """Detecteer + fix een spec. Retourneert resultaat-dict."""
-    category = _classify_failure(task_id)
     spec_path = f"specs/{task_id}.json"
-
-    fixers = {
-        "g0_placeholder": _fix_placeholder,
-        "g0_too_few_assertions": _fix_too_few_assertions,
-        "g0_missing_tier": _fix_missing_tier,
-    }
-
-    if category in fixers:
-        fixed = fixers[category](spec_path)
-        return {"task_id": task_id, "category": category, "fixed": fixed,
-                "reason": "auto-fix toegepast" if fixed else "auto-fix faalde"}
+    category = _classify(spec_path)
+    if category in _FIXERS:
+        fixed = _FIXERS[category](spec_path)
+        return {"task_id": task_id, "category": category, "fixed": fixed}
     return {"task_id": task_id, "category": category, "fixed": False,
-            "reason": f"geen auto-fix voor categorie {category}"}
+            "reason": f"geen auto-fix voor {category}"}
 
 
 def run_auto_fix(only: list[str] | None = None) -> list[dict]:
-    """Detecteer + fix alle failures in de laatste batch."""
     batch_files = sorted(glob.glob("metrics/batch_*.json"))
     if not batch_files:
         return []
     batch = json.loads(Path(batch_files[-1]).read_text())
-    failures = [r["task_id"] for r in batch["results"]
-                if r["status"] in ("g0_failed", "no_code", "escalate")]
-
+    failures = [r["task_id"] for r in batch["results"] if r["status"] != "ok"]
     if only:
         failures = [t for t in failures if t in only]
 
-    print(f"=== Auto-fix: {len(failures)} failures ===\n")
+    print(f"=== Auto-fix: {len(failures)} failures ===")
     results = []
     for tid in failures:
         r = fix_spec(tid)
         results.append(r)
         status = "FIXED" if r["fixed"] else "SKIP"
-        print(f"{tid:14s} {status:6s} [{r['category']}] {r['reason']}")
+        print(f"  {tid:14s} {status:6s} [{r['category']}] {r.get('reason', '')}")
 
-    fixed_count = sum(1 for r in results if r["fixed"])
-    print(f"\n=== {fixed_count}/{len(results)} automatisch gefixt ===")
+    fixed = sum(1 for r in results if r["fixed"])
+    print(f"\n=== {fixed}/{len(results)} automatisch gefixt ===")
     return results
 
 
 if __name__ == "__main__":
     import sys
     only = None
-    if len(sys.argv) > 1 and sys.argv[1].startswith("--only="):
-        only = sys.argv[1].split("=", 1)[1].split(",")
+    for arg in sys.argv[1:]:
+        if arg.startswith("--only="):
+            only = arg.split("=", 1)[1].split(",")
     run_auto_fix(only=only)
