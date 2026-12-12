@@ -83,9 +83,50 @@ def convergeer(
     chaos: Role | None = None,
     max_iteraties: int = 5,
     prefer_provider: str | None = None,
+    existing_code: str | None = None,
 ) -> LoopResult:
     """Voert de convergentielus uit tot succes of escalatie."""
     start = time.perf_counter()
+
+    # NIEUW: check eerst of bestaande code al OK is
+    if existing_code and existing_code.strip():
+        ver_existing = verifier.execute({"spec": spec, "code": existing_code})
+        if ver_existing.ok:
+            chaos_existing_ok = True
+            if chaos is not None:
+                ch_existing = chaos.execute({"spec": spec, "code": existing_code})
+                chaos_existing_ok = ch_existing.ok
+            if chaos_existing_ok:
+                print(f"[convergeer] Bestaande code is al OK, skip engineer")
+                existing_hash = _sha256(existing_code)
+                spec_hash_skip = _sha256(json.dumps(spec, sort_keys=True, ensure_ascii=False))
+                audit_skip = {
+                    "spec_hash": spec_hash_skip,
+                    "final_code_hash": existing_hash,
+                    "status": "ok",
+                    "total_iterations": 0,
+                    "iterations": [{
+                        "iteration": 0,
+                        "engineer_model": "(reused existing code)",
+                        "code_hash": existing_hash,
+                        "verifier_status": "passed",
+                        "verifier_feedback": [],
+                        "chaos_status": "passed" if chaos is not None else None,
+                        "chaos_feedback": [],
+                        "reviewer_status": "skipped",
+                        "reviewer_feedback": [],
+                        "feedback_to_next": [],
+                    }],
+                    "duration_ms": round((time.perf_counter() - start) * 1000.0, 3),
+                    "timestamp": datetime.now(timezone.utc).isoformat(),
+                }
+                return LoopResult(
+                    status=RoleStatus.OK,
+                    code=existing_code,
+                    iterations=0,
+                    duration_ms=(time.perf_counter() - start) * 1000.0,
+                    audit=audit_skip,
+                )
     spec_hash = _sha256(json.dumps(spec, sort_keys=True, ensure_ascii=False))
 
     feedback: list[Feedback] = []

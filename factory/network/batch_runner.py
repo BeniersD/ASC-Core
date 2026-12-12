@@ -51,6 +51,7 @@ def _run_one(spec_path: str, max_it: int, prefer_provider: str | None = None) ->
         return BatchResult(spec_path, task_id, "no_code",
                            error=f"src/{spec.function_name}.py ontbreekt")
 
+    existing_code = Path(code_path).read_text() if os.path.exists(code_path) else None
     try:
         result = convergeer(
             spec_dict,
@@ -58,6 +59,7 @@ def _run_one(spec_path: str, max_it: int, prefer_provider: str | None = None) ->
             chaos=ChaosQARole(),
             max_iteraties=max_it,
             prefer_provider=prefer_provider,
+            existing_code=existing_code,
         )
     except Exception as e:
         return BatchResult(spec_path, task_id, "crashed", error=str(e)[:300])
