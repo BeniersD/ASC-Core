@@ -45,6 +45,38 @@ security policies and quality standards.
 No autonomous agent may independently modify
 production infrastructure or expose confidential data.
 
+## Compliance & Security
+
+Deze repository is **niet** zomaar een software-project. Het is een autonome organisatie die moet voldoen aan de strengste regelgevende kaders. Drie documenten zijn bindend:
+
+| Document | Wat het regelt |
+|---|---|
+| **`CONSTITUTION.md`** | De 9 regels — wat mag niet |
+| **`PRINCIPLES.md`** | De 8 principes — hoe het moet werken |
+| **`COMPLIANCE.md`** | De checklist — waaraan elke nieuwe module/rol/workflow moet voldoen |
+
+### Regelgevende kaders
+
+| Kader | Status | Document |
+|---|---|---|
+| GDPR (2016/679) | 🟡 Fundering | `DATA_CLASSIFICATION.md` |
+| EU AI Act (2024/1689) | 🟡 Fundering | `AI_ACT_CONFORMITY.md` (gepland) |
+| NIS2 (2022/2555) | 🟡 Fundering | `INCIDENT_RESPONSE.md` (gepland) |
+| CRA (Cyber Resilience Act) | 🔴 Ontbreekt | SBOM (gepland) |
+| ISO/IEC 42001 | 🔴 Ontbreekt | AIMS (gepland) |
+
+### Security
+
+- **`SECURITY.md`** — responsible disclosure, key-rotatie, incident-response
+- **`DATA_CLASSIFICATION.md`** — welke data naar welke LLM-provider mag
+- **CI-gates** — `compliance.yml`, `08_security_audit.yml` (pip-audit hard, gitleaks, audit-verifier)
+
+### Belangrijk voor nieuwe bijdragers
+
+Lees **`COMPLIANCE.md`** voordat je een nieuwe module, rol of workflow bouwt. De CI blokkeert PR's die niet voldoen.
+
+---
+
 ## Project Status
 
 Phase 1: Foundation and Cloud Architecture.
