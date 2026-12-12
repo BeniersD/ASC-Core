@@ -107,3 +107,5 @@
 {"ts": "2026-12-12T10:29:52.031647+00:00", "provider": "huggingface", "model": "meta-llama/Llama-3.3-70B-Instruct", "task": "general", "latency_ms": 35.1, "tokens_est": 0, "ok": false, "error": "<urlopen error [Errno -5] No address associated with hostname>"}
 {"ts": "2026-12-12T10:29:52.956596+00:00", "provider": "claude", "model": "claude-sonnet-4-6", "task": "general", "latency_ms": 924.1, "tokens_est": 0, "ok": false, "error": "401 Invalid bearer token (request_id: req_011Chwg9vwzCPya36TNqBg7D, path: /v1/messages, type: authentication_error)"}
 {"ts": "2026-12-12T10:29:53.142813+00:00", "provider": "mistral", "model": "mistral-small-latest", "task": "general", "latency_ms": 185.7, "tokens_est": 0, "ok": false, "error": "HTTP Error 402: Payment Required"}
+{"ts": "2026-12-12T10:33:00.225439+00:00", "provider": "gemini", "model": "gemini-3.5-flash-lite", "task": "general", "latency_ms": 6395.0, "tokens_est": 9253, "ok": true}
+{"ts": "2026-12-12T10:33:04.457278+00:00", "provider": "gemini", "model": "gemini-3.5-flash-lite", "task": "general", "latency_ms": 4225.0, "tokens_est": 9284, "ok": true}

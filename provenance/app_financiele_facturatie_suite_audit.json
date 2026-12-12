@@ -1,12 +1,14 @@
 {
-  "timestamp": "2026-12-12T10:00:34.366156+00:00",
+  "timestamp": "2026-12-12T10:33:04.458556+00:00",
   "suite_name": "financiele_facturatie_suite",
-  "title": "Financiele Facturatie Suite",
+  "title": "Financi\u00eble Facturatie & Offerte Suite",
   "included_functions": [
     "bereken_btw",
-    "valideer_iban"
+    "valideer_iban",
+    "maak_factuur_overzicht",
+    "bereken_veilige_offerte"
   ],
-  "architect_model": "openrouter/openrouter/free",
+  "architect_model": "gemini/gemini-3.5-flash-lite",
   "integration_status": "VERIFIED",
-  "app_hash": "744f6f9255a0cf9eadb1408a9127314d6bbdf1e9b6fc7e108a32bd2812a4a8ab"
+  "app_hash": "68f21545919b061b07971068116ad29605df2f403b643b4f16755eac066b9030"
 }
