@@ -10,8 +10,11 @@
     "Retourneert True als het Z3-model satisfiable is, en False in alle andere gevallen."
   ],
   "verification_assertions": [
-    "assert verify_schedule_with_z3([(0.0, 10.0), (1.0, 5.0)], 100.0, 50.0, 0.95, 30.0) in [True, False]",
-    "assert verify_schedule_with_z3([], 100.0, 50.0, 0.95, 30.0) == True"
+    "assert verify_schedule_with_z3([], 100.0, 10.0, 0.0, 1.0) == True",
+    "assert verify_schedule_with_z3([], 0.0, 1.0, 1000.0, 100.0) == True",
+    "assert verify_schedule_with_z3([], 10.0, 10.0, 0.0, 21.0) == True",
+    "assert verify_schedule_with_z3([], 100.0, 0.5, 0.0, 10.0) == True",
+    "assert verify_schedule_with_z3([(0.0, 10.0), (1.0, 5.0)], 0.5, 100.0, 10.0, 100.0) == False"
   ],
   "z3_formal_check": {
     "description": "Controleert of het lineaire Z3-model voor energieopslag en vermogenslimieten correct unsatisfiable wordt bij strijdigheid of satisfiable bij een geldig schema.",
