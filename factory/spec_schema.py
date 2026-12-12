@@ -101,6 +101,8 @@ def validate_spec(raw: dict[str, Any]) -> Spec:
             raise SpecValidationError(f"verification_assertions[{i}]", f"te kort: '{a}'")
         if not a.lstrip().startswith("assert "):
             raise SpecValidationError(f"verification_assertions[{i}]", f"moet beginnen met 'assert ': '{a[:40]}'")
+        if a.strip() in ("assert True", "assert False", "assert 1", "assert 0"):
+            raise SpecValidationError(f"verification_assertions[{i}]", f"placeholder-assertion '{a.strip()}' niet toegestaan")
 
     z3_raw = raw.get("z3_formal_check")
     z3_check: Z3Check | None = None
