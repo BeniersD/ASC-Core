@@ -32,7 +32,9 @@ class LogEntry:
 
 
 def _hash_entry(entry: dict) -> str:
-    canonical = json.dumps(entry, sort_keys=True, ensure_ascii=False)
+    # Sluit het hash-veld zelf uit (anders is de hash niet reproduceerbaar)
+    data = {k: v for k, v in entry.items() if k != "hash"}
+    canonical = json.dumps(data, sort_keys=True, ensure_ascii=False)
     return hashlib.sha256(canonical.encode("utf-8")).hexdigest()
 
 
@@ -83,11 +85,10 @@ def verify_chain() -> tuple[bool, str]:
     """Verifieer dat de hash-keten intact is (elke entry's hash klopt)."""
     entries = read_log(limit=10000)
     for i, e in enumerate(entries):
-        stored = e.pop("hash", "")
+        stored = e.get("hash", "")
         expected = _hash_entry(e)
-        e["hash"] = stored
         if stored != expected:
-            return False, f"Entry {i} (ts={e['ts']}) heeft ongeldige hash"
+            return False, f"Entry {i} (ts={e.get('ts', '?')}) heeft ongeldige hash"
     return True, f"Keten intact ({len(entries)} entries)"
 
 
@@ -98,4 +99,4 @@ if __name__ == "__main__":
     print(f"Log entries: {len(entries)}")
     ok, msg = verify_chain()
     print(f"Chain: {msg}")
-    LOG.unlink()  # cleanup
+    LOG_FILE.unlink()  # cleanup
