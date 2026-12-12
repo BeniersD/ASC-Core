@@ -22,6 +22,14 @@ from dataclasses import dataclass
 from typing import Literal
 
 
+import re as _re
+
+
+def _strip_future_imports(code: str) -> str:
+    """Strip 'from __future__ import ...' — moet eerste regel zijn, maar sandbox plakt bootstrap ervoor."""
+    return _re.sub(r"^from __future__ import .*$\n?", "", code, flags=_re.MULTILINE)
+
+
 ErrorKind = Literal[
     "ok", "timeout", "memory", "syntax",
     "assertion", "runtime", "network", "import",
@@ -62,6 +70,7 @@ _SANDBOX_BOOTSTRAP = textwrap.dedent('''
 
 def _make_runner_script(code: str, assertions: list[str]) -> str:
     """Runner draait elke assertion apart zodat we weten WELKE faalde."""
+    code = _strip_future_imports(code)
     lines = [
         "import sys, traceback",
         "",
