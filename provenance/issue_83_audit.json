@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-12T09:59:12.753905+00:00",
+  "timestamp": "2026-12-12T10:15:14.159489+00:00",
   "task_id": "issue_83",
   "criticality_tier": "S2",
   "spec_file": "specs/issue_83.json",
@@ -10,7 +10,7 @@
     {
       "poging": 1,
       "model": "gemini/gemini-3.5-flash-lite",
-      "code_hash": "1b968970453620048f5cd20fb861691e1f7131108742e7b5bc308a0fdcf35cff",
+      "code_hash": "71a05c5632fbb7b20cb696f4b3968cddeaa52c54e9061beaea32dc3a23903ec6",
       "verificatie_status": "fail",
       "devsecops_checks": {
         "bandit_security": "PASS",
@@ -18,34 +18,34 @@
         "mypy_types": "FAIL",
         "max_loop_depth": 0
       },
-      "details": "Static Type fout (Mypy): /tmp/tmphygtf192.py:25: error: Too many arguments for \"bereken_belastbaar_loon\"  [call-arg]\n/tmp/tmphygtf192.py:26: error: \"float\" has no attribute \"get\"  [attr-defined]\n/tmp/tmphygtf192.py:31: error: Missing positional arguments \"solar_forecast\", \"capacity_kwh\", \"max_power_kw\", \"eta\", \"peak_limit_kw\" in call to \"compute_optimal_schedule\"  [call-arg]\n/tmp/tmphygtf192.py:31: error: Argument 1 to \"compute_optimal_schedule\" has incompatible type \"dict[str, Any] | dict[str, object]\"; expected \"list[float]\"  [arg-type]\n/tmp/tmphygtf192.py:32: error: Missing positional arguments \"capacity_kwh\", \"max_power_kw\", \"eta\", \"peak_limit_kw\" in call to \"verify_schedule_with_z3\"  [call-arg]\nFound 5 errors in 1 file (checked 1 source file)"
+      "details": "Static Type fout (Mypy): /tmp/tmpdc2cxu54.py:21: error: Too many arguments for \"bereken_belastbaar_loon\"  [call-arg]\n/tmp/tmpdc2cxu54.py:38: error: Missing positional arguments \"solar_forecast\", \"capacity_kwh\", \"max_power_kw\", \"eta\", \"peak_limit_kw\" in call to \"compute_optimal_schedule\"  [call-arg]\n/tmp/tmpdc2cxu54.py:38: error: Argument 1 to \"compute_optimal_schedule\" has incompatible type \"dict[str, Any]\"; expected \"list[float]\"  [arg-type]\n/tmp/tmpdc2cxu54.py:39: error: Missing positional arguments \"capacity_kwh\", \"max_power_kw\", \"eta\", \"peak_limit_kw\" in call to \"verify_schedule_with_z3\"  [call-arg]\nFound 4 errors in 1 file (checked 1 source file)"
     },
     {
       "poging": 2,
       "model": "gemini/gemini-3.5-flash-lite",
-      "code_hash": "ebde8364c4485e87ec75f622a5846d9e795a0c5e92b46a08d8208444b9fc0759",
+      "code_hash": "3a4c11e7468a97d466af33ef6961755b270cd48a5a563287336c601f29a3fad5",
       "verificatie_status": "fail",
       "devsecops_checks": {
         "bandit_security": "PASS",
-        "ruff_quality": "FAIL",
+        "ruff_quality": "PASS",
         "mypy_types": "PASS",
         "max_loop_depth": 0
       },
-      "details": "Code Quality / Complexity probleem (Ruff): C901 `bereken_eco_loon` is too complex (13 > 10)\n  --> /tmp/tmpy5gjvavu.py:8:5\n   |\n 6 | from src.verify_schedule_with_z3 import verify_schedule_with_z3\n 7 |\n 8 | def bereken_eco_loon(\n   |     ^^^^^^^^^^^^^^^^\n 9 |     bruto_loon: float,\n10 |     is_bediende: bool,\n   |\n\nFound 1 error."
+      "details": "Verificatie-eis gefaald: assert bereken_eco_loon(0.0, True, 0, 0.0, 0, {})['netto_loon'] == 0.0"
     },
     {
       "poging": 3,
-      "model": "gemini/gemini-3.5-flash-lite",
-      "code_hash": "225df080d554391f63b3718b2b409fc06bd643fbb798b9933880958ceacae2be",
+      "model": "openrouter/openrouter/free",
+      "code_hash": "03cadf5a891263ffbe8b8db13f201fdf144abc90ec4c5ec1f430e9fe1aa15cf9",
       "verificatie_status": "fail",
       "devsecops_checks": {
         "bandit_security": "PASS",
-        "ruff_quality": "FAIL",
-        "mypy_types": "PASS",
+        "ruff_quality": "PASS",
+        "mypy_types": "FAIL",
         "max_loop_depth": 0
       },
-      "details": "Code Quality / Complexity probleem (Ruff): B905 `zip()` without an explicit `strict=` parameter\n  --> /tmp/tmpug3ol35o.py:27:63\n   |\n25 |     capacity = energie_profiel.get('capacity', 10.0)\n26 |     n = max(len(prices), len(solar), 1)\n27 |     totaal_besparing = sum(p * s * (capacity / n) for p, s in zip(prices, solar))\n   |                                                               ^^^^^^^^^^^^^^^^^^\n28 |     return float(totaal_besparing * max(1, aantal_werknemers))\n   |\nhelp: Add explicit value for parameter `strict=`\n   |\n26 |     n = max(len(prices), len(solar), 1)\n   -     totaal_besparing = sum(p * s * (capacity / n) for p, s in zip(prices, solar))\n27 +     totaal_besparing = sum(p * s * (capacity / n) for p, s in zip(prices, solar, strict=False))\n28 |     return float(totaal_besparing * max(1, aantal_werknemers))\n   |\nnote: This is an unsafe fix and may change runtime behavior\n\nFound 1 error.\n1 unsafe fix available with `--fix --unsafe-fixes`."
+      "details": "Static Type fout (Mypy): /tmp/tmp1zbifdyk.py:22: error: Too many arguments for \"bereken_belastbaar_loon\"  [call-arg]\n/tmp/tmp1zbifdyk.py:37: error: Missing positional arguments \"solar_forecast\", \"capacity_kwh\", \"max_power_kw\", \"eta\", \"peak_limit_kw\" in call to \"compute_optimal_schedule\"  [call-arg]\n/tmp/tmp1zbifdyk.py:37: error: Argument 1 to \"compute_optimal_schedule\" has incompatible type \"dict[str, Any]\"; expected \"list[float]\"  [arg-type]\n/tmp/tmp1zbifdyk.py:38: error: \"list[tuple[float, float]]\" has no attribute \"get\"  [attr-defined]\n/tmp/tmp1zbifdyk.py:39: error: Missing positional arguments \"capacity_kwh\", \"max_power_kw\", \"eta\", \"peak_limit_kw\" in call to \"verify_schedule_with_z3\"  [call-arg]\n/tmp/tmp1zbifdyk.py:40: error: \"list[tuple[float, float]]\" has no attribute \"get\"  [attr-defined]\nFound 6 errors in 1 file (checked 1 source file)"
     }
   ],
-  "record_hash": "3a839c78305442a61395bc6595eae8a31bf5cec4f03c6f38db6408ea4c1a4282"
+  "record_hash": "1c17a1bc95975ac751e2ab6d072e426334974261b163cc666286261ea40f399b"
 }
