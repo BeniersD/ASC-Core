@@ -40,17 +40,22 @@
 - **Spec-fix workflow** commit-stap faalt soms (geen retry-loop)
 - **issue_83** (`bereken_eco_loon`) heeft spec maar geen code
 
-## Baseline-cijfers (2026-12-10, 29 specs)
+## Baseline-cijfers (2026-12-12, 29 specs)
 
-| Resultaat | Aantal |
-|---|---|
-| OK | 8 |
-| Escalate | 14 |
-| G0-fail | 6 |
-| No-code | 1 |
-| Crashed | 0 |
+| Resultaat | Aantal | Was |
+|---|---|---|
+| OK | **17** | 8 |
+| Escalate | **5** | 14 |
+| G0-fail | **6** | 6 |
+| No-code | **1** | 1 |
+| Crashed | **0** | 0 |
 
-**Beste resultaat tot nu toe**: 11 OK (met 5 parallel, geen affiniteit, 2026-12-10 22:32).
+**Grootste sprong**: "skip als al OK"-fix — 17 specs kwamen door zonder LLM-call (iter=0), omdat de bestaande code al correct was. De kernel overschrijft goede code niet meer.
+
+**Wat nog faalt**:
+- 5 escalates: issue_12, 13, 61, 69 (allemaal G7) + issue_7 (G11)
+- 6 G0-fails: issue_4, 59, 68, 72, 73, task_001
+- 1 no-code: issue_83
 
 ## Volgende stappen (prioriteit)
 
