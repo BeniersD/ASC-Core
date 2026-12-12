@@ -50,5 +50,5 @@ jobs:
           git add specs/ 2>/dev/null || true
           if [ -n "$(git status --porcelain specs/)" ]; then
             git commit -m "Spec fixer: AI-reparatie van G0-fails [skip ci]"
-            git push origin main
+            for a in 1 2 3 4 5; do git push origin main && break; git pull --rebase origin main || git rebase --abort; sleep 3; done
           fi
