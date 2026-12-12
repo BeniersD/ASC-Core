@@ -1,0 +1,19 @@
+{
+  "task_id": "issue_4",
+  "version": "1.0",
+  "function_name": "maak_factuur_overzicht",
+  "goal": "Valideer een IBAN en bereken het factuuroverzicht (netto, btw, totaal) op basis van het netto bedrag en het BTW-percentage.",
+  "constraints": [
+    "Importeer en gebruik 'valideer_iban' uit 'src.issue_2' om de geldigheid van het IBAN te controleren.",
+    "Importeer en gebruik 'bereken_btw' uit 'src.issue_1' om het BTW-bedrag te berekenen.",
+    "Als het IBAN ongeldig is, retourneer dan exact de dictionary: {\"geldig\": False, \"fout\": \"Ongeldig IBAN\"}.",
+    "Als het IBAN geldig is, retourneer dan een dictionary met de sleutels 'geldig' (True), 'iban', 'netto', 'btw' en 'totaal'.",
+    "Het veld 'totaal' moet het resultaat zijn van round(netto_bedrag + btw_bedrag, 2).",
+    "De standaardwaarde voor 'btw_percentage' moet 21.0 zijn."
+  ],
+  "verification_assertions": [
+    "assert maak_factuur_overzicht('BE68539007547034', 100.0) == {'geldig': True, 'iban': 'BE68539007547034', 'netto': 100.0, 'btw': 21.0, 'totaal': 121.0}",
+    "assert maak_factuur_overzicht('INVALID', 100.0) == {'geldig': False, 'fout': 'Ongeldig IBAN'}",
+    "assert maak_factuur_overzicht('BE68539007547034', 50.0, 10.0) == {'geldig': True, 'iban': 'BE68539007547034', 'netto': 50.0, 'btw': 5.0, 'totaal': 55.0}"
+  ]
+}

@@ -6,5 +6,6 @@
     "Functienaam moet exact 'veilige_deling' zijn",
     "Bij b == 0 moet het resultaat exact 0.0 zijn",
     "Voor b != 0 moet het resultaat gelijk zijn aan a / b"
-  ]
+  ],
+  "criticality_tier": "S2"
 }
