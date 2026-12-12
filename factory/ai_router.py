@@ -23,6 +23,11 @@ from factory.ai_providers.config import PROVIDERS, ProviderSpec, TaskType
 from factory.ai_providers.selector import Candidate, select_candidates
 from factory.ai_providers.telemetry import telemetry
 
+# Circuit breaker: skip provider na N fails in deze sessie
+_FAIL_COUNT: dict[str, int] = {}
+_FAIL_THRESHOLD = 3
+
+
 
 def _estimate_tokens(text: str) -> int:
     return max(1, len(text) // 4)
@@ -219,6 +224,9 @@ def vraag_ai_met_failover(
         caller = _CALLERS.get(provider)
         if caller is None:
             continue
+        if _FAIL_COUNT.get(provider, 0) >= _FAIL_THRESHOLD:
+            print(f"[Circuit Breaker] {provider} overgeslagen na {_FAIL_COUNT[provider]} fails")
+            continue
 
         # Model-rotatie binnen deze provider
         for model in candidate.models:
@@ -254,6 +262,7 @@ def vraag_ai_met_failover(
                     provider, model, task_type.value,
                     latency_ms, success=False, error=err,
                 )
+                _FAIL_COUNT[provider] = _FAIL_COUNT.get(provider, 0) + 1
 
                 if is_auth:
                     telemetry.set_cooldown(provider, 3600.0)  # 1 uur rust
