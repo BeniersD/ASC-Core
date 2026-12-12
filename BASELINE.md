@@ -40,7 +40,70 @@
 - **Spec-fix workflow** commit-stap faalt soms (geen retry-loop)
 - **issue_83** (`bereken_eco_loon`) heeft spec maar geen code
 
-## Baseline-cijfers (2026-12-12, 29 specs)
+## Baseline-cijfers — DEFINITIEF (2026-12-12, 28 specs)
+
+**Status: Fase 3 voltooid. Alle actieve modules door de kernel.**
+
+| Resultaat | Aantal | Was |
+|---|---|---|
+| **OK** | **28/28** | 8/29 |
+| Escalate | 0 | 14 |
+| G0-fail | 0 | 6 |
+| No-code | 0 | 1 |
+| Crashed | 0 | 0 |
+
+(28 i.p.v. 29 omdat `issue_83` gearchiveerd is — spec was nooit gesplitst in modules.)
+
+**Grootste verbeteringen**:
+- "Skip als al OK": bestaande code wordt niet overschreven (iter=0 voor de meeste specs)
+- Type-aware + parameter-hint assertion generator (geen AI, gegarandeerd correct)
+- Sandbox `__future__` import fix (structurele bug)
+- Auto-fix `criticality_tier` in `batch_runner` (race met `auto_fixer` opgelost)
+- Placeholder-detectie in `spec_schema` (`assert True`/`False` geweigerd)
+- Circuit breaker in `ai_router` (falende providers overgeslagen)
+
+**Compliance Fase 1 voltooid**:
+- `SECURITY.md`, `DATA_CLASSIFICATION.md`, `COMPLIANCE.md`
+- `factory/infra/audit_verifier.py` — 148/148 audits geldig
+- `require_gdpr_safe` in AI-router
+- CI-gates: `pip-audit --strict`, `gitleaks`, `compliance.yml`
+
+## Volgende fases
+
+### Fase 2 — Compliance afmaken (1-2 uur)
+- `INCIDENT_RESPONSE.md` (NIS2-conform)
+- `HUMAN_OVERSIGHT.md` (AI Act Art. 14)
+- `SBOM.md` + `requirements.txt` met hashes
+- `factory/infra/logging.py` (gestructureerd loggen)
+- `factory/infra/tombstone.py` (GDPR Art. 17)
+
+### Fase 3 — Certificeerbaar (2-3 uur)
+- `AIMS.md` (ISO 42001)
+- `SoA.md` (Statement of Applicability)
+- `DPIA.md` (GDPR Art. 35)
+- `AI_ACT_CONFORMITY.md`
+- Branch protection op `main`
+- `CODEOWNERS`
+
+### Fase 4 — Zelfcorrectie (2-3 uur)
+- `factory/improvement/observer.py` (leest metrics, detecteert patronen)
+- `factory/improvement/auto_fixer.py` (past juiste fix toe per categorie)
+
+### Fase 5 — Uitfaseren oude architectuur (1 dag)
+- `03_dev_factory.yml` uitschakelen
+- Paper-divisie repareren of verwijderen
+- Dashboard updaten met nieuwe cijfers
+
+### Fase 6 — Organisatie-uitbreiding (weken)
+- Science-subsysteem (interne monografieën met Z3-verificatie)
+- Exploration-subsysteem (voorstellen op basis van knowledge graph)
+- Sterfte-mechanisme (rollen/modules die 30 dagen niet gebruikt zijn → archief)
+
+---
+
+## Historische baseline (voor vergelijking)
+
+## Baseline-cijfers (2026-12-10, 29 specs)
 
 | Resultaat | Aantal | Was |
 |---|---|---|
