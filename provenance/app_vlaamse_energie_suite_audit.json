@@ -1,14 +1,12 @@
 {
-  "timestamp": "2026-12-12T10:37:23.586523+00:00",
+  "timestamp": "2026-12-12T10:48:17.523255+00:00",
   "suite_name": "vlaamse_energie_suite",
-  "title": "Vlaamse Energie en Zonnepanelen Totaalplatform",
+  "title": "Vlaamse Energie en Thuisbatterij Suite",
   "included_functions": [
     "bereken_tvr",
-    "simuleer_thuisbatterij_dag",
-    "valideer_ean_code",
-    "bereken_capaciteitstarief"
+    "simuleer_thuisbatterij_dag"
   ],
   "architect_model": "gemini/gemini-3.5-flash-lite",
   "integration_status": "VERIFIED",
-  "app_hash": "ed10aa9d21aac74adb86c16a5fef23ad3d6c1de114cb56e551d62958faac5e93"
+  "app_hash": "b1d28f6836458aed9064b870be5c6221d4fb510d9167ff86810ea08a698feb96"
 }

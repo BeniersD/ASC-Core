@@ -1,13 +1,12 @@
 {
-  "timestamp": "2026-12-12T10:37:23.585374+00:00",
+  "timestamp": "2026-12-12T10:48:17.522868+00:00",
   "suite_name": "belgische_hr_suite",
-  "title": "Belgische HR en Salaris Suite",
+  "title": "Belgische HR en Loonadministratie Suite",
   "included_functions": [
     "bereken_belastbaar_loon",
-    "bereken_vakantiegeld",
-    "valideer_rijksregisternummer"
+    "bereken_vakantiegeld"
   ],
   "architect_model": "gemini/gemini-3.5-flash-lite",
   "integration_status": "VERIFIED",
-  "app_hash": "cccc7f119aa16fe665239f77a7a861f8eecdae7d403c6d2004de17239fdd86d4"
+  "app_hash": "ad49eb217e533fe847138d9c2748442aa68dc22cae4921e575fed752a0bf945b"
 }
