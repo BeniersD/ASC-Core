@@ -33,6 +33,19 @@ class BatchResult:
 
 def _run_one(spec_path: str, max_it: int, prefer_provider: str | None = None) -> BatchResult:
     task_id = Path(spec_path).stem
+
+    # Auto-fix: criticality_tier als het ontbreekt (voorkomt race met auto_fixer)
+    import json as _json
+    from pathlib import Path as _Path
+    try:
+        raw = _json.loads(_Path(spec_path).read_text())
+        if raw.get("criticality_tier") not in ("S0", "S1", "S2", "S3"):
+            raw["criticality_tier"] = "S2"
+            _Path(spec_path).write_text(_json.dumps(raw, indent=2, ensure_ascii=False))
+            print(f"[batch_runner] {task_id}: criticality_tier=S2 toegevoegd")
+    except Exception:
+        pass
+
     try:
         spec = validate_file(spec_path)
     except SpecValidationError as e:
