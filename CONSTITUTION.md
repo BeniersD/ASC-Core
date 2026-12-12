@@ -98,6 +98,16 @@ Een module die na drie pogingen reject is, is *informatie*, geen schande. Hij ve
 
 ---
 
+## Aanvullend manifest
+
+De 9 regels hierboven zijn de *grenzen* van de organisatie. Ze zeggen wat niet mag.
+
+`PRINCIPLES.md` is de *operationele laag*: 8 principes die zeggen **hoe** de organisatie moet werken. Effectiviteit boven elegantie. Geen stubs. Performance is een feature. Netwerk boven monoliet. Zelfmonitoring, zelfcorrectie, zelforganisatie, dynamische scope.
+
+Beide documenten zijn bindend. Bij conflict: `CONSTITUTION.md` wint.
+
+---
+
 ## De enige uitzondering
 
 De eigenaar (mens) kan een module publiceren ondanks een reject. Dat gebeurt via een **expliciete, gelogde uitzondering**:
