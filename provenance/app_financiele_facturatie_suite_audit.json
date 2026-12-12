@@ -1,15 +1,12 @@
 {
-  "timestamp": "2026-12-04T20:33:53.134080+00:00",
+  "timestamp": "2026-12-12T10:00:34.366156+00:00",
   "suite_name": "financiele_facturatie_suite",
-  "title": "Financi\u00eble Facturatie & Veilige Offertes Suite",
+  "title": "Financiele Facturatie Suite",
   "included_functions": [
     "bereken_btw",
-    "valideer_iban",
-    "maak_factuur_overzicht",
-    "bereken_veilige_offerte",
-    "veilige_deling"
+    "valideer_iban"
   ],
-  "architect_model": "openrouter/particle-ai/particle-1:free",
+  "architect_model": "openrouter/openrouter/free",
   "integration_status": "VERIFIED",
-  "app_hash": "6e8e2ae602f7a091eb734b220ea02a27ed2538740d8b473c68e86b3f449a4a65"
+  "app_hash": "744f6f9255a0cf9eadb1408a9127314d6bbdf1e9b6fc7e108a32bd2812a4a8ab"
 }

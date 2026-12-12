@@ -5,14 +5,14 @@
   },
   "gemini|general": {
     "ok": 62,
-    "fail": 0
+    "fail": 2
   },
   "mistral|general": {
     "ok": 0,
     "fail": 3
   },
   "openrouter|general": {
-    "ok": 25,
+    "ok": 26,
     "fail": 3
   },
   "github|general": {

@@ -1,0 +1,18 @@
+{
+  "timestamp": "2026-12-12T10:00:34.372440+00:00",
+  "suite_name": "thuisbatterij_optimalisatie_suite",
+  "title": "Thuisbatterij Optimalisatie & Piekafvlakking Suite",
+  "included_functions": [
+    "optimize_microgrid_smpc",
+    "compute_optimal_schedule",
+    "simulate_peak_shaving",
+    "bereken_optimale_arbitrage",
+    "enforce_peak_constraints",
+    "optimaliseer_thuisbatterij_arbitrage_snake",
+    "bereken_thuisbatterij_piekafvlakking",
+    "optimaliseer_thuisbatterij_arbitrage"
+  ],
+  "architect_model": "openrouter/openrouter/free",
+  "integration_status": "VERIFIED",
+  "app_hash": "22d821615c4902c1c7e6b3778c400ed0e9294bf4a69b466705bf78f1d13bfa86"
+}
