@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-12T10:29:02.621873+00:00",
+  "updated_at": "2026-12-12T10:32:37.508976+00:00",
   "software_modules": [
     {
       "function_name": "bereken_btw",
@@ -191,7 +191,7 @@
       "record_hash": "f5642af8ffbadc3a84e73a0bf54a779b1601807b3dc083545b4f62868452ee18"
     },
     {
-      "function_name": "task_001",
+      "function_name": "veilige_deling",
       "goal": "Schrijf een Python functie 'veilige_deling(a: float, b: float) -> float' die a deelt door b. Als b gelijk is aan 0, moet de functie 0.0 teruggeven in plaats van een crash.",
       "big_o": "O(1)",
       "mutation_score_pct": 100.0,
@@ -315,5 +315,5 @@
       "title": "Formal Verification and Stochastic Model Predictive Control for Residential Multi-Energy Microgrids under Capacity Tariffs"
     }
   ],
-  "knowledge_hash": "7d0f31a5d1be93a8c6784f3add9cf196e416843c1dc742902845b62e39173a57"
+  "knowledge_hash": "4fad91d678317356825962d272782ea13863979a015c44d3fabe0f753cfb46c9"
 }

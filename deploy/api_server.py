@@ -34,6 +34,7 @@ from src.optimaliseer_thuisbatterij_arbitrage_snake import optimaliseer_thuisbat
 from src.bereken_thuisbatterij_piekafvlakking import bereken_thuisbatterij_piekafvlakking
 from src.optimaliseer_thuisbatterij_arbitrage import optimaliseer_thuisbatterij_arbitrage
 from src.bereken_thuisbatterij_piekafvlakking import bereken_thuisbatterij_piekafvlakking
+from src.veilige_deling import veilige_deling
 
 app = FastAPI(
     title="ASC-Core Autonomous Software Company API",
@@ -43,7 +44,7 @@ app = FastAPI(
 
 @app.get("/health")
 def health_check():
-    return {"status": "healthy", "active_endpoints": 27}
+    return {"status": "healthy", "active_endpoints": 28}
 
 
 @app.post("/api/v1/bereken_btw", summary="bereken_btw")
@@ -286,6 +287,15 @@ def endpoint_bereken_thuisbatterij_piekafvlakking(payload: dict = Body(...)):
     try:
         res = bereken_thuisbatterij_piekafvlakking(**payload)
         return {"status": "ok", "function": "bereken_thuisbatterij_piekafvlakking", "result": res}
+    except Exception as e:
+        raise HTTPException(status_code=400, detail=str(e))
+
+@app.post("/api/v1/veilige_deling", summary="veilige_deling")
+def endpoint_veilige_deling(payload: dict = Body(...)):
+    """Schrijf een Python functie 'veilige_deling(a: float, b: float) -> float' die a deelt door b. Als b gelijk is aan 0, moet de functie 0.0 teruggeven in plaats van een crash."""
+    try:
+        res = veilige_deling(**payload)
+        return {"status": "ok", "function": "veilige_deling", "result": res}
     except Exception as e:
         raise HTTPException(status_code=400, detail=str(e))
 
