@@ -1,0 +1,64 @@
+name: Compliance Gate
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+jobs:
+  compliance:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Installeer dependencies
+        run: pip install --quiet pyyaml
+      - name: 1. Audit-keten intact
+        run: python3 -m factory.infra.audit_verifier
+      - name: 2. Geen secrets in code
+        run: |
+          if grep -rE "(api[_-]?key|secret|token|password)\s*[:=]\s*['\"][a-zA-Z0-9]{20,}" --include="*.py" --include="*.yml" --include="*.json" .; then
+            echo "FOUT: mogelijke secret gevonden in code"
+            exit 1
+          fi
+          echo "Geen secrets gevonden"
+      - name: 3. Geen placeholders
+        run: |
+          if grep -rE "assert (True|False|1|0)$" specs/; then
+            echo "FOUT: placeholder-assertions gevonden"
+            exit 1
+          fi
+          echo "Geen placeholders"
+      - name: 4. Alle specs hebben criticality_tier
+        run: |
+          python3 -c "
+          import glob, json, sys
+          fails = []
+          for f in glob.glob('specs/*.json'):
+              d = json.load(open(f))
+              if d.get('criticality_tier') not in ('S0','S1','S2','S3'):
+                  fails.append(f)
+          if fails:
+              print(f'FOUT: {len(fails)} specs zonder criticality_tier: {fails[:5]}')
+              sys.exit(1)
+          print('Alle specs OK')
+          "
+      - name: 5. Workflow-checks
+        run: |
+          python3 -c "
+          import glob, sys
+          fails = []
+          for f in glob.glob('.github/workflows/*.yml'):
+              content = open(f).read()
+              if 'issues:' in content and 'author_association' not in content:
+                  if 'intake' in f or 'postdoc' in f:
+                      fails.append(f)
+              if 'continue-on-error' in content and 'gate' in content.lower():
+                  fails.append(f)
+          if fails:
+              print(f'WAARSCHUWING: {fails}')
+          print(f'Gecheckt: {len(glob.glob(\".github/workflows/*.yml\"))} workflows')
+          "

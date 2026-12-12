@@ -27,5 +27,13 @@ jobs:
       - name: 3. Mypy Static Type Analysis
         run: mypy src/ --ignore-missing-imports
 
-      - name: 4. Dependency Vulnerability Scan (pip-audit)
-        run: pip-audit
+      - name: 4. Dependency Vulnerability Scan (pip-audit) — HARD GATE
+        run: pip-audit --strict
+
+      - name: 5. Secret Scan (gitleaks)
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: 6. Compliance check (audit-keten)
+        run: python3 -m factory.infra.audit_verifier
