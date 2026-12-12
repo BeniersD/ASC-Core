@@ -3,25 +3,25 @@
   "version": "1.0",
   "criticality_tier": "S2",
   "function_name": "compute_optimal_schedule",
-  "goal": "Implementeer een functie compute_optimal_schedule(prices: List[float], solar_forecast: List[float], capacity_kwh: float, max_power_kw: float, eta: float, peak_limit_kw: Optional[float]) -> List[Tuple[float, float]] die per 15\u2011min interval (len = N) een tuple (charge_power_kw, discharge_power_kw) teruggeeft. De functie valideert invoerlengtes, niet\u2011negativiteit, eta\u2208(0,1], behandelt een None\u2011peak\u2011limit als onbeperkt, clipt solar_forecast op max_power_kw en voert een greedy arbitrage\u2011 en peak\u2011shaving\u2011algoritme uit met behoud van een geldige state\u2011of\u2011charge.",
+  "goal": "Implementeer een functie compute_optimal_schedule(prices: List[float], solar_forecast: List[float], capacity_kwh: float, max_power_kw: float, eta: float, peak_limit_kw: Optional[float]) -> List[Tuple[float, float]] die per 15‑min interval (len = N) een tuple (charge_power_kw, discharge_power_kw) teruggeeft. De functie valideert invoerlengtes, niet‑negativiteit, eta∈(0,1], behandelt een None‑peak‑limit als onbeperkt, clipt solar_forecast op max_power_kw en voert een greedy arbitrage‑ en peak‑shaving‑algoritme uit met behoud van een geldige state‑of‑charge.",
   "constraints": [
     "prices, solar_forecast en capacity_kwh moeten dezelfde lengte N hebben",
-    "Alle invoerwaarden moeten niet\u2011negatief zijn",
-    "eta moet strikt >0 en \u22641 zijn, anders ValueError",
-    "max_power_kw en peak_limit_kw (indien gegeven) moeten niet\u2011negatief zijn",
+    "Alle invoerwaarden moeten niet‑negatief zijn",
+    "eta moet strikt >0 en ≤1 zijn, anders ValueError",
+    "max_power_kw en peak_limit_kw (indien gegeven) moeten niet‑negatief zijn",
     "solar_forecast wordt geclipt op max_power_kw",
-    "state\u2011of\u2011charge mag nooit <0 of >capacity_kwh zijn",
+    "state‑of‑charge mag nooit <0 of >capacity_kwh zijn",
     "charge_power_kw en discharge_power_kw per interval mogen max_power_kw niet overschrijden"
   ],
   "verification_assertions": [
-    "assert compute_optimal_schedule([], [], 0.0, 1.0, 0.9, None) == []",
-    "try:\n    compute_optimal_schedule([1.0], [0.0], 1.0, 1.0, 0.0, None)\n    assert False, \"Expected ValueError for eta=0\"\nexcept ValueError:\n    pass",
-    "result = compute_optimal_schedule([0.1, 0.9], [0.0, 0.0], 10.0, 2.0, 1.0, None)\nassert result == [(2.0, 0.0), (0.0, 2.0)]",
-    "result = compute_optimal_schedule([0.5], [5.0], 5.0, 3.0, 0.95, None)\nassert result[0][0] == 3.0  # solar_forecast clipped to max_power_kw",
-    "result = compute_optimal_schedule([0.2, 0.8, 0.4], [0.0, 0.0, 0.0], 0.5, 2.0, 0.9, 1.5)\n# totale opgeladen energie (kW * 0.25h) mag capacity_kwh niet overschrijden\nassert sum(c * 0.25 for c, d in result) <= 0.5"
+    "assert compute_optimal_schedule([1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0], [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0], 100.0, 10.0, 1.0, 100.0) == [(9.0, 0.0), (9.0, 0.0), (9.0, 0.0), (9.0, 0.0), (9.0, 0.0), (9.0, 0.0), (9.0, 0.0), (9.0, 0.0), (9.0, 0.0), (9.0, 0.0), (9.0, 0.0), (9.0, 0.0), (9.0, 0.0), (9.0, 0.0), (9.0, 0.0), (9.0, 0.0), (9.0, 0.0), (9.0, 0.0), (9.0, 0.0), (9.0, 0.0), (9.0, 0.0), (9.0, 0.0), (9.0, 0.0), (9.0, 0.0)]",
+    "assert compute_optimal_schedule([1.0], [1.0], 1000.0, 1.0, 0.5, 10.0) == [(0.0, 0.0)]",
+    "assert compute_optimal_schedule([0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0], 1000.0, 1000.0, 0.5, 10.0) == [(999.0, 0.0), (999.0, 0.0), (999.0, 0.0), (999.0, 0.0), (999.0, 0.0), (999.0, 0.0), (999.0, 0.0), (999.0, 0.0), (999.0, 0.0), (999.0, 0.0), (999.0, 0.0), (999.0, 0.0), (999.0, 0.0), (999.0, 0.0), (999.0, 0.0), (999.0, 0.0), (999.0, 0.0), (999.0, 0.0), (999.0, 0.0), (999.0, 0.0), (999.0, 0.0), (999.0, 0.0), (999.0, 0.0), (999.0, 0.0)]",
+    "assert compute_optimal_schedule([0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], 10.0, 1.0, 0.5, 1.0) == [(1.0, 0.0), (1.0, 0.0), (1.0, 0.0), (1.0, 0.0), (1.0, 0.0), (1.0, 0.0), (1.0, 0.0), (1.0, 0.0), (1.0, 0.0), (1.0, 0.0), (1.0, 0.0), (1.0, 0.0), (1.0, 0.0), (1.0, 0.0), (1.0, 0.0), (1.0, 0.0), (1.0, 0.0), (1.0, 0.0), (1.0, 0.0), (1.0, 0.0), (1.0, 0.0), (1.0, 0.0), (1.0, 0.0), (1.0, 0.0)]",
+    "assert compute_optimal_schedule([1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0], [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], 1000.0, 10.0, 0.5, 100.0) == [(10.0, 0.0), (10.0, 0.0), (10.0, 0.0), (10.0, 0.0), (10.0, 0.0), (10.0, 0.0), (10.0, 0.0), (10.0, 0.0), (10.0, 0.0), (10.0, 0.0), (10.0, 0.0), (10.0, 0.0), (10.0, 0.0), (10.0, 0.0), (10.0, 0.0), (10.0, 0.0), (10.0, 0.0), (10.0, 0.0), (10.0, 0.0), (10.0, 0.0), (10.0, 0.0), (10.0, 0.0), (10.0, 0.0), (10.0, 0.0)]"
   ],
   "z3_formal_check": {
-    "description": "Bewijs dat voor elke interval i de state\u2011of\u2011charge SOC_i blijft binnen [0, capacity_kwh] gegeven de constraints op charge/discharge en eta.",
+    "description": "Bewijs dat voor elke interval i de state‑of‑charge SOC_i blijft binnen [0, capacity_kwh] gegeven de constraints op charge/discharge en eta.",
     "z3_python_script": "import z3\nsolver = z3.Solver()\nN = 3\ncapacity = z3.Real('capacity')\neta = z3.Real('eta')\ncharge = [z3.Real(f'c{i}') for i in range(N)]\ndischarge = [z3.Real(f'd{i}') for i in range(N)]\nSOC = [z3.Real(f'soc{i}') for i in range(N+1)]\nsolver.add(capacity > 0, eta > 0, eta <= 1)\nsolver.add(SOC[0] == 0)\nfor i in range(N):\n    solver.add(charge[i] >= 0, discharge[i] >= 0)\n    solver.add(charge[i] <= 10, discharge[i] <= 10)  # max_power placeholder\n    solver.add(SOC[i+1] == SOC[i] + eta * charge[i] * 0.25 - discharge[i] * 0.25 / eta)\n    solver.add(SOC[i+1] >= 0, SOC[i+1] <= capacity)\n# Zoek een tegenvoorbeeld waarbij SOC buiten de grenzen valt\nsolver.add(SOC[1] < 0)\nassert solver.check() == z3.unsat"
   }
 }

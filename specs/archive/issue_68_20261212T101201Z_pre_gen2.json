@@ -1,0 +1,33 @@
+{
+  "task_id": "issue_68",
+  "version": "1.1",
+  "criticality_tier": "S2",
+  "function_name": "bereken_optimale_arbitrage",
+  "goal": "Berekent in O(n) tijd de optimale laad- en ontlaadprofielen over n kwartieren op basis van EPEX-prijzen, zonneproductie en laadverliezen met type\u2011hints (prices: List[float], pv: List[float], load: List[float], capacity: float, rte: float) -> List[Dict[str, float]].",
+  "constraints": [
+    "De uitvoeringstijd moet strikt O(n) zijn (enkel \u00e9\u00e9n lineaire loop).",
+    "Retourneer een lijst van dictionaries met exact de sleutels 'charge' en 'discharge' (float waarden) per kwartier.",
+    "Valideer dat de lijsten prices, pv en load even lang zijn; bij een mismatch moet een AssertionError worden opgegooid.",
+    "Houd rekening met round\u2011trip efficiency (rte) en de batterijcapaciteit; laad\u2011 en ontlaadwaarden mogen nooit gelijktijdig positief zijn.",
+    "Zorg dat de state\u2011of\u2011charge (SOC) gedurende de simulatie binnen [0, capacity] blijft."
+  ],
+  "verification_assertions": [
+    "assert isinstance(bereken_optimale_arbitrage([0.1, 0.2], [1.0, 0.0], [0.5, 0.5], 10.0, 0.95), list)",
+    "assert len(bereken_optimale_arbitrage([0.1, 0.2], [1.0, 0.0], [0.5, 0.5], 10.0, 0.95)) == 2",
+    "try:\n    bereken_optimale_arbitrage([0.1], [1.0, 0.0], [0.5], 10.0, 0.95)\n    assert False\nexcept AssertionError:\n    assert True",
+    "assert all(isinstance(item, dict) for item in bereken_optimale_arbitrage([0.1, 0.2], [0.0, 0.0], [0.1, 0.1], 5.0, 0.9))",
+    "result = bereken_optimale_arbitrage([0.3, 0.4, 0.2], [0.5, 0.0, 0.2], [0.2, 0.3, 0.1], 2.0, 0.9)\nfor entry in result:\n    assert entry['charge'] >= 0 and entry['discharge'] >= 0\n    assert not (entry['charge'] > 0 and entry['discharge'] > 0)"
+  ],
+  "z3_formal_check": {
+    "description": "Bewijs dat de laad- en ontlaadvermogens nooit gelijktijdig positief zijn en binnen de capaciteitsgrenzen blijven.",
+    "z3_python_script": "import z3\nsolver = z3.Solver()\ncharge = z3.Real('charge')\ndischarge = z3.Real('discharge')\nsoc = z3.Real('soc')\ncapacity = z3.Real('capacity')\nsolver.add(capacity == 10.0)\nsolver.add(charge >= 0, discharge >= 0)\nsolver.add(z3.Not(z3.And(charge > 0, discharge > 0)))\nsolver.add(soc >= 0, soc <= capacity)\nassert solver.check() == z3.sat"
+  },
+  "implementation_hint": "Gebruik \u00e9\u00e9n lineaire for\u2011loop over de indexen. Bereken eerst een eenvoudige prijs\u2011benchmark (bijv. gemiddelde prijs) om te beslissen of er wordt geladen of ontladen. Houd een variabele soc bij, update deze met charge - discharge/rte, en clamp tussen 0 en capacity. Retourneer per stap een dict met de afgeronde waarden.",
+  "spec_history_hashes": [
+    "706897ed8f6003a879092a8980fcb81bb87e650eb1d7709ab23adb549fbc4275",
+    "3ba2934deaef19e3dd2ae64e7ce1cd2ec808f3ba8e112f6172280f56f31d7527"
+  ],
+  "evolution_log": [
+    "v1.1 (groq/openai/gpt-oss-120b): De vorige pogingen faalden omdat (1) de functie\u2011naam en type\u2011hints niet overeenkwamen met de gespecificeerde naam en imports (List, Dict) ontbraken, (2) er een te complexe implementatie werd gegenereerd die de Ruff\u2011complexiteitslimiet overschreed, (3) er onnodige variabelen werden gedefinieerd en de assert\u2011logica was onduidelijk, en (4) de runtime\u2011asserties faalden doordat de testcode de verkeerde functienaam gebruikte. Deze versie corrigeert de naam, voegt de benodigde imports toe, houdt de implementatie simpel (\u00e9\u00e9n lineaire loop, geen geneste logica), gebruikt expliciete assert\u2011statements voor lengte\u2011validatie en garandeert dat laad\u2011 en ontlaadwaarden nooit gelijktijdig positief zijn en dat de state\u2011of\u2011charge (SOC) binnen de capaciteit blijft."
+  ]
+}

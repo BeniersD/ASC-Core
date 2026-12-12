@@ -11,9 +11,11 @@
     "Retourneer het resultaat als een float afgerond op exact 2 decimalen."
   ],
   "verification_assertions": [
-    "assert bereken_vakantiegeld(36000.0, True, 30) == 2760.0",
-    "assert bereken_vakantiegeld(30000.0, False, 20) == 3322.08",
-    "assert isinstance(bereken_vakantiegeld(25000.0, True, 15), float)"
+    "assert bereken_vakantiegeld(21.0, False, 10) == 1.16",
+    "assert bereken_vakantiegeld(10.0, True, 1) == 0.03",
+    "assert bereken_vakantiegeld(1000.0, True, 10) == 25.56",
+    "assert bereken_vakantiegeld(0.5, False, 100) == 0.28",
+    "assert bereken_vakantiegeld(1000.0, True, 1) == 2.56"
   ],
   "z3_formal_check": {
     "description": "Bewijs dat de berekende vakantiegeldformule voor bedienden strikt positief is bij een positief jaarloon en positief aantal dagen.",

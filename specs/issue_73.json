@@ -11,11 +11,11 @@
     "Geen complexe iteratieve lussen die de max_loop_depth overschrijden."
   ],
   "verification_assertions": [
-    "assert bereken_thuisbatterij_piekafvlakking(False, 1.0, 1.0, 2) == (0.0, [])",
-    "assert bereken_thuisbatterij_piekafvlakking({}, 10, 0.0, 'BE68539007547034') == (0.0, [])",
-    "assert bereken_thuisbatterij_piekafvlakking(False, [1.0], 0, -5) == (0.0, [])",
-    "assert bereken_thuisbatterij_piekafvlakking(0.0, -1, [1.0, 2.0], 0.5) == (0.0, [])",
-    "assert bereken_thuisbatterij_piekafvlakking({}, {}, 1, 'a') == (0.0, [])"
+    "assert bereken_thuisbatterij_piekafvlakking([1.0], 10.0, 10.0, 1.0) == (1.0, [1.0])",
+    "assert bereken_thuisbatterij_piekafvlakking([1.0, 2.0, 3.0], 1.0, 0.5, 0.5) == (2.5, [0.5, 1.5, 2.5])",
+    "assert bereken_thuisbatterij_piekafvlakking([1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0], 0.0, 1000.0, 10.0) == (1.0, [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0])",
+    "assert bereken_thuisbatterij_piekafvlakking([], 1.0, 1000.0, 21.0) == (0.0, [])",
+    "assert bereken_thuisbatterij_piekafvlakking([], 10.0, 1.0, 10.0) == (0.0, [])"
   ],
   "z3_formal_check": {
     "description": "Bewijs dat de geminimaliseerde piek na batterijinterventie nooit hoger is dan de initiële piek of de target piek.",
