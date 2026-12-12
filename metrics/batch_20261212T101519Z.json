@@ -1,0 +1,274 @@
+{
+  "timestamp": "2026-12-12T10:15:19.387151+00:00",
+  "total": 29,
+  "ok": 25,
+  "escalate": 0,
+  "g0_failed": 3,
+  "no_code": 1,
+  "crashed": 0,
+  "results": [
+    {
+      "spec_path": "specs/issue_1.json",
+      "task_id": "issue_1",
+      "status": "ok",
+      "iterations": 0,
+      "error": "",
+      "failed_gates": [],
+      "last_feedback": ""
+    },
+    {
+      "spec_path": "specs/issue_10.json",
+      "task_id": "issue_10",
+      "status": "ok",
+      "iterations": 0,
+      "error": "",
+      "failed_gates": [],
+      "last_feedback": ""
+    },
+    {
+      "spec_path": "specs/issue_12.json",
+      "task_id": "issue_12",
+      "status": "ok",
+      "iterations": 1,
+      "error": "",
+      "failed_gates": [],
+      "last_feedback": ""
+    },
+    {
+      "spec_path": "specs/issue_13.json",
+      "task_id": "issue_13",
+      "status": "ok",
+      "iterations": 0,
+      "error": "",
+      "failed_gates": [],
+      "last_feedback": ""
+    },
+    {
+      "spec_path": "specs/issue_14.json",
+      "task_id": "issue_14",
+      "status": "ok",
+      "iterations": 0,
+      "error": "",
+      "failed_gates": [],
+      "last_feedback": ""
+    },
+    {
+      "spec_path": "specs/issue_15.json",
+      "task_id": "issue_15",
+      "status": "ok",
+      "iterations": 0,
+      "error": "",
+      "failed_gates": [],
+      "last_feedback": ""
+    },
+    {
+      "spec_path": "specs/issue_16.json",
+      "task_id": "issue_16",
+      "status": "ok",
+      "iterations": 0,
+      "error": "",
+      "failed_gates": [],
+      "last_feedback": ""
+    },
+    {
+      "spec_path": "specs/issue_17.json",
+      "task_id": "issue_17",
+      "status": "ok",
+      "iterations": 0,
+      "error": "",
+      "failed_gates": [],
+      "last_feedback": ""
+    },
+    {
+      "spec_path": "specs/issue_2.json",
+      "task_id": "issue_2",
+      "status": "ok",
+      "iterations": 0,
+      "error": "",
+      "failed_gates": [],
+      "last_feedback": ""
+    },
+    {
+      "spec_path": "specs/issue_4.json",
+      "task_id": "issue_4",
+      "status": "g0_failed",
+      "iterations": 0,
+      "error": "G0 [criticality_tier]: verplicht veld ontbreekt",
+      "failed_gates": [],
+      "last_feedback": ""
+    },
+    {
+      "spec_path": "specs/issue_40.json",
+      "task_id": "issue_40",
+      "status": "ok",
+      "iterations": 0,
+      "error": "",
+      "failed_gates": [],
+      "last_feedback": ""
+    },
+    {
+      "spec_path": "specs/issue_41.json",
+      "task_id": "issue_41",
+      "status": "ok",
+      "iterations": 0,
+      "error": "",
+      "failed_gates": [],
+      "last_feedback": ""
+    },
+    {
+      "spec_path": "specs/issue_42.json",
+      "task_id": "issue_42",
+      "status": "ok",
+      "iterations": 0,
+      "error": "",
+      "failed_gates": [],
+      "last_feedback": ""
+    },
+    {
+      "spec_path": "specs/issue_43.json",
+      "task_id": "issue_43",
+      "status": "ok",
+      "iterations": 0,
+      "error": "",
+      "failed_gates": [],
+      "last_feedback": ""
+    },
+    {
+      "spec_path": "specs/issue_44.json",
+      "task_id": "issue_44",
+      "status": "ok",
+      "iterations": 0,
+      "error": "",
+      "failed_gates": [],
+      "last_feedback": ""
+    },
+    {
+      "spec_path": "specs/issue_56.json",
+      "task_id": "issue_56",
+      "status": "ok",
+      "iterations": 0,
+      "error": "",
+      "failed_gates": [],
+      "last_feedback": ""
+    },
+    {
+      "spec_path": "specs/issue_59.json",
+      "task_id": "issue_59",
+      "status": "ok",
+      "iterations": 0,
+      "error": "",
+      "failed_gates": [],
+      "last_feedback": ""
+    },
+    {
+      "spec_path": "specs/issue_60.json",
+      "task_id": "issue_60",
+      "status": "ok",
+      "iterations": 0,
+      "error": "",
+      "failed_gates": [],
+      "last_feedback": ""
+    },
+    {
+      "spec_path": "specs/issue_61.json",
+      "task_id": "issue_61",
+      "status": "g0_failed",
+      "iterations": 0,
+      "error": "G0 [verification_assertions]: min 4 items nodig, kreeg 2",
+      "failed_gates": [],
+      "last_feedback": ""
+    },
+    {
+      "spec_path": "specs/issue_68.json",
+      "task_id": "issue_68",
+      "status": "ok",
+      "iterations": 0,
+      "error": "",
+      "failed_gates": [],
+      "last_feedback": ""
+    },
+    {
+      "spec_path": "specs/issue_69.json",
+      "task_id": "issue_69",
+      "status": "ok",
+      "iterations": 0,
+      "error": "",
+      "failed_gates": [],
+      "last_feedback": ""
+    },
+    {
+      "spec_path": "specs/issue_7.json",
+      "task_id": "issue_7",
+      "status": "ok",
+      "iterations": 2,
+      "error": "",
+      "failed_gates": [
+        "G5"
+      ],
+      "last_feedback": "[G5] ruff vond issue"
+    },
+    {
+      "spec_path": "specs/issue_70.json",
+      "task_id": "issue_70",
+      "status": "ok",
+      "iterations": 0,
+      "error": "",
+      "failed_gates": [],
+      "last_feedback": ""
+    },
+    {
+      "spec_path": "specs/issue_72.json",
+      "task_id": "issue_72",
+      "status": "ok",
+      "iterations": 0,
+      "error": "",
+      "failed_gates": [],
+      "last_feedback": ""
+    },
+    {
+      "spec_path": "specs/issue_73.json",
+      "task_id": "issue_73",
+      "status": "ok",
+      "iterations": 0,
+      "error": "",
+      "failed_gates": [],
+      "last_feedback": ""
+    },
+    {
+      "spec_path": "specs/issue_74.json",
+      "task_id": "issue_74",
+      "status": "ok",
+      "iterations": 0,
+      "error": "",
+      "failed_gates": [],
+      "last_feedback": ""
+    },
+    {
+      "spec_path": "specs/issue_75.json",
+      "task_id": "issue_75",
+      "status": "ok",
+      "iterations": 0,
+      "error": "",
+      "failed_gates": [],
+      "last_feedback": ""
+    },
+    {
+      "spec_path": "specs/issue_83.json",
+      "task_id": "issue_83",
+      "status": "no_code",
+      "iterations": 0,
+      "error": "src/bereken_eco_loon.py ontbreekt",
+      "failed_gates": [],
+      "last_feedback": ""
+    },
+    {
+      "spec_path": "specs/task_001.json",
+      "task_id": "task_001",
+      "status": "g0_failed",
+      "iterations": 0,
+      "error": "G0 [criticality_tier]: verplicht veld ontbreekt",
+      "failed_gates": [],
+      "last_feedback": ""
+    }
+  ]
+}
