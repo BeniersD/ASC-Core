@@ -1,8 +1,4 @@
 {
-  "groq|general": {
-    "ok": 0,
-    "fail": 3
-  },
   "gemini|general": {
     "ok": 72,
     "fail": 4
