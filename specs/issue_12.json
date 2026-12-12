@@ -9,9 +9,11 @@
     "Het resultaat is een float afgerond op exact 2 decimalen."
   ],
   "verification_assertions": [
-    "assert bereken_belastbaar_loon(1000.0) == 869.30",
-    "assert bereken_belastbaar_loon(500.0) == 434.65",
-    "assert bereken_belastbaar_loon(0.0) == 0.0"
+    "assert bereken_belastbaar_loon(1.0) == 0.87",
+    "assert bereken_belastbaar_loon(0) == 0.0",
+    "assert bereken_belastbaar_loon(2) == 1.74",
+    "assert bereken_belastbaar_loon(100.0) == 86.93",
+    "assert bereken_belastbaar_loon(10) == 8.69"
   ],
   "implementation_hint": "Schrijf een directe, platte implementatie zonder overbodige variabelen of geneste blokken om Ruff-waarschuwingen te voorkomen.",
   "spec_history_hashes": [

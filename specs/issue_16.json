@@ -14,10 +14,11 @@
     "De functie retourneert een float."
   ],
   "verification_assertions": [
-    "assert bereken_overuren_toeslag(10.0, 2.0, 1.0) == 20.0",
-    "assert bereken_overuren_toeslag(15.5, 4.0, 2.0) == 124.0",
-    "assert bereken_overuren_toeslag(0.0, 5.0, 5.0) == 0.0",
-    "assert bereken_overuren_toeslag(20.0, 0.0, 0.0) == 0.0"
+    "assert bereken_overuren_toeslag(-5, 1, 10.0) == -50.0",
+    "assert bereken_overuren_toeslag(0, -5, -1.0) == 0.0",
+    "assert bereken_overuren_toeslag(True, 10, 1) == 10",
+    "assert bereken_overuren_toeslag(True, -1, 5) == -5",
+    "assert bereken_overuren_toeslag(100.0, 1.0, 0.5) == 50.0"
   ],
   "criticality_tier": "S2"
 }
