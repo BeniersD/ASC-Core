@@ -109,3 +109,6 @@
 {"ts": "2026-12-12T10:29:53.142813+00:00", "provider": "mistral", "model": "mistral-small-latest", "task": "general", "latency_ms": 185.7, "tokens_est": 0, "ok": false, "error": "HTTP Error 402: Payment Required"}
 {"ts": "2026-12-12T10:33:00.225439+00:00", "provider": "gemini", "model": "gemini-3.5-flash-lite", "task": "general", "latency_ms": 6395.0, "tokens_est": 9253, "ok": true}
 {"ts": "2026-12-12T10:33:04.457278+00:00", "provider": "gemini", "model": "gemini-3.5-flash-lite", "task": "general", "latency_ms": 4225.0, "tokens_est": 9284, "ok": true}
+{"ts": "2026-12-12T10:37:15.340151+00:00", "provider": "gemini", "model": "gemini-3.5-flash-lite", "task": "general", "latency_ms": 7259.9, "tokens_est": 9253, "ok": true}
+{"ts": "2026-12-12T10:37:19.107758+00:00", "provider": "gemini", "model": "gemini-3.5-flash-lite", "task": "general", "latency_ms": 3758.7, "tokens_est": 9293, "ok": true}
+{"ts": "2026-12-12T10:37:23.584620+00:00", "provider": "gemini", "model": "gemini-3.5-flash-lite", "task": "general", "latency_ms": 4473.0, "tokens_est": 9279, "ok": true}
