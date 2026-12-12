@@ -1,0 +1,263 @@
+{
+  "timestamp": "2026-12-12T10:34:20.081350+00:00",
+  "total": 28,
+  "ok": 26,
+  "escalate": 0,
+  "g0_failed": 2,
+  "no_code": 0,
+  "crashed": 0,
+  "results": [
+    {
+      "spec_path": "specs/issue_1.json",
+      "task_id": "issue_1",
+      "status": "ok",
+      "iterations": 0,
+      "error": "",
+      "failed_gates": [],
+      "last_feedback": ""
+    },
+    {
+      "spec_path": "specs/issue_10.json",
+      "task_id": "issue_10",
+      "status": "ok",
+      "iterations": 0,
+      "error": "",
+      "failed_gates": [],
+      "last_feedback": ""
+    },
+    {
+      "spec_path": "specs/issue_12.json",
+      "task_id": "issue_12",
+      "status": "ok",
+      "iterations": 1,
+      "error": "",
+      "failed_gates": [],
+      "last_feedback": ""
+    },
+    {
+      "spec_path": "specs/issue_13.json",
+      "task_id": "issue_13",
+      "status": "ok",
+      "iterations": 0,
+      "error": "",
+      "failed_gates": [],
+      "last_feedback": ""
+    },
+    {
+      "spec_path": "specs/issue_14.json",
+      "task_id": "issue_14",
+      "status": "ok",
+      "iterations": 0,
+      "error": "",
+      "failed_gates": [],
+      "last_feedback": ""
+    },
+    {
+      "spec_path": "specs/issue_15.json",
+      "task_id": "issue_15",
+      "status": "ok",
+      "iterations": 0,
+      "error": "",
+      "failed_gates": [],
+      "last_feedback": ""
+    },
+    {
+      "spec_path": "specs/issue_16.json",
+      "task_id": "issue_16",
+      "status": "ok",
+      "iterations": 0,
+      "error": "",
+      "failed_gates": [],
+      "last_feedback": ""
+    },
+    {
+      "spec_path": "specs/issue_17.json",
+      "task_id": "issue_17",
+      "status": "ok",
+      "iterations": 0,
+      "error": "",
+      "failed_gates": [],
+      "last_feedback": ""
+    },
+    {
+      "spec_path": "specs/issue_2.json",
+      "task_id": "issue_2",
+      "status": "ok",
+      "iterations": 0,
+      "error": "",
+      "failed_gates": [],
+      "last_feedback": ""
+    },
+    {
+      "spec_path": "specs/issue_4.json",
+      "task_id": "issue_4",
+      "status": "g0_failed",
+      "iterations": 0,
+      "error": "G0 [verification_assertions]: min 4 items nodig, kreeg 3",
+      "failed_gates": [],
+      "last_feedback": ""
+    },
+    {
+      "spec_path": "specs/issue_40.json",
+      "task_id": "issue_40",
+      "status": "ok",
+      "iterations": 0,
+      "error": "",
+      "failed_gates": [],
+      "last_feedback": ""
+    },
+    {
+      "spec_path": "specs/issue_41.json",
+      "task_id": "issue_41",
+      "status": "ok",
+      "iterations": 0,
+      "error": "",
+      "failed_gates": [],
+      "last_feedback": ""
+    },
+    {
+      "spec_path": "specs/issue_42.json",
+      "task_id": "issue_42",
+      "status": "ok",
+      "iterations": 0,
+      "error": "",
+      "failed_gates": [],
+      "last_feedback": ""
+    },
+    {
+      "spec_path": "specs/issue_43.json",
+      "task_id": "issue_43",
+      "status": "ok",
+      "iterations": 0,
+      "error": "",
+      "failed_gates": [],
+      "last_feedback": ""
+    },
+    {
+      "spec_path": "specs/issue_44.json",
+      "task_id": "issue_44",
+      "status": "ok",
+      "iterations": 0,
+      "error": "",
+      "failed_gates": [],
+      "last_feedback": ""
+    },
+    {
+      "spec_path": "specs/issue_56.json",
+      "task_id": "issue_56",
+      "status": "ok",
+      "iterations": 0,
+      "error": "",
+      "failed_gates": [],
+      "last_feedback": ""
+    },
+    {
+      "spec_path": "specs/issue_59.json",
+      "task_id": "issue_59",
+      "status": "ok",
+      "iterations": 0,
+      "error": "",
+      "failed_gates": [],
+      "last_feedback": ""
+    },
+    {
+      "spec_path": "specs/issue_60.json",
+      "task_id": "issue_60",
+      "status": "ok",
+      "iterations": 0,
+      "error": "",
+      "failed_gates": [],
+      "last_feedback": ""
+    },
+    {
+      "spec_path": "specs/issue_61.json",
+      "task_id": "issue_61",
+      "status": "g0_failed",
+      "iterations": 0,
+      "error": "G0 [verification_assertions]: min 4 items nodig, kreeg 2",
+      "failed_gates": [],
+      "last_feedback": ""
+    },
+    {
+      "spec_path": "specs/issue_68.json",
+      "task_id": "issue_68",
+      "status": "ok",
+      "iterations": 0,
+      "error": "",
+      "failed_gates": [],
+      "last_feedback": ""
+    },
+    {
+      "spec_path": "specs/issue_69.json",
+      "task_id": "issue_69",
+      "status": "ok",
+      "iterations": 0,
+      "error": "",
+      "failed_gates": [],
+      "last_feedback": ""
+    },
+    {
+      "spec_path": "specs/issue_7.json",
+      "task_id": "issue_7",
+      "status": "ok",
+      "iterations": 0,
+      "error": "",
+      "failed_gates": [],
+      "last_feedback": ""
+    },
+    {
+      "spec_path": "specs/issue_70.json",
+      "task_id": "issue_70",
+      "status": "ok",
+      "iterations": 0,
+      "error": "",
+      "failed_gates": [],
+      "last_feedback": ""
+    },
+    {
+      "spec_path": "specs/issue_72.json",
+      "task_id": "issue_72",
+      "status": "ok",
+      "iterations": 0,
+      "error": "",
+      "failed_gates": [],
+      "last_feedback": ""
+    },
+    {
+      "spec_path": "specs/issue_73.json",
+      "task_id": "issue_73",
+      "status": "ok",
+      "iterations": 0,
+      "error": "",
+      "failed_gates": [],
+      "last_feedback": ""
+    },
+    {
+      "spec_path": "specs/issue_74.json",
+      "task_id": "issue_74",
+      "status": "ok",
+      "iterations": 0,
+      "error": "",
+      "failed_gates": [],
+      "last_feedback": ""
+    },
+    {
+      "spec_path": "specs/issue_75.json",
+      "task_id": "issue_75",
+      "status": "ok",
+      "iterations": 0,
+      "error": "",
+      "failed_gates": [],
+      "last_feedback": ""
+    },
+    {
+      "spec_path": "specs/task_001.json",
+      "task_id": "task_001",
+      "status": "ok",
+      "iterations": 0,
+      "error": "",
+      "failed_gates": [],
+      "last_feedback": ""
+    }
+  ]
+}
