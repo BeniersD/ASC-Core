@@ -14,7 +14,8 @@
   "verification_assertions": [
     "assert maak_factuur_overzicht('BE68539007547034', 100.0) == {'geldig': True, 'iban': 'BE68539007547034', 'netto': 100.0, 'btw': 21.0, 'totaal': 121.0}",
     "assert maak_factuur_overzicht('INVALID', 100.0) == {'geldig': False, 'fout': 'Ongeldig IBAN'}",
-    "assert maak_factuur_overzicht('BE68539007547034', 50.0, 10.0) == {'geldig': True, 'iban': 'BE68539007547034', 'netto': 50.0, 'btw': 5.0, 'totaal': 55.0}"
+    "assert maak_factuur_overzicht('BE68539007547034', 50.0, 10.0) == {'geldig': True, 'iban': 'BE68539007547034', 'netto': 50.0, 'btw': 5.0, 'totaal': 55.0}",
+    "assert maak_factuur_overzicht('BE68539007547034', 200.0, 6.0) == {'geldig': True, 'iban': 'BE68539007547034', 'netto': 200.0, 'btw': 12.0, 'totaal': 212.0}"
   ],
   "criticality_tier": "S2"
 }
