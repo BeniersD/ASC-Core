@@ -97,20 +97,6 @@ PROVIDERS: dict[str, ProviderSpec] = {
             TaskType.LONG_CONTEXT: ("claude-sonnet-4-6",),
         },
     ),
-    "mistral": ProviderSpec(
-        name="mistral", env_key="MISTRAL_API_KEY",
-        tier="free_tier", supports_json_mode=True,
-        latency_class="medium", gdpr_safe=True,
-        default_rpm=60, default_tpm=500_000,
-        available_models=("mistral-small-latest", "open-mistral-nemo", "codestral-latest"),
-        task_models={
-            TaskType.GENERAL: ("mistral-small-latest",),
-            TaskType.CODE_GENERATION: ("codestral-latest", "mistral-small-latest"),
-            TaskType.CODE_REVIEW: ("mistral-small-latest",),
-            TaskType.SPEC_PARSING: ("mistral-small-latest",),
-            TaskType.CLASSIFICATION: ("open-mistral-nemo",),
-        },
-    ),
     "cerebras": ProviderSpec(
         name="cerebras", env_key="CEREBRAS_API_KEY",
         tier="free_tier", supports_json_mode=True,
