@@ -31,3 +31,41 @@ verboden.
 ## 4. Quota-governance
 
 Elke externe dienst heeft een **adapter** en een **quota-profiel**:
+agent detecteert grens
+→ maakt issue aan met label "owner-ratification"
+→ logt in provenance: { action, reason, required_decision }
+→ pauzeert de betreffende taak
+→ wacht op Owner-reactie
+
+
+De organisatie mag **niet** een alternatieve route zoeken om de grens te omzeilen.
+
+## 5. Owner-ratificatie: vorm
+
+Een ratificatie is geldig wanneer:
+
+1. Het als issue of PR in de repo staat.
+2. Het gemarkeerd is met `owner-ratification`.
+3. De Owner expliciet akkoord geeft (comment of merge).
+4. De beslissing in de audit-keten is vastgelegd.
+
+Stilzwijgende goedkeuring is **geen** ratificatie.
+
+## 6. Uitzonderingen
+
+Een uitzondering op deze grenzen is alleen geldig wanneer:
+
+- de Owner deze expliciet ratificeert;
+- de uitzondering een vervaldatum heeft;
+- de uitzondering in `evolution_log.md` staat;
+- de uitzondering niet in strijd is met de grondwet.
+
+Een uitzondering op regel 1 (grondwet wijzigen) bestaat niet. De grondwet kan
+alleen gewijzigd worden via de daarvoor bestemde procedure.
+
+## 7. Handhaving
+
+- De `Verifier` blokkeert wijzigingen die deze grenzen overschrijden.
+- De `Audit Verifier` detecteert pogingen tot omzeiling.
+- De `Quota Governor` voorkomt stille betaalde acties.
+- De `Owner` is de enige die een grens kan verleggen.
