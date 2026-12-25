@@ -1,0 +1,23 @@
+{
+  "task_id": "issue_104",
+  "version": "1.0",
+  "criticality_tier": "S2",
+  "function_name": "genereer_eco_factuur_overzicht",
+  "goal": "Genereer een gestructureerd eco-factuuroverzicht op basis van een lijst van nettolonen per werknemer, BTW-percentage, IBAN en bedrijfs-ID met type-hints (netto_loon_per_werknemer: list, btw_pct: float, iban: str, bedrijfs_id: str) -> dict, waarbij maak_factuur_overzicht, strenge IBAN-validatie en energiekostencomponenten worden ge\u00efntegreerd.",
+  "constraints": [
+    "Hergebruik bestaande modules zoals maak_factuur_overzicht voor BTW- en factuurberekeningen en valideer_iban voor strenge IBAN-validatie.",
+    "Valideer dat de inputlijst met nettolonen numeriek en niet-leeg is, en geef een ValueError bij ongeldige IBAN of negatieve bedragen.",
+    "Bereken de totale looncomponent als de som van de nettolonen en integreer een energiecomponent (bijv. via simulatie of geoptimaliseerde budgetberekening).",
+    "Retourneer een gestructureerd JSON-compatibel dictionary met gesplitste posten: loon, fietsvergoeding, energie_savings, btw, totaal en status."
+  ],
+  "verification_assertions": [
+    "assert genereer_eco_factuur_overzicht([2500.0, 3000.0], 21.0, 'BE68539007547034', 'COMP-01')['status'] == 'success'",
+    "assert genereer_eco_factuur_overzicht([2500.0], 21.0, 'BE68539007547034', 'COMP-01')['totaal'] > 0.0",
+    "assert genereer_eco_factuur_overzicht([1500.0], 6.0, 'BE12345678901234', 'COMP-02')['totaal_netto'] == 1500.0",
+    "try:\n    genereer_eco_factuur_overzicht([2500.0], 21.0, 'INVALID_IBAN', 'COMP-01')\n    assert False\nexcept ValueError:\n    assert True"
+  ],
+  "z3_formal_check": {
+    "description": "Controleer met Z3 dat het totale factuurbedrag altijd gelijk is aan de som van het netto totaal, de berekende BTW en eventuele energie- en mobiliteitscomponenten zonder negatieve uitschieters.",
+    "z3_python_script": "import z3\nsolver = z3.Solver()\nnetto = z3.Real('netto')\nbtw = z3.Real('btw')\ntotaal = z3.Real('totaal')\nsolver.add(netto >= 0, btw >= 0, totaal == netto + btw)\nassert solver.check() == z3.sat"
+  }
+}

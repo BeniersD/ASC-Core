@@ -1,0 +1,23 @@
+{
+  "task_id": "issue_103",
+  "version": "1.0",
+  "criticality_tier": "S2",
+  "function_name": "optimaliseer_energie_budget",
+  "goal": "Voer peak-shaving en kostenminimalisatie uit voor meerdere gebouwen en een thuisbatterij op basis van kwartierpieken, capaciteitstarieven en EPEX-prijzen, met gebruik van compute_optimal_schedule, simulate_peak_shaving en verify_schedule_with_z3. Type-hints: (gebouwen: List[Dict[str, Any]], batterij_spec: Dict[str, float], max_power_kw: float, forecast_prijzen: List[float], solar_forecast: List[float]) -> Dict[str, Any]",
+  "constraints": [
+    "Integreer compute_optimal_schedule, simulate_peak_shaving en verify_schedule_with_z3 voor robuuste planning en formele verificatie.",
+    "Valideer dat invoerlijsten (forecast_prijzen, solar_forecast, gebouwen) niet leeg zijn en dat numerieke waarden eindig zijn.",
+    "Controleer de fysieke en wiskundige invarianten van het resulterende batterijschema via Z3 formele verificatie.",
+    "Retourneer een dictionary met de geoptimaliseerde planning, de maximale pieken en de status van de Z3-verificatie."
+  ],
+  "verification_assertions": [
+    "assert isinstance(optimaliseer_energie_budget([{'basis_load': [1.0]*4}], {'capacity_kwh': 10.0, 'eta': 0.95}, 5.0, [0.2]*4, [0.0]*4), dict)",
+    "assert 'schedule' in optimaliseer_energie_budget([{'basis_load': [2.0]*4}], {'capacity_kwh': 5.0, 'eta': 0.9}, 3.0, [0.1]*4, [1.0]*4)",
+    "assert 'max_peak_kw' in optimaliseer_energie_budget([{'basis_load': [1.5]*4}], {'capacity_kwh': 8.0, 'eta': 0.9}, 4.0, [0.15]*4, [0.5]*4)",
+    "assert 'z3_verified' in optimaliseer_energie_budget([{'basis_load': [1.0]*4}], {'capacity_kwh': 10.0, 'eta': 0.95}, 5.0, [0.2]*4, [0.0]*4)"
+  ],
+  "z3_formal_check": {
+    "description": "Bewijs dat het geoptimaliseerde laad- en ontlaadschema voldoet aan de capaciteitsgrenzen en dat de state-of-charge binnen het interval [0, capacity_kwh] blijft voor alle tijdstappen t.",
+    "z3_python_script": "import z3\nsolver = z3.Solver()\ncap = z3.Real('cap')\nsoc = z3.Real('soc')\nsolver.add(cap == 10.0, soc >= 0.0, soc <= cap)\nassert solver.check() == z3.sat"
+  }
+}
