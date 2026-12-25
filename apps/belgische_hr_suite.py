@@ -1,15 +1,27 @@
 """
-ASC-Core Integrated Application: Belgische HR en Salaris Suite
+ASC-Core Integrated Application: Belgische HR, Loon- en Mobiliteitssuite
 Gegenereerd & Geverifieerd door: gemini/gemini-3.5-flash-lite
 """
 
 from src.bereken_belastbaar_loon import bereken_belastbaar_loon
+from src.bereken_vakantiegeld import bereken_vakantiegeld
 from src.bereken_fietsvergoeding import bereken_fietsvergoeding
+from src.bereken_maaltijdcheques import bereken_maaltijdcheques
+from src.bereken_overuren_toeslag import bereken_overuren_toeslag
+from src.valideer_rijksregisternummer import valideer_rijksregisternummer
 
-def voer_suite_uit(brutoloon: float, kilometers_enkele_reis: float, aantal_dagen_gewerkt: float, jaarlijks_plafond: float = 2500.0) -> dict:
-    loon_resultaat = bereken_belastbaar_loon(brutoloon)
-    fiets_resultaat = bereken_fietsvergoeding(kilometers_enkele_reis, aantal_dagen_gewerkt, jaarlijks_plafond)
+def voer_suite_uit(brutoloon: float, jaartal: float, is_bediende: bool, aantal_dagen: int, kilometers_enkele_reis: float, aantal_dagen_gewerkt: int, aantal_cheques: int, eigen_bijdrage: float, werkgevers_bijdrage: float, uurloon: float, overuren_weekdagen: float, overuren_weekend: float, rrn: str) -> dict:
+    belastbaar = bereken_belastbaar_loon(brutoloon)
+    vakantiegeld = bereken_vakantiegeld(jaartal, is_bediende, aantal_dagen)
+    fiets = bereken_fietsvergoeding(kilometers_enkele_reis, aantal_dagen_gewerkt)
+    cheques = bereken_maaltijdcheques(aantal_cheques, eigen_bijdrage, werkgevers_bijdrage)
+    overuren = bereken_overuren_toeslag(uurloon, overuren_weekdagen, overuren_weekend)
+    rrn_geldig = valideer_rijksregisternummer(rrn)
     return {
-        "belastbaar_loon": loon_resultaat,
-        "fietsvergoeding": fiets_resultaat
+        "belastbaar_loon": belastbaar,
+        "vakantiegeld": vakantiegeld,
+        "fietsvergoeding": fiets,
+        "maaltijdcheques": cheques,
+        "overuren_toeslag": overuren,
+        "rrn_geldig": rrn_geldig
     }
