@@ -64,7 +64,11 @@ Geef UITSLUITEND geldig JSON terug (geen markdown, geen uitleg) met exact deze s
     "z3_python_script": "solver = z3.Solver()\\nx = z3.Real('x')\\nsolver.add(x > 0, x < 0)\\nassert solver.check() == z3.unsat"
   }}
 }}
-Zorg dat 'verification_assertions' 4 tot 6 concrete Python assert-regels bevatten (inclusief randgevallen).
+Zorg dat 'verification_assertions' 4 tot 6 regels bevat die ALLEMAAL beginnen met 'assert '.
+GEEN try/except-blokken, GEEN if-statements, GEEN variabelen, GEEN andere Python-constructies.
+Elke regel is exact één assert-statement: "assert functie_naam(args) == verwachte_waarde".
+Om exception-gedrag te testen gebruik je GEEN try/except — de assertions testen alleen
+normale uitkomsten. Tests voor ongeldige input komen later via spec_refiner.
 """
     for poging in range(1, 4):
         try:

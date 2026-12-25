@@ -48,6 +48,35 @@ jobs:
             python -m factory.architect
           fi
 
+      - name: Repareer G0-fails automatisch
+        run: |
+          # Stap 1: mechanisch (gratis)
+          python -m factory.network.repair_g0 || true
+
+          # Stap 2: AI-route voor de resterende failures
+          # Vind alle specs die nog steeds G0-falen
+          FAILS=""
+          for spec in specs/*.json; do
+            if ! python -m factory.spec_schema "$spec" 2>/dev/null; then
+              name=$(basename "$spec" .json)
+              FAILS="$FAILS,$name"
+            fi
+          done
+          FAILS="${FAILS#,}"  # verwijder leading comma
+          if [ -n "$FAILS" ]; then
+            echo "Spec-fixer op: $FAILS"
+            python -m factory.network.spec_fixer --only="$FAILS" || true
+          else
+            echo "Geen G0-fails meer na mechanische repair"
+          fi
+        env:
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          ASC_FREE_TIER_ONLY: "1"
+
       - name: Sla nieuwe specificaties & onderzoeksdossiers op
         run: |
           mkdir -p specs research
