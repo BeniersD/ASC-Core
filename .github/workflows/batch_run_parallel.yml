@@ -105,7 +105,9 @@ jobs:
           pattern: result-*
           merge-multiple: true
           path: /tmp/results/
-        continue-on-error: true
+        # Geen continue-on-error: download-artifact faalt alleen als er GEEN
+        # artifacts zijn, wat een geldige uitkomst is (0 workers geslaagd).
+        # De summary-stap handelt lege /tmp/results/ zelf af.
 
       - name: Voeg samen tot batch-metrics
         run: |

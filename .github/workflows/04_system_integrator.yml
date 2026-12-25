@@ -13,6 +13,13 @@ permissions:
   pull-requests: write
   models: read
 
+concurrency:
+  group: asc-core-stage-04-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  ASC_FREE_TIER_ONLY: "1"
+
 jobs:
   integrate-suites:
     runs-on: ubuntu-latest
@@ -21,34 +28,52 @@ jobs:
       GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
       OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
       GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-      MISTRAL_API_KEY: ${{ secrets.MISTRAL_API_KEY }}
-      HF_TOKEN: ${{ secrets.HF_TOKEN }}      
+      HF_TOKEN: ${{ secrets.HF_TOKEN }}
     steps:
       - uses: actions/checkout@v4
         with:
           ref: main
+          fetch-depth: 0
 
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
 
-      - name: Installeer AI SDK's
-        run: pip install groq google-genai anthropic openrouter
+      - name: Installeer AI SDK's (free-tier only)
+        # anthropic verwijderd — geen gratis tier. Zie FREE_TIER_POLICY.md §3.
+        run: pip install groq google-genai openrouter
 
       - name: Bundel modules tot eindapplicaties (apps/)
         run: timeout 90s python factory/integrator.py || echo "Integratie klaar"
 
-      - name: Publiceer bijgewerkte Suites naar main
+      - name: Publiceer bijgewerkte suites naar main
+        # Grondwet regel 7: geen -X ours. Bij conflict: stoppen + escaleren.
         run: |
           git config --global user.name "ASC-Core Integration Architect"
-          git config --global user.email "asc-integrator@https://github.com"
+          git config --global user.email "asc-integrator@users.noreply.github.com"
           git rm -rf --cached --ignore-unmatch "**/__pycache__" "*.pyc" || true
           find . -type d -name "__pycache__" -exec rm -rf {} + 2>/dev/null || true
-          if [[ -n $(git status --porcelain) ]]; then
-            git add -A
-            git commit -m "ASC-Core Integration: Eindapplicaties bijgewerkt [skip ci]" || echo "Niets te committen"
-            git pull --rebase -X ours origin main || true
-            git push
+
+          if [[ -z $(git status --porcelain) ]]; then
+            echo "Geen wijzigingen — niets te publiceren."
+            exit 0
           fi
 
+          git add -A
+          git commit -m "ASC-Core Integration: Eindapplicaties bijgewerkt [skip ci]" || {
+            echo "Niets te committen."
+            exit 0
+          }
+
+          git fetch origin main
+          if ! git pull --rebase origin main; then
+            git rebase --abort || true
+            echo "::error::Rebase-conflict met main. Handmatige interventie vereist."
+            gh issue create \
+              --title "[conflict] Integrator kan niet syncen met main" \
+              --body "De integratie-batch botst met main. Handmatige merge of rebase nodig. Zie AUTONOMY_BOUNDARIES.md regel 13." \
+              --label "owner-ratification,merge-conflict"
+            exit 1
+          fi
+
+          git push

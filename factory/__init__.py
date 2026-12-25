@@ -1,1 +1,0 @@
-# ASC-Core factory package
