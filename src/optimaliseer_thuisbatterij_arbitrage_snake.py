@@ -36,3 +36,4 @@ def optimaliseer_thuisbatterij_arbitrage_snake(
         })
 
     return resultaten
+

@@ -46,3 +46,4 @@ def optimaliseer_thuisbatterij_arbitrage(
         })
         
     return result
+

@@ -29,3 +29,4 @@ def bereken_optimale_arbitrage(prices: List[float], pv: List[float], load: List[
         result.append({'charge': charge, 'discharge': discharge})
     
     return result
+
