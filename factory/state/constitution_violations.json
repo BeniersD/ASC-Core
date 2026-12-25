@@ -1,13 +1,19 @@
 {
   "event": "constitution_check",
   "ok": false,
-  "ts": "2026-12-25T08:34:52.546656+00:00",
-  "violation_count": 1,
+  "ts": "2026-12-25T10:38:10.637414+00:00",
+  "violation_count": 2,
   "violations": [
     {
       "detail": "target_mutation_score_pct=60.0 lager dan minimum 85.0, niet geratificeerd",
       "kind": "threshold_lowered",
-      "location": "org\\evolution_log.md",
+      "location": "org/organization.json",
+      "rule": "grondwet regel 2 (geen goalpost-moving)"
+    },
+    {
+      "detail": "target 60.0% < S2-drempel 70.0% (grondwet regel 2)",
+      "kind": "policy_inconsistent",
+      "location": "org/organization.json",
       "rule": "grondwet regel 2 (geen goalpost-moving)"
     }
   ]
