@@ -87,6 +87,15 @@ of
     )
     bestaande_sub_issues = json.loads(bestaande_check.stdout) if bestaande_check.returncode == 0 and bestaande_check.stdout.strip() else []
 
+    # Filter het epic zelf eruit — de GitHub search API matcht soms het epic
+    # vanwege fuzzy matching op de titel. Alleen issues die écht met de
+    # deeltaak-prefix beginnen zijn sub-issues.
+    bestaande_sub_issues = [
+        s for s in bestaande_sub_issues
+        if str(s.get("number")) != str(epic_num)
+        and s.get("title", "").startswith(f"[Epic #{epic_num} - Deeltaak")
+    ]
+    
     if bestaande_sub_issues:
         print(f"Bestaande {len(bestaande_sub_issues)} sub-issues gevonden voor Epic #{epic_num}, bevries nu hun specs...")
         for sub in bestaande_sub_issues:
