@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-25T21:25:29.216528+00:00",
+  "updated_at": "2026-12-25T21:33:53.147332+00:00",
   "software_modules": [
     {
       "function_name": "bereken_btw",
@@ -250,7 +250,7 @@
     },
     {
       "suite_name": "financiele_facturatie_suite",
-      "title": "Financi\u00eble Facturatie, BTW, IBAN en Offertes Suite",
+      "title": "Financi\u00eble Facturatie & Offertes Suite",
       "included_functions": [
         "bereken_btw",
         "valideer_iban",
@@ -300,10 +300,9 @@
       "suite_name": "vlaamse_energie_suite",
       "title": "Vlaamse Energie & Zonnepanelen Totaalplatform",
       "included_functions": [
-        "bereken_capaciteitstarief",
-        "bereken_mijnverbouwpremie_warmtepomp",
         "bereken_tvr",
         "simuleer_thuisbatterij_dag",
+        "bereken_capaciteitstarief",
         "valideer_ean_code"
       ]
     },
@@ -333,5 +332,5 @@
       "title": "Formal Verification and Stochastic Model Predictive Control for Residential Multi-Energy Microgrids under Capacity Tariffs"
     }
   ],
-  "knowledge_hash": "7f6a7b1f4b46a0f3082f7869c47442a8217e3cf39abc5b17a5d28e65374fc4b5"
+  "knowledge_hash": "9c4e7bce635d39b8b5543569e62d54d4db7234d94867787288c4a5054b33b675"
 }
