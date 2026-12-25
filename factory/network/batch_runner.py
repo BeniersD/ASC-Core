@@ -60,11 +60,10 @@ def _run_one(spec_path: str, max_it: int, prefer_provider: str | None = None) ->
     }
 
     code_path = f"src/{spec.function_name}.py"
-    if not os.path.exists(code_path):
-        return BatchResult(spec_path, task_id, "no_code",
-                           error=f"src/{spec.function_name}.py ontbreekt")
-
+    # Geen early return: nieuwe specs hebben nog geen src/ — de engineer
+    # genereert die. existing_code=None triggert de normale loop.
     existing_code = Path(code_path).read_text() if os.path.exists(code_path) else None
+        
     try:
         result = convergeer(
             spec_dict,
