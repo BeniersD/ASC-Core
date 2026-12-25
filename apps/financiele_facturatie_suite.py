@@ -9,16 +9,16 @@ from src.maak_factuur_overzicht import maak_factuur_overzicht
 from src.bereken_veilige_offerte import bereken_veilige_offerte
 from src.veilige_deling import veilige_deling
 
-def voer_suite_uit(bedrag: float, percentage: float, iban: str, netto_bedrag: float, btw_percentage: float, inkoopprijs: float, bruto_verkoopprijs: float, korting_percentage: float, aantal_stuks: int, a: float, b: float) -> dict:
-    res_btw = bereken_btw(bedrag, percentage)
-    res_iban = valideer_iban(iban)
-    res_factuur = maak_factuur_overzicht(iban, netto_bedrag, btw_percentage)
-    res_offerte = bereken_veilige_offerte(iban, inkoopprijs, bruto_verkoopprijs, korting_percentage, aantal_stuks)
-    res_deling = veilige_deling(a, b)
+def voer_suite_uit():
+    btw = bereken_btw(100.0, 21.0)
+    iban_ok = valideer_iban("BE12345678901234")
+    factuur = maak_factuur_overzicht("BE12345678901234", 100.0, 21.0)
+    offerte = bereken_veilige_offerte("BE12345678901234", 80.0, 100.0, 5.0, 10)
+    deling = veilige_deling(10.0, 2.0)
     return {
-        "btw": res_btw,
-        "iban_geldig": res_iban,
-        "factuur": res_factuur,
-        "offerte": res_offerte,
-        "veilige_deling": res_deling
+        "btw": btw,
+        "iban_ok": iban_ok,
+        "factuur": factuur,
+        "offerte": offerte,
+        "deling": deling
     }

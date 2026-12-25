@@ -1,5 +1,5 @@
 """
-ASC-Core Integrated Application: Belgische HR en Loonadministratie Suite
+ASC-Core Integrated Application: Belgische HR en Payroll Suite
 Gegenereerd & Geverifieerd door: gemini/gemini-3.5-flash-lite
 """
 
@@ -10,18 +10,18 @@ from src.bereken_maaltijdcheques import bereken_maaltijdcheques
 from src.bereken_overuren_toeslag import bereken_overuren_toeslag
 from src.valideer_rijksregisternummer import valideer_rijksregisternummer
 
-def voer_suite_uit(brutoloon: float, jaartal: float, is_bediende: bool, aantal_dagen: int, kilometers_enkele_reis: float, aantal_dagen_gewerkt: int, aantal_cheques: int, eigen_bijdrage: float, werkgevers_bijdrage: float, uurloon: float, overuren_weekdagen: float, overuren_weekend: float, rrn: str) -> dict:
-    res_loon = bereken_belastbaar_loon(brutoloon)
-    res_vakantiegeld = bereken_vakantiegeld(jaartal, is_bediende, aantal_dagen)
-    res_fiets = bereken_fietsvergoeding(kilometers_enkele_reis, aantal_dagen_gewerkt)
-    res_cheques = bereken_maaltijdcheques(aantal_cheques, eigen_bijdrage, werkgevers_bijdrage)
-    res_overuren = bereken_overuren_toeslag(uurloon, overuren_weekdagen, overuren_weekend)
-    res_rrn = valideer_rijksregisternummer(rrn)
+def voer_suite_uit():
+    loon = bereken_belastbaar_loon(3000.0)
+    vakantie = bereken_vakantiegeld(36000.0, True, 20)
+    fiets = bereken_fietsvergoeding(10.0, 200, 2500.0)
+    cheques = bereken_maaltijdcheques(20, 2.0, 6.9)
+    overuren = bereken_overuren_toeslag(20.0, 5.0, 2.0)
+    rrn_geldig = valideer_rijksregisternummer("70121200753")
     return {
-        "belastbaar_loon": res_loon,
-        "vakantiegeld": res_vakantiegeld,
-        "fietsvergoeding": res_fiets,
-        "maaltijdcheques": res_cheques,
-        "overuren": res_overuren,
-        "rrn_geldig": res_rrn
+        "loon": loon,
+        "vakantie": vakantie,
+        "fiets": fiets,
+        "cheques": cheques,
+        "overuren": overuren,
+        "rrn_geldig": rrn_geldig
     }

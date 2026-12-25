@@ -1,13 +1,11 @@
 {
-  "timestamp": "2026-12-25T11:56:46.894633+00:00",
+  "timestamp": "2026-12-25T21:43:37.261379+00:00",
   "suite_name": "smart_grid_smpc_suite",
-  "title": "Smart Grid & Batterij Optimalisatie Suite",
+  "title": "Smart Grid SMPC Optimalisatie Suite",
   "included_functions": [
-    "simuleer_thuisbatterij_dag",
-    "enforce_peak_constraints",
     "optimize_microgrid_smpc"
   ],
-  "architect_model": "openrouter/openrouter/free",
+  "architect_model": "gemini/gemini-3.5-flash-lite",
   "integration_status": "VERIFIED",
-  "app_hash": "5feef4898ee5e08ee6c79f62a94d90d0d9c79f9d2d4f9ca004e49a7324291db3"
+  "app_hash": "abcce97b2875be72a8e012de5fd23dd308d6f14249dbb594c94cbc64e55cbb80"
 }

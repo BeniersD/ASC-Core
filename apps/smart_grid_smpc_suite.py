@@ -1,19 +1,12 @@
 """
-ASC-Core Integrated Application: Smart Grid & Batterij Optimalisatie Suite
-Gegenereerd & Geverifieerd door: openrouter/openrouter/free
+ASC-Core Integrated Application: Smart Grid SMPC Optimalisatie Suite
+Gegenereerd & Geverifieerd door: gemini/gemini-3.5-flash-lite
 """
 
-from src.simuleer_thuisbatterij_dag import simuleer_thuisbatterij_dag
-from src.enforce_peak_constraints import enforce_peak_constraints
 from src.optimize_microgrid_smpc import optimize_microgrid_smpc
 
-def voer_suite_uit(verbruik: list, productie: list, cap: float, net_power: list, target: float, max_batt: float, demand: float, soc: float, limit: float) -> dict:
-    sim = simuleer_thuisbatterij_dag(verbruik, productie, cap)
-    adj_p, peak = enforce_peak_constraints(net_power, target, max_batt)
-    opt_p = optimize_microgrid_smpc(demand, soc, limit)
-    
+def voer_suite_uit(power_demand: float, battery_soc: float, tariff_limit: float) -> dict:
+    opt = optimize_microgrid_smpc(power_demand, battery_soc, tariff_limit)
     return {
-        "simulatie": sim,
-        "piek_beperking": {"profiel": adj_p, "piek": peak},
-        "smpc_optimalisatie": opt_p
+        "optimal_power": opt
     }
