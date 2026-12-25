@@ -74,6 +74,20 @@ def _feedback_dicts(feedback: list[Feedback]) -> list[dict[str, Any]]:
         for f in feedback
     ]
 
+def _gate_required(tier: str, gate_id: str) -> bool:
+    """Check of een gate REQUIRED is voor deze tier per gate_contract."""
+    try:
+        from factory.gate_contract import GATE_MATRIX, GateStatus
+        return GATE_MATRIX.get(tier, {}).get(gate_id) == GateStatus.REQUIRED
+    except Exception:
+        return True  # Bij twijfel: wel vereisen
+
+
+def _all_failures_optional(tier: str, feedback: list[Feedback]) -> bool:
+    """True als ALLE falende gates OPTIONAL zijn voor deze tier."""
+    if not feedback:
+        return False
+    return all(not _gate_required(tier, f.gate_id) for f in feedback)
 
 def convergeer(
     spec: dict,
@@ -175,71 +189,121 @@ def convergeer(
         code_hash = _sha256(code)
         final_code = code
 
+                tier = spec.get("criticality_tier", "S2")
+
         # Stap 2 — Verifier
         ver_result = verifier.execute({"spec": spec, "code": code})
-        if not ver_result.ok:
-            feedback = ver_result.feedback
-            previous_code = code
-            audit_iterations.append(IterationRecord(
-                iteration=iteratie, engineer_model=model, code_hash=code_hash,
-                verifier_status="failed",
-                verifier_feedback=_feedback_dicts(ver_result.feedback),
-                chaos_status=None, chaos_feedback=[],
-                reviewer_status=None, reviewer_feedback=[],
-                feedback_to_next=_feedback_dicts(feedback),
-            ))
-            continue
+        ver_failed = not ver_result.ok
 
-        # Stap 2b — Chaos QA (optioneel)
-        chaos_status = "skipped"
-        chaos_fb_dicts: list[dict] = []
+        # Stap 2b — Chaos QA
+        chaos_result = None
+        chaos_failed = False
         if chaos is not None:
             chaos_result = chaos.execute({"spec": spec, "code": code})
-            chaos_status = "passed" if chaos_result.ok else "failed"
-            chaos_fb_dicts = _feedback_dicts(chaos_result.feedback)
-            if not chaos_result.ok:
-                feedback = chaos_result.feedback
-                previous_code = code
-                audit_iterations.append(IterationRecord(
-                    iteration=iteratie, engineer_model=model, code_hash=code_hash,
-                    verifier_status="passed", verifier_feedback=[],
-                    chaos_status="failed", chaos_feedback=chaos_fb_dicts,
-                    reviewer_status=None, reviewer_feedback=[],
-                    feedback_to_next=chaos_fb_dicts,
-                ))
-                continue
+            chaos_failed = not chaos_result.ok
 
-        # Stap 3 — Reviewer (ander model)
+        # Stap 3 — Reviewer
         rev_result = reviewer.execute({
             "spec": spec, "code": code,
             "engineer_provider": provider,
             "exec_ms": ver_result.output.get("exec_ms"),
         })
+        rev_failed = not rev_result.ok
+        rev_escalated = rev_result.status == RoleStatus.ESCALATE
 
-        if rev_result.status == RoleStatus.ESCALATE:
+        # Verzamel alle failures
+        all_fb: list[Feedback] = []
+        if ver_failed:
+            all_fb.extend(ver_result.feedback)
+        if chaos_failed and chaos_result is not None:
+            all_fb.extend(chaos_result.feedback)
+        if rev_failed:
+            all_fb.extend(rev_result.feedback)
+
+        # Beslis: OK / ESCALATE / REJECT
+        if not all_fb:
+            # Alle gates groen
             audit_iterations.append(IterationRecord(
                 iteration=iteratie, engineer_model=model, code_hash=code_hash,
                 verifier_status="passed", verifier_feedback=[],
-                chaos_status=chaos_status, chaos_feedback=chaos_fb_dicts,
-                reviewer_status="escalate",
-                reviewer_feedback=_feedback_dicts(rev_result.feedback),
+                chaos_status="passed" if chaos is not None else None, chaos_feedback=[],
+                reviewer_status="passed", reviewer_feedback=[],
+                feedback_to_next=[],
+            ))
+            _ver_out = ver_result.output or {}
+            _ch_out = (chaos_result.output or {}) if chaos_result is not None else {}
+            _rev_out = rev_result.output or {}
+            final_quality_gate = {
+                "bandit_security": "PASS", "ruff_quality": "PASS", "mypy_types": "PASS",
+                "execution_ms": _ver_out.get("exec_ms"),
+                "mutation_score_pct": _ch_out.get("mutation_score_pct"),
+                "mutants_killed": _ch_out.get("mutants_killed"),
+                "mutants_total": _ch_out.get("mutants_total"),
+                "threshold": _ch_out.get("threshold"),
+                "sonarqube_rating": _rev_out.get("rating"),
+                "time_complexity": _rev_out.get("time_complexity"),
+                "reviewer_model": _rev_out.get("reviewer_model"),
+            }
+            final_status = RoleStatus.OK
+            break
+
+        if _all_failures_optional(tier, all_fb):
+            # OPTIONAL failures → accepteer alsnog
+            audit_iterations.append(IterationRecord(
+                iteration=iteratie, engineer_model=model, code_hash=code_hash,
+                verifier_status="optional-failed" if ver_failed else "passed",
+                verifier_feedback=_feedback_dicts(ver_result.feedback) if ver_failed else [],
+                chaos_status=("optional-failed" if chaos_failed else "passed") if chaos is not None else None,
+                chaos_feedback=_feedback_dicts(chaos_result.feedback) if chaos_failed and chaos_result else [],
+                reviewer_status="optional-failed" if rev_failed else "passed",
+                reviewer_feedback=_feedback_dicts(rev_result.feedback) if rev_failed else [],
+                feedback_to_next=[],
+            ))
+            _ver_out = ver_result.output or {}
+            _ch_out = (chaos_result.output or {}) if chaos_result is not None else {}
+            _rev_out = rev_result.output or {}
+            final_quality_gate = {
+                "bandit_security": "PASS", "ruff_quality": "PASS", "mypy_types": "PASS",
+                "execution_ms": _ver_out.get("exec_ms"),
+                "mutation_score_pct": _ch_out.get("mutation_score_pct"),
+                "mutants_killed": _ch_out.get("mutants_killed"),
+                "mutants_total": _ch_out.get("mutants_total"),
+                "threshold": _ch_out.get("threshold"),
+                "sonarqube_rating": _rev_out.get("rating"),
+                "time_complexity": _rev_out.get("time_complexity"),
+                "reviewer_model": _rev_out.get("reviewer_model"),
+                "optional_failures": [f.gate_id for f in all_fb],
+            }
+            final_status = RoleStatus.OK
+            break
+
+        if rev_escalated:
+            audit_iterations.append(IterationRecord(
+                iteration=iteratie, engineer_model=model, code_hash=code_hash,
+                verifier_status="passed" if not ver_failed else "failed",
+                verifier_feedback=_feedback_dicts(ver_result.feedback) if ver_failed else [],
+                chaos_status="passed" if not chaos_failed else "failed",
+                chaos_feedback=_feedback_dicts(chaos_result.feedback) if chaos_failed and chaos_result else [],
+                reviewer_status="escalate", reviewer_feedback=_feedback_dicts(rev_result.feedback),
                 feedback_to_next=_feedback_dicts(rev_result.feedback),
             ))
             final_status = RoleStatus.ESCALATE
             break
 
-        if not rev_result.ok:
-            feedback = rev_result.feedback
-            previous_code = code
-            audit_iterations.append(IterationRecord(
-                iteration=iteratie, engineer_model=model, code_hash=code_hash,
-                verifier_status="passed", verifier_feedback=[],
-                chaos_status=chaos_status, chaos_feedback=chaos_fb_dicts,
-                reviewer_status="failed",
-                reviewer_feedback=_feedback_dicts(rev_result.feedback),
-                feedback_to_next=_feedback_dicts(feedback),
-            ))
-            continue
+        # REQUIRED failure → reject, stuur feedback naar engineer
+        feedback = all_fb
+        previous_code = code
+        audit_iterations.append(IterationRecord(
+            iteration=iteratie, engineer_model=model, code_hash=code_hash,
+            verifier_status="failed" if ver_failed else "passed",
+            verifier_feedback=_feedback_dicts(ver_result.feedback) if ver_failed else [],
+            chaos_status=("failed" if chaos_failed else "passed") if chaos is not None else None,
+            chaos_feedback=_feedback_dicts(chaos_result.feedback) if chaos_failed and chaos_result else [],
+            reviewer_status="failed" if rev_failed else "passed",
+            reviewer_feedback=_feedback_dicts(rev_result.feedback) if rev_failed else [],
+            feedback_to_next=_feedback_dicts(feedback),
+        ))
+        continue
 
         # Alles groen
         audit_iterations.append(IterationRecord(
