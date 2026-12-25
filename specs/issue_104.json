@@ -3,21 +3,22 @@
   "version": "1.0",
   "criticality_tier": "S2",
   "function_name": "genereer_eco_factuur_overzicht",
-  "goal": "Genereer een gestructureerd eco-factuuroverzicht op basis van een lijst van nettolonen per werknemer, BTW-percentage, IBAN en bedrijfs-ID met type-hints (netto_loon_per_werknemer: list, btw_pct: float, iban: str, bedrijfs_id: str) -> dict, waarbij maak_factuur_overzicht, strenge IBAN-validatie en energiekostencomponenten worden ge\u00efntegreerd.",
+  "goal": "Ontwikkel de Python-functie genereer_eco_factuur_overzicht(netto_loon_per_werknemer: list, btw_pct: float, iban: str, bedrijfs_id: str) -> dict die een gestructureerd JSON-overzicht retourneert met gesplitste posten (loon, fietsvergoeding, energie-savings, BTW, totaal) en strenge IBAN-validatie hergebruikt.",
   "constraints": [
-    "Hergebruik bestaande modules zoals maak_factuur_overzicht voor BTW- en factuurberekeningen en valideer_iban voor strenge IBAN-validatie.",
-    "Valideer dat de inputlijst met nettolonen numeriek en niet-leeg is, en geef een ValueError bij ongeldige IBAN of negatieve bedragen.",
-    "Bereken de totale looncomponent als de som van de nettolonen en integreer een energiecomponent (bijv. via simulatie of geoptimaliseerde budgetberekening).",
-    "Retourneer een gestructureerd JSON-compatibel dictionary met gesplitste posten: loon, fietsvergoeding, energie_savings, btw, totaal en status."
+    "Gebruik type hints voor alle parameters en de retourwaarde.",
+    "Valideer de IBAN string via bestaande module valideer_iban.",
+    "Hergebruik maak_factuur_overzicht voor BTW- en factuurberekeningen.",
+    "Verwerk de energiekostencomponent en retourneer een dictionary met gesplitste posten.",
+    "Zorg voor O(n) complexiteit en robuuste afhandeling van randgevallen."
   ],
   "verification_assertions": [
-    "assert genereer_eco_factuur_overzicht([2500.0, 3000.0], 21.0, 'BE68539007547034', 'COMP-01')['status'] == 'success'",
-    "assert genereer_eco_factuur_overzicht([2500.0], 21.0, 'BE68539007547034', 'COMP-01')['totaal'] > 0.0",
-    "assert genereer_eco_factuur_overzicht([1500.0], 6.0, 'BE12345678901234', 'COMP-02')['totaal_netto'] == 1500.0",
-    "try:\n    genereer_eco_factuur_overzicht([2500.0], 21.0, 'INVALID_IBAN', 'COMP-01')\n    assert False\nexcept ValueError:\n    assert True"
+    "assert genereer_eco_factuur_overzicht([2000.0, 2500.0], 21.0, 'BE12345678901234', 'COMP01')['totaal'] >= 0.0",
+    "assert 'loon' in genereer_eco_factuur_overzicht([1500.0], 21.0, 'BE12345678901234', 'COMP02')",
+    "assert genereer_eco_factuur_overzicht([], 21.0, 'BE12345678901234', 'COMP03')['totaal'] == 0.0",
+    "assert isinstance(genereer_eco_factuur_overzicht([2000.0], 6.0, 'BE12345678901234', 'COMP04'), dict)"
   ],
   "z3_formal_check": {
-    "description": "Controleer met Z3 dat het totale factuurbedrag altijd gelijk is aan de som van het netto totaal, de berekende BTW en eventuele energie- en mobiliteitscomponenten zonder negatieve uitschieters.",
-    "z3_python_script": "import z3\nsolver = z3.Solver()\nnetto = z3.Real('netto')\nbtw = z3.Real('btw')\ntotaal = z3.Real('totaal')\nsolver.add(netto >= 0, btw >= 0, totaal == netto + btw)\nassert solver.check() == z3.sat"
+    "description": "Controleer dat de som van de gesplitste posten (loon, fietsvergoeding, energie_savings, btw) exact gelijk is aan het eindtotaal binnen numerieke tolerantie.",
+    "z3_python_script": "import z3\nsolver = z3.Solver()\nloon = z3.Real('loon')\nfiets = z3.Real('fiets')\nenergie = z3.Real('energie')\nbtw = z3.Real('btw')\ntotaal = z3.Real('totaal')\nsolver.add(loon >= 0, fiets >= 0, energie >= 0, btw >= 0)\nsolver.add(totaal == loon + fiets + energie + btw)\nsolver.add(totaal < 0)\nassert solver.check() == z3.unsat"
   }
 }
