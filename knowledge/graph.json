@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-25T10:16:56.000928+00:00",
+  "updated_at": "2026-12-25T11:04:57.998353+00:00",
   "software_modules": [
     {
       "function_name": "bereken_btw",
@@ -48,7 +48,7 @@
       "goal": "Berekent de totale bruto toeslag voor overuren waarbij weekdagentoestanden 50% extra en weekendtoestanden 100% extra worden vergoed, gebaseerd op het uurloon. Retourneert het resultaat afgerond op 2 decimalen.",
       "big_o": "O(1)",
       "mutation_score_pct": 100.0,
-      "record_hash": "1a978c5ea65db1ff8138be3d895c4a40476641645346cfcaebd81e2518f709d9"
+      "record_hash": "c2870e9fbbb11c29752f4dd39d6a7f65a7bd5164f737a602b5939c344ca93db5"
     },
     {
       "function_name": "valideer_rijksregisternummer",
@@ -173,22 +173,15 @@
       "function_name": "bereken_thuisbatterij_piekafvlakking",
       "goal": "Berekent de vereenvoudigde gepersonaliseerde piekafvlakking van een thuisbatterij op basis van een kwartierprofiel en een target piek, met type-hints (net_load_profile: List[float], max_capacity_kwh: float, max_power_kw: float, target_peak_kw: float) -> Tuple[float, List[float]].",
       "big_o": "O(n)",
-      "mutation_score_pct": 50.0,
-      "record_hash": "3119555090276016d5d42ebc64eb06aa19ccca94f40c00156ff81f37fe12530c"
+      "mutation_score_pct": 100.0,
+      "record_hash": "555dfe2a4787bf755d46aad2478ad20570d97550196df819371219ff35e94684"
     },
     {
       "function_name": "optimaliseer_thuisbatterij_arbitrage",
       "goal": "Optimaliseer in O(n) tijd de laad- en ontlaadstrategie voor een thuisbatterij op basis van EPEX-prijzen, zonneproductie, en capaciteitstarieven, met strikte type\u2011hints (prices: List[float], pv: List[float], load: List[float], capacity: float, rte: float, peak_limit: float) -> List[Dict[str, float]].",
       "big_o": "O(n)",
-      "mutation_score_pct": 0.0,
-      "record_hash": "3f9d991147cdc1acb625a7a1610d32fbb3829d609b41dc91e4b4d3655e15e999"
-    },
-    {
-      "function_name": "bereken_thuisbatterij_piekafvlakking",
-      "goal": "Berekent de vereenvoudigde gepersonaliseerde piekafvlakking van een thuisbatterij op basis van een kwartierprofiel en een target piek, met type-hints (net_load_profile: List[float], max_capacity_kwh: float, max_power_kw: float, target_peak_kw: float) -> Tuple[float, List[float]].",
-      "big_o": "O(n)",
-      "mutation_score_pct": 0.0,
-      "record_hash": "f5642af8ffbadc3a84e73a0bf54a779b1601807b3dc083545b4f62868452ee18"
+      "mutation_score_pct": 100.0,
+      "record_hash": "59a94dabe8d45b22980f433f266379af484fc23944c260050fa5da0109b4cd0d"
     },
     {
       "function_name": "veilige_deling",
@@ -244,11 +237,13 @@
     },
     {
       "suite_name": "financiele_facturatie_suite",
-      "title": "Financi\u00eble Facturatie en Offerte Suite",
+      "title": "Financi\u00eble Facturatie en Offertes",
       "included_functions": [
         "bereken_btw",
         "valideer_iban",
-        "maak_factuur_overzicht"
+        "maak_factuur_overzicht",
+        "bereken_veilige_offerte",
+        "veilige_deling"
       ]
     },
     {
@@ -309,5 +304,5 @@
       "title": "Formal Verification and Stochastic Model Predictive Control for Residential Multi-Energy Microgrids under Capacity Tariffs"
     }
   ],
-  "knowledge_hash": "717428660f8e5f2d0c82670e1c5b095632e83939c8ef4c5048439f67f171e257"
+  "knowledge_hash": "fc1be3a3b9d635821c5967662b96ae4129e56f2181307a53504142ca9b0dfcea"
 }
