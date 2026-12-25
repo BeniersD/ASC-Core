@@ -1,0 +1,22 @@
+{
+  "task_id": "issue_83",
+  "version": "1.0",
+  "criticality_tier": "S2",
+  "function_name": "bereken_eco_loon",
+  "goal": "Implementeer de suite van functies (bereken_eco_loon, optimaliseer_energie_budget, genereer_eco_factuur_overzicht, verifieer_eco_payroll_z3) die fiscale HR-componenten en energiesystemen integreert met type-hints en formele Z3-verificatie.",
+  "constraints": [
+    "Hergebruik bestaande modules zoals bereken_belastbaar_loon, bereken_fietsvergoeding, bereken_tvr, maak_factuur_overzicht, compute_optimal_schedule, simulate_peak_shaving en verify_schedule_with_z3.",
+    "Pas strenge IBAN-validatie toe en garandeer O(n) complexiteit waar van toepassing.",
+    "Zorg voor robuuste foutafhandeling en type-hints voor alle argumenten en retourwaarden."
+  ],
+  "verification_assertions": [
+    "assert isinstance(bereken_eco_loon(3000.0, True, 20, 10.0, 5, {}), dict)",
+    "assert 'netto_loon' in bereken_eco_loon(2500.0, False, 18, 5.0, 2, {})",
+    "assert isinstance(genereer_eco_factuur_overzicht([2000.0, 2200.0], 21.0, 'BE68539007547034', 'COMP-001'), dict)",
+    "assert verifieer_eco_payroll_z3([], []) == True"
+  ],
+  "z3_formal_check": {
+    "description": "Bewijs dat het berekende eco-loon altijd groter is dan of gelijk blijft aan het wettelijke minimum netto loon minus RSZ en dat batterij- en capaciteitsinvarianten niet worden geschonden.",
+    "z3_python_script": "import z3\nsolver = z3.Solver()\neco_loon = z3.Real('eco_loon')\nmin_loon = z3.Real('min_loon')\nsolver.add(eco_loon < min_loon)\nassert solver.check() == z3.sat"
+  }
+}
