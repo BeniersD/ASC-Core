@@ -4,3 +4,4 @@
 {"event": "constitution_check", "ok": false, "ts": "2026-12-25T08:32:13.983826+00:00", "violation_count": 1, "violations": [{"detail": "target_mutation_score_pct=60.0 lager dan minimum 70.0, niet geratificeerd", "kind": "threshold_lowered", "location": "org\\evolution_log.md", "rule": "grondwet regel 2 (geen goalpost-moving)"}]}
 {"event": "constitution_check", "ok": false, "ts": "2026-12-25T08:34:52.546656+00:00", "violation_count": 1, "violations": [{"detail": "target_mutation_score_pct=60.0 lager dan minimum 85.0, niet geratificeerd", "kind": "threshold_lowered", "location": "org\\evolution_log.md", "rule": "grondwet regel 2 (geen goalpost-moving)"}]}
 {"event": "constitution_check", "ok": true, "ts": "2026-12-25T10:15:18.621359+00:00", "violation_count": 0, "violations": []}
+{"event": "constitution_check", "ok": true, "ts": "2026-12-25T10:16:39.196110+00:00", "violation_count": 0, "violations": []}
