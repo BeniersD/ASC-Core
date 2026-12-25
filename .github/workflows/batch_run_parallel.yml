@@ -89,6 +89,33 @@ jobs:
               "last_feedback": result.last_feedback,
           }, indent=2))
           PYEOF
+
+      - name: Detecteer gewijzigde bestanden
+        id: detect
+        run: |
+          mkdir -p /tmp/changed
+          CHANGED=$(git diff --name-only src/ provenance/ 2>/dev/null || true)
+          if [ -n "$CHANGED" ]; then
+            echo "has_changes=true" >> $GITHUB_OUTPUT
+            echo "Gewijzigd: $CHANGED"
+            for f in $CHANGED; do
+              if [ -f "$f" ]; then
+                mkdir -p "/tmp/changed/$(dirname $f)"
+                cp "$f" "/tmp/changed/$f"
+              fi
+            done
+          else
+            echo "has_changes=false" >> $GITHUB_OUTPUT
+          fi
+
+      - name: Upload gewijzigde bestanden
+        if: steps.detect.outputs.has_changes == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: changed-${{ strategy.job-index }}
+          path: /tmp/changed/
+          if-no-files-found: ignore
+
       - name: Upload result
         uses: actions/upload-artifact@v4
         with:
@@ -111,6 +138,25 @@ jobs:
           merge-multiple: true
           path: /tmp/results/
         continue-on-error: true
+
+      - name: Download gewijzigde bestanden
+        uses: actions/download-artifact@v4
+        with:
+          pattern: changed-*
+          merge-multiple: true
+          path: /tmp/changed/
+        continue-on-error: true
+
+      - name: Merge gewijzigde bestanden in working dir
+        run: |
+          if [ -d /tmp/changed/src ] || [ -d /tmp/changed/provenance ]; then
+            cp -r /tmp/changed/src . 2>/dev/null || true
+            cp -r /tmp/changed/provenance . 2>/dev/null || true
+            echo "Gemerged vanuit /tmp/changed/"
+            git status --short src/ provenance/
+          else
+            echo "Geen gewijzigde bestanden"
+          fi
 
       - name: Voeg samen tot batch-metrics
         run: |
@@ -149,8 +195,8 @@ jobs:
         run: |
           git config user.name "ASC-Core Parallel Batch"
           git config user.email "batch@asc-core.local"
-          git add metrics/ 2>/dev/null || true
-          if [ -n "$(git status --porcelain metrics/)" ]; then
+          git add metrics/ src/ provenance/ 2>/dev/null || true
+          if [ -n "$(git status --porcelain metrics/ src/ provenance/)" ]; then
             git commit -m "Parallel batch resultaat [skip ci]"
           fi
           for attempt in 1 2 3 4 5; do

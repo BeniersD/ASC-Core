@@ -74,6 +74,22 @@ def _run_one(spec_path: str, max_it: int, prefer_provider: str | None = None) ->
             prefer_provider=prefer_provider,
             existing_code=existing_code,
         )
+        if result.status.value == "ok" and result.code:
+            src_path = Path(f"src/{spec.function_name}.py")
+            src_path.parent.mkdir(exist_ok=True)
+            src_path.write_text(result.code + "\n", encoding="utf-8")
+            # Update canonical audit (dashboard + knowledge_graph lezen hier)
+            audit_canonical = Path(f"provenance/{spec.task_id}_audit.json")
+            audit_canonical.write_text(json.dumps({
+                "timestamp": datetime.now(timezone.utc).isoformat(),
+                "task_id": spec.task_id,
+                "criticality_tier": spec.criticality_tier,
+                "spec_file": spec_path,
+                "release_decision": "ADMITTED",
+                "quality_gate": result.audit.get("quality_gate", {}),
+                "record_hash": result.audit.get("final_code_hash", ""),
+                "loop": result.audit,
+            }, indent=2))
     except Exception as e:
         return BatchResult(spec_path, task_id, "crashed", error=str(e)[:300])
 
