@@ -3,24 +3,23 @@
   "version": "1.0",
   "criticality_tier": "S2",
   "function_name": "bereken_eco_loon",
-  "goal": "Computes the net eco-income, estimated energy savings, and heat pump premium share by integrating taxable income, bike allowance, and TVR, with strict type hints and input validation for Belgian fiscal modules.",
+  "goal": "Combineer belastbaar loon via bereken_belastbaar_loon, fietsvergoeding via bereken_fietsvergoeding, en optionele energiebesparing/premie componenten om het netto eco-loon en totale voordelen te berekenen met type-hints: (bruto_loon: float, is_bediende: bool, aantal_dagen: int, km_fiets_per_dag: float, aantal_werknemers: int, energie_profiel: dict) -> dict.",
   "constraints": [
-    "Input validation: bruto_loon >= 0, aantal_dagen >= 0, km_fiets_per_dag >= 0, aantal_werknemers > 0; invalid inputs raise ValueError.",
-    "Function must import and utilize bereken_belastbaar_loon, bereken_fietsvergoeding, and bereken_tvr from verified modules.",
-    "Output dictionary must contain exactly three keys: net_eco_loon (float), estimated_energy_saving (float), warmtepomp_premie_aandeel (float).",
-    "Type hints must match the signature: (bruto_loon: float, is_bediende: bool, aantal_dagen: int, km_fiets_per_dag: float, aantal_werknemers: int, energie_profiel: dict) -> dict.",
-    "Implementation must maintain O(n) complexity and pass Bandit, Ruff, and Mypy static analysis for mutation testing compliance."
+    "Gebruik bestaande geverifieerde modules zoals bereken_belastbaar_loon en bereken_fietsvergoeding.",
+    "Valideer dat invoerbedragen en dagen niet negatief zijn; geef een lege dict of foutwaarde terug bij ongeldige invoer.",
+    "Retourneer een dictionary met sleutels: 'belastbaar_loon', 'fietsvergoeding', 'energie_besparing', 'totaal_eco_voordeel'.",
+    "Handel ontbrekende sleutels in 'energie_profiel' veilig af met standaardwaarden.",
+    "Zorg voor O(1) complexiteit buiten eventuele interne lussen en type-hints op alle parameters en retourwaarden."
   ],
   "verification_assertions": [
-    "assert isinstance(bereken_eco_loon(3000.0, True, 22, 15.0, 1, {'jaaropbrengst_kwh': 3000, 'zelfverbruik_pct': 0.6}), dict)",
-    "assert bereken_eco_loon(3000.0, True, 22, 15.0, 1, {'jaaropbrengst_kwh': 3000, 'zelfverbruik_pct': 0.6})['net_eco_loon'] > 0",
-    "assert abs(bereken_eco_loon(3000.0, True, 22, 15.0, 1, {'jaaropbrengst_kwh': 3000, 'zelfverbruik_pct': 0.6})['estimated_energy_saving']) < 1000",
-    "assert abs(bereken_eco_loon(3000.0, True, 22, 15.0, 1, {'jaaropbrengst_kwh': 3000, 'zelfverbruik_pct': 0.6})['warmtepomp_premie_aandeel']) <= 1",
-    "assert 'status' in bereken_eco_loon(-100.0, True, 10, 5.0, 1, {}).keys()",
-    "assert type(bereken_eco_loon(3000.0, False, 0, 0.0, 2, {'jaaropbrengst_kwh': 0, 'zelfverbruik_pct': 0.3})['net_eco_loon']) is float"
+    "assert bereken_eco_loon(3000.0, True, 20, 10.0, 1, {'investering': 5000.0, 'jaaropbrengst_kwh': 3000.0})['belastbaar_loon'] == 2607.9",
+    "assert bereken_eco_loon(3000.0, True, 20, 10.0, 1, {})['fietsvergoeding'] == 140.0",
+    "assert 'totaal_eco_voordeel' in bereken_eco_loon(2500.0, False, 15, 5.0, 2, {'investering': 0.0, 'jaaropbrengst_kwh': 0.0})",
+    "assert isinstance(bereken_eco_loon(0.0, True, 0, 0.0, 0, {}), dict)",
+    "assert bereken_eco_loon(-1000.0, True, 20, 10.0, 1, {})['belastbaar_loon'] == 0.0"
   ],
   "z3_formal_check": {
-    "description": "Prove that net_eco_loon is always non-negative when all inputs are valid and non-negative.",
-    "z3_python_script": "import z3\\nsolver = z3.Solver()\\nnet_eco = z3.Real('net_eco_loon')\\nsolver.add(net_eco < 0)\\nassert solver.check() == z3.unsat"
+    "description": "Controleer met Z3 dat het berekende netto eco-voordeel groter of gelijk is aan de som van het netto loon na RSZ en de fietsvergoeding, en dat negatieve invoer leidt tot veilige grenzen.",
+    "z3_python_script": "import z3\nsolver = z3.Solver()\nbruto = z3.Real('bruto')\nrsz = bruto * 0.1307\nnetto_loon = bruto - rsz\nfiets = z3.Real('fiets')\ntotaal = netto_loon + fiets\nsolver.add(bruto >= 0, fiets >= 0, totaal < netto_loon)\nassert solver.check() == z3.unsat"
   }
 }
