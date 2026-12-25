@@ -1,0 +1,38 @@
+{
+  "spec_path": "specs/issue_74.json",
+  "task_id": "issue_74",
+  "status": "ok",
+  "loop": {
+    "spec_hash": "b5b39847360bd760e5bba996b474c012cb281167843d263a07cfba3c6f21f465",
+    "final_code_hash": "a5e7bd81234a23b1f0935c033394b20155632378fa8cbea7f1b0a9e8d16a657d",
+    "status": "ok",
+    "quality_gate": {
+      "bandit_security": "PASS",
+      "ruff_quality": "PASS",
+      "mypy_types": "PASS",
+      "execution_ms": 26.066,
+      "mutation_score_pct": 100.0,
+      "mutants_killed": 15,
+      "mutants_total": 15,
+      "threshold": 70.0,
+      "reviewer_status": "skipped"
+    },
+    "total_iterations": 0,
+    "iterations": [
+      {
+        "iteration": 0,
+        "engineer_model": "(reused existing code)",
+        "code_hash": "a5e7bd81234a23b1f0935c033394b20155632378fa8cbea7f1b0a9e8d16a657d",
+        "verifier_status": "passed",
+        "verifier_feedback": [],
+        "chaos_status": "passed",
+        "chaos_feedback": [],
+        "reviewer_status": "skipped",
+        "reviewer_feedback": [],
+        "feedback_to_next": []
+      }
+    ],
+    "duration_ms": 550.335,
+    "timestamp": "2026-12-25T11:55:00.685873+00:00"
+  }
+}
