@@ -1,14 +1,18 @@
 {
-  "timestamp": "2026-12-05T13:01:26.856143+00:00",
+  "timestamp": "2026-12-25T12:01:18.455024+00:00",
   "suite_name": "microgrid_smpc_suite",
-  "title": "Microgrid SMPC en Batterij Optimalisatie Suite",
+  "title": "Microgrid SMPC & Batterij Optimalisatie Suite",
   "included_functions": [
-    "optimize_microgrid_smpc",
+    "bereken_optimale_arbitrage",
+    "bereken_thuisbatterij_piekafvlakking",
     "compute_optimal_schedule",
-    "simulate_peak_shaving",
-    "bereken_optimale_arbitrage"
+    "enforce_peak_constraints",
+    "optimaliseer_thuisbatterij_arbitrage",
+    "optimaliseer_thuisbatterij_arbitrage_snake",
+    "optimize_microgrid_smpc",
+    "simulate_peak_shaving"
   ],
-  "architect_model": "google/gemini-3.5-flash-lite",
+  "architect_model": "gemini/gemini-3.5-flash-lite",
   "integration_status": "VERIFIED",
-  "app_hash": "8b88bb493de0b92b66ab6e1542dfae5b17a5a8edadd5b35843a1e042f64eb274"
+  "app_hash": "7b285bf07971466365d02a46f8a1a10b6d036c03357020cc58bb3859d6468133"
 }
