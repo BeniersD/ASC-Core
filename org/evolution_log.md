@@ -10,3 +10,6 @@
 * **Actieve Rollen:** 6
 * **Toelichting:** De organisatie is geüpgraded naar versie 1.2.0 en een nieuwe specialistische rol "Belgian Taxation Mutation Resilience Engineer" is toegevoegd om de zwakke mutation scores in Belgische fiscale modules te verbeteren. De target_mutation_score_pct is verhoogd naar 60% om de algehele codekwaliteit te stimuleren, gebaseerd op het huidige gemiddelde van 44,4%. Deze aanpassingen versterken de autonomie, kwaliteit en domeinspecialisatie van ASC-Core.
 
+## 2026-12-25 — Herstel kwaliteitsdrempel (audit)
+
+* **Toelichting:** `target_mutation_score_pct` teruggezet van 60.0% naar 85.0%. De eerdere verlagingen (85 → 50 → 60) zijn uitgevoerd door de autonome COO zonder Owner-ratificatie en zijn in strijd met grondwet regel 2 (geen goalpost-moving). Herstel na audit. De organisatie streeft nog steeds naar 85%; de werkelijke scores (44-60%) worden aangepakt via de mutation-resilience-rollen, niet door de drempel te verlagen.

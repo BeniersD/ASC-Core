@@ -5,6 +5,7 @@ import html as html_lib
 from datetime import datetime, timezone
 
 def genereer_dashboard():
+    REPO_URL = "https://github.com/BeniersD/ASC-Core/blob/main"
     os.makedirs("docs", exist_ok=True)
     modules = []
 
@@ -90,8 +91,12 @@ def genereer_dashboard():
             inhoud = tf.read()
             if "\\title{" in inhoud:
                 titel_paper = inhoud.split("\\title{")[1].split("}")[0].replace("\\textbf{", "").strip()
-        pdf_link = f'<a href="https://github.com{pdf_pad}" target="_blank" style="color:#38bdf8;font-weight:bold;text-decoration:none;">📄 Open PDF</a> · ' if os.path.exists(pdf_pad) else ""
-        tex_link = f'<a href="https://github.com{tex_pad}" target="_blank" style="color:#a78bfa;text-decoration:none;">📐 LaTeX (.tex)</a>'
+        pdf_link = (f'<a href="{REPO_URL}/{pdf_pad}" target="_blank" '
+                    'style="color:#38bdf8;font-weight:bold;text-decoration:none;">📄 Open PDF</a> · '
+                    if os.path.exists(pdf_pad) else "")
+        tex_pad_url = tex_pad.replace("\\", "/")
+        tex_link = (f'<a href="{REPO_URL}/{tex_pad_url}" target="_blank" '
+                    'style="color:#a78bfa;text-decoration:none;">📐 LaTeX (.tex)</a>')      
         papers_cards += f'<div class="card"><span class="badge" style="background:#f59e0b">POSTDOC MONOGRAPH</span><h4 style="margin:0.5rem 0 0.4rem 0">{html_lib.escape(titel_paper)}</h4><div style="font-size:0.85rem">{pdf_link}{tex_link}</div></div>'
     if not papers_cards:
         papers_cards = '<div class="card"><p style="font-size:0.9rem;color:#94a3b8;font-weight:normal">Kies bij Issues voor <strong>Postdoc Scientific Paper</strong> om een 40-pagina LaTeX manuscript te publiceren.</p></div>'
@@ -137,7 +142,7 @@ def genereer_dashboard():
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ASC-Core Executive Dashboard</title>
-<script src="https://jsdelivr.net"></script>
+<script src="https://cdn.jsdelivr.net/pyodide/v0.24.1/full/pyodide.js"></script>
 <style>
   body {{ font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #f8fafc; color: #0f172a; margin: 0; padding: 2rem; }}
   .container {{ max-width: 1400px; margin: 0 auto; }}

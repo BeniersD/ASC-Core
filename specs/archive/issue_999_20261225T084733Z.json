@@ -1,0 +1,1 @@
+{"task_id": "issue_999", "version": "1.0", "function_name": "f", "goal": "Voldoende lange goal voor de test.", "constraints": ["c1"], "verification_assertions": ["assert f(1) == 1", "assert f(2) == 2", "assert f(0) == 0", "assert f(-1) == -1"]}

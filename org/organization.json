@@ -3,7 +3,7 @@
   "maturity_level": "Phase 3 - Autonomous & Self-Evolving",
   "quality_policy": {
     "min_sonarqube_rating": "A",
-    "target_mutation_score_pct": 60.0,
+    "target_mutation_score_pct": 85.0,
     "require_z3_proof": true,
     "max_parallel_workers": 20
   },

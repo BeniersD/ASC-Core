@@ -5,11 +5,15 @@ import ast
 
 def haal_functie_signaturen() -> list[dict]:
     modules = []
+    gezien: set[str] = set()
     for spec_pad in sorted(glob.glob("specs/*.json")):
         with open(spec_pad, "r", encoding="utf-8") as f:
             spec = json.load(f)
         tid = spec.get("task_id")
         fn = spec.get("function_name", tid)
+        if fn in gezien:
+            continue
+        gezien.add(fn)
         src_pad = f"src/{fn}.py"
         audit_pad = f"provenance/{tid}_audit.json"
         if not (os.path.exists(src_pad) and os.path.exists(audit_pad)):

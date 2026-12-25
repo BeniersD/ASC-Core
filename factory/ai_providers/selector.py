@@ -49,7 +49,7 @@ def select_candidates(
     for name, spec in PROVIDERS.items():
         if name in exclude:
             continue
-        if not os_environ_has(spec.env_key):
+        if require_free_tier() and spec.tier == "paid":
             continue
         if require_gdpr_safe and not spec.gdpr_safe:
             continue
@@ -61,6 +61,7 @@ def select_candidates(
         models = spec.models_for(task_type)
         if not models:
             continue
+        
 
         rep = telemetry.score(name, task_type.value)
         lat = latency_score(spec)
@@ -84,8 +85,7 @@ def select_candidates(
     return candidates
 
 
-def os_environ_has(env_key: str) -> bool:
+def require_free_tier() -> bool:
     import os
-    return bool(os.environ.get(env_key, "").strip())
-
+    return os.environ.get("ASC_FREE_TIER_ONLY", "0") == "1"
 

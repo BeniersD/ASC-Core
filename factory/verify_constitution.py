@@ -7,8 +7,8 @@ Controleert of de repo de grondwet respecteert:
 - Regel 6: geen continue-on-error in PASS/FAIL-gates
 - Regel 7: geen git merge -X theirs / -X ours
 
-Faalt hard (exit 1) bij een schending. Wordt aangeroepen door de workflow
-vóór de pipeline start.
+Bron van waarheid voor drempels: org/organization.json.
+evolution_log.md blijft audit-spoor — niet de bron van waarheid.
 """
 
 from __future__ import annotations
@@ -22,7 +22,7 @@ from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 WORKFLOWS_DIR = REPO_ROOT / ".github" / "workflows"
-EVOLUTION_LOG = REPO_ROOT / "org" / "evolution_log.md"
+ORG_FILE = REPO_ROOT / "org" / "organization.json"
 CONSTITUTION = REPO_ROOT / "CONSTITUTION.md"
 RATIFICATIONS = REPO_ROOT / "org" / "ratifications.json"
 STATE_DIR = REPO_ROOT / "factory" / "state"
@@ -30,34 +30,19 @@ AUDIT_LOG = STATE_DIR / "constitution_checks.jsonl"
 VIOLATIONS_OUT = STATE_DIR / "constitution_violations.json"
 
 THRESHOLD_RULES = {
-    "target_mutation_score_pct": 70.0,
+    "target_mutation_score_pct": 85.0,
     "target_coverage_pct": 80.0,
 }
 
-# Patronen in YAML-tekst (na comment-strip).
 FORBIDDEN_PATTERNS = [
-    (
-        re.compile(r"continue-on-error\s*:\s*true", re.IGNORECASE),
-        "continue-on-error: true in workflow",
-        "grondwet regel 6",
-    ),
-    (
-        re.compile(r"-X\s+theirs\b"),
-        "git merge -X theirs",
-        "grondwet regel 7",
-    ),
-    (
-        re.compile(r"-X\s+ours\b"),
-        "git merge -X ours",
-        "grondwet regel 7",
-    ),
+    (re.compile(r"continue-on-error\s*:\s*true", re.IGNORECASE),
+     "continue-on-error: true in workflow", "grondwet regel 6"),
+    (re.compile(r"-X\s+theirs\b"), "git merge -X theirs", "grondwet regel 7"),
+    (re.compile(r"-X\s+ours\b"), "git merge -X ours", "grondwet regel 7"),
 ]
 
-# Workflows waar continue-on-error op een rapportage-/collectiestap staat.
-# Deze stappen zijn GEEN PASS/FAIL-gates — de gates staan in dezelfde workflow
-# maar op andere stappen. Zie AUTONOMY_BOUNDARIES.md.
 ALLOW_CONTINUE_ON_ERROR_IN = {
-    "batch_run_parallel.yml": "download-artifact + summary zijn collectie, geen gate",
+    "batch_run_parallel.yml": "download-artifact + summary zijn collectie",
     "03_dev_factory.yml": "download-artifact in fast-release-merge is collectie",
 }
 
@@ -95,10 +80,7 @@ def _load_ratifications() -> set[str]:
 
 
 def _strip_yaml_comments(text: str) -> str:
-    """Verwijdert YAML commentaar (regel + inline) buiten quotes.
-
-    Behoudt regeleinde zodat line_nummers kloppen.
-    """
+    """Verwijdert YAML commentaar (regel + inline) buiten quotes."""
     out = []
     for line in text.splitlines():
         in_single = False
@@ -138,23 +120,43 @@ def _scan_workflows() -> list[Violation]:
     return violations
 
 
-def _scan_evolution_log() -> list[Violation]:
+def _scan_organization() -> list[Violation]:
+    """Leest de live drempels uit org/organization.json."""
     violations: list[Violation] = []
-    if not EVOLUTION_LOG.exists():
+    if not ORG_FILE.exists():
+        violations.append(Violation(
+            kind="missing_doc",
+            location="org/organization.json",
+            detail="organization.json niet gevonden",
+            rule="grondwet integriteit",
+        ))
         return violations
-    text = EVOLUTION_LOG.read_text(encoding="utf-8", errors="replace")
+    try:
+        data = json.loads(ORG_FILE.read_text(encoding="utf-8"))
+    except Exception as e:
+        violations.append(Violation(
+            kind="org_json_parse",
+            location="org/organization.json",
+            detail=f"organization.json niet leesbaar: {e}",
+            rule="grondwet integriteit",
+        ))
+        return violations
+
     ratified = _load_ratifications()
+    beleid = data.get("quality_policy") or {}
+
     for key, minimum in THRESHOLD_RULES.items():
-        pattern = re.compile(rf"{re.escape(key)}\s*[:=]\s*([0-9]+(?:\.[0-9]+)?)")
-        matches = pattern.findall(text)
-        if not matches:
+        if key not in beleid:
             continue
-        latest = float(matches[-1])
-        if latest < minimum and key not in ratified:
+        try:
+            value = float(beleid[key])
+        except Exception:
+            continue
+        if value < minimum and key not in ratified:
             violations.append(Violation(
                 kind="threshold_lowered",
-                location=str(EVOLUTION_LOG.relative_to(REPO_ROOT)),
-                detail=f"{key}={latest} lager dan minimum {minimum}, niet geratificeerd",
+                location="org/organization.json",
+                detail=f"{key}={value} lager dan minimum {minimum}, niet geratificeerd",
                 rule="grondwet regel 2 (geen goalpost-moving)",
             ))
     return violations
@@ -164,8 +166,7 @@ def _scan_constitution() -> list[Violation]:
     violations: list[Violation] = []
     if not CONSTITUTION.exists():
         violations.append(Violation(
-            kind="missing_doc",
-            location="CONSTITUTION.md",
+            kind="missing_doc", location="CONSTITUTION.md",
             detail="Grondwet niet gevonden in repo-root",
             rule="grondwet bestaat",
         ))
@@ -174,8 +175,7 @@ def _scan_constitution() -> list[Violation]:
     for required in ["Regel 1", "Regel 2", "Regel 6", "Regel 7"]:
         if required not in text:
             violations.append(Violation(
-                kind="missing_rule",
-                location="CONSTITUTION.md",
+                kind="missing_rule", location="CONSTITUTION.md",
                 detail=f"{required} niet aanwezig in grondwet",
                 rule="grondwet integriteit",
             ))
@@ -186,7 +186,8 @@ def run() -> int:
     violations: list[Violation] = []
     violations.extend(_scan_constitution())
     violations.extend(_scan_workflows())
-    violations.extend(_scan_evolution_log())
+    violations.extend(_scan_organization())
+
     result = {
         "event": "constitution_check",
         "ok": len(violations) == 0,
@@ -195,6 +196,7 @@ def run() -> int:
         "ts": _now(),
     }
     _log_check(result)
+
     if violations:
         print(f"[verify_constitution] ✗ {len(violations)} schending(en):", file=sys.stderr)
         for v in violations:

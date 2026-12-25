@@ -14,7 +14,6 @@ from src.bereken_vakantiegeld import bereken_vakantiegeld
 from src.bereken_fietsvergoeding import bereken_fietsvergoeding
 from src.bereken_maaltijdcheques import bereken_maaltijdcheques
 from src.bereken_overuren_toeslag import bereken_overuren_toeslag
-from src.valideer_rijksregisternummer import valideer_rijksregisternummer
 from src.valideer_iban import valideer_iban
 from src.maak_factuur_overzicht import maak_factuur_overzicht
 from src.bereken_capaciteitstarief import bereken_capaciteitstarief
@@ -33,7 +32,6 @@ from src.verify_battery_invariants import verify_battery_invariants
 from src.optimaliseer_thuisbatterij_arbitrage_snake import optimaliseer_thuisbatterij_arbitrage_snake
 from src.bereken_thuisbatterij_piekafvlakking import bereken_thuisbatterij_piekafvlakking
 from src.optimaliseer_thuisbatterij_arbitrage import optimaliseer_thuisbatterij_arbitrage
-from src.bereken_thuisbatterij_piekafvlakking import bereken_thuisbatterij_piekafvlakking
 from src.veilige_deling import veilige_deling
 
 app = FastAPI(
@@ -44,7 +42,7 @@ app = FastAPI(
 
 @app.get("/health")
 def health_check():
-    return {"status": "healthy", "active_endpoints": 28}
+    return {"status": "healthy", "active_endpoints": 26}
 
 
 @app.post("/api/v1/bereken_btw", summary="bereken_btw")
@@ -107,15 +105,6 @@ def endpoint_bereken_overuren_toeslag(payload: dict = Body(...)):
     try:
         res = bereken_overuren_toeslag(**payload)
         return {"status": "ok", "function": "bereken_overuren_toeslag", "result": res}
-    except Exception as e:
-        raise HTTPException(status_code=400, detail=str(e))
-
-@app.post("/api/v1/valideer_rijksregisternummer", summary="valideer_rijksregisternummer")
-def endpoint_valideer_rijksregisternummer(payload: dict = Body(...)):
-    """Schrijf een Python functie 'valideer_rijksregisternummer(rrn: str) -> bool' die True retourneert als 'rrn' een geldig Belgisch rijksregisternummer is volgens de modulo-97 controlesom, en anders False."""
-    try:
-        res = valideer_rijksregisternummer(**payload)
-        return {"status": "ok", "function": "valideer_rijksregisternummer", "result": res}
     except Exception as e:
         raise HTTPException(status_code=400, detail=str(e))
 
@@ -278,15 +267,6 @@ def endpoint_optimaliseer_thuisbatterij_arbitrage(payload: dict = Body(...)):
     try:
         res = optimaliseer_thuisbatterij_arbitrage(**payload)
         return {"status": "ok", "function": "optimaliseer_thuisbatterij_arbitrage", "result": res}
-    except Exception as e:
-        raise HTTPException(status_code=400, detail=str(e))
-
-@app.post("/api/v1/bereken_thuisbatterij_piekafvlakking", summary="bereken_thuisbatterij_piekafvlakking")
-def endpoint_bereken_thuisbatterij_piekafvlakking(payload: dict = Body(...)):
-    """Berekent de vereenvoudigde gepersonaliseerde piekafvlakking van een thuisbatterij op basis van een kwartierprofiel en een target piek, met type-hints (net_load_profile: List[float], max_capacity_kwh: float, max_power_kw: float, target_peak_kw: float) -> Tuple[float, List[float]]."""
-    try:
-        res = bereken_thuisbatterij_piekafvlakking(**payload)
-        return {"status": "ok", "function": "bereken_thuisbatterij_piekafvlakking", "result": res}
     except Exception as e:
         raise HTTPException(status_code=400, detail=str(e))
 
