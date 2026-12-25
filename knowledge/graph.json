@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-25T11:06:44.832830+00:00",
+  "updated_at": "2026-12-25T11:14:52.625839+00:00",
   "software_modules": [
     {
       "function_name": "bereken_btw",
@@ -139,7 +139,7 @@
       "goal": "Berekent in O(n) tijd de optimale laad- en ontlaadprofielen over n kwartieren op basis van EPEX-prijzen, zonneproductie en laadverliezen met type\u2011hints (prices: List[float], pv: List[float], load: List[float], capacity: float, rte: float) -> List[Dict[str, float]].",
       "big_o": "O(n)",
       "mutation_score_pct": 100.0,
-      "record_hash": "10d5c23d381b4e224e076f7e8c509c82969263fcd9b4850bfb312a2a7b7eb1c5"
+      "record_hash": "5bd5cc9321faf0f8d4a751aacb90bec1773df2a93a78afec78098b97b8494936"
     },
     {
       "function_name": "enforce_peak_constraints",
@@ -161,13 +161,6 @@
       "big_o": "O(N)",
       "mutation_score_pct": 44.4,
       "record_hash": "3aa9cd863eb84a5a4cb9669aa70f08e80b7aeb59f5a4520d6817c6bbcd7a2644"
-    },
-    {
-      "function_name": "optimaliseer_thuisbatterij_arbitrage_snake",
-      "goal": "Implementeer een vereenvoudigd O(n) algoritme (met cyclomatic complexity <= 10) dat voor elke 15-minuut interval de optimale laad- en ontlaadvermogens (kW) berekent.",
-      "big_o": "O(n)",
-      "mutation_score_pct": 37.5,
-      "record_hash": "3dceff50eab22884f11e76bb4293be690b9858cdf86134f97b506d58afeb1af7"
     },
     {
       "function_name": "bereken_thuisbatterij_piekafvlakking",
@@ -237,7 +230,7 @@
     },
     {
       "suite_name": "financiele_facturatie_suite",
-      "title": "Financi\u00eble Facturatie & Offerte Suite",
+      "title": "Financi\u00eble Facturatie en Validatie Suite",
       "included_functions": [
         "bereken_btw",
         "valideer_iban",
@@ -304,5 +297,5 @@
       "title": "Formal Verification and Stochastic Model Predictive Control for Residential Multi-Energy Microgrids under Capacity Tariffs"
     }
   ],
-  "knowledge_hash": "0fc65c42a72fb7fd46c158e713173950d5fe4d858657c3e62a1e3b2a21d3caec"
+  "knowledge_hash": "8918e4d584147679252e88339b273f018b61a0af54a81b61ff7e3b0b1e5d5aff"
 }
