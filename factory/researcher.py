@@ -33,7 +33,7 @@ Geef UITSLUITEND geldig JSON terug (geen markdown fences) met exact deze velden:
 {{
   "research_title": "Officiële wetenschappelijke titel",
   "markdown_report": "# Wetenschappelijke Titel\\n\\n## 1. Theoretisch Kader... (escapes voor newlines als \\n)",
-  "epic_title": "Korte productnaam voor de software-implementatie",
+  "epic_title": "Korte productnaam (max 60 tekens, GEEN 'EPIC-' prefix, GEEN nummer)",
   "epic_instructions": "Gedetailleerde technische specificatie voor de Epic Splitter met alle exacte formules, functienamen, parameters, retourtypes en randgevallen"
 }}
 """
@@ -85,15 +85,42 @@ def main():
         subprocess.run(["gh", "issue", "comment", origin_epic_num, "--body", f"### ✅ Wetenschappelijk Onderzoek Voltooid (R&D #{issue_num})\nDe wiskundige modellen uit `{dossier_pad}` zijn toegevoegd aan dit Epic. De softwarefabriek hervat nu direct de bouw!"])
         epic_ref = f"Epic #{origin_epic_num} (verrijkt & hervat)"
     else:
-        epic_titel = f"[EPIC] {res['epic_title']} (R&D #{issue_num})"
-        epic_body = (
-            f"### 🔬 Wetenschappelijk Gefundeerde Implementatie-opdracht\n"
-            f"*Automatisch gegenereerd vanuit R&D Dossier [`{dossier_pad}`](../blob/main/{dossier_pad}) (`SHA-256: {dossier_hash[:16]}...`).*\n\n"
-            f"#### Technische Instructies & Wiskundige Formules\n"
-            f"{res['epic_instructions']}\n"
+        # Check of er al een epic bestaat met titel-overlap
+        epics: list[dict] = []
+        existing_epics = subprocess.run(
+            ["gh", "issue", "list", "--state", "open", "--search", "[EPIC]", "--json", "number,title"],
+            capture_output=True, text=True
         )
-        subprocess.run(["gh", "issue", "create", "--title", epic_titel, "--body", epic_body], check=True)
-        epic_ref = epic_titel
+        if existing_epics.returncode == 0 and existing_epics.stdout.strip():
+            try:
+                epics = json.loads(existing_epics.stdout)
+            except json.JSONDecodeError:
+                epics = []
+
+        proposed_key = res['epic_title'].lower()[:15]
+        matched = None
+        for e in epics:
+            if proposed_key in e['title'].lower():
+                matched = e
+                break
+
+        if matched:
+            subprocess.run(
+                ["gh", "issue", "comment", str(matched['number']), "--body",
+                 f"### R&D #{issue_num} verrijkt dit epic\n\n{res['epic_instructions']}"],
+                check=True,
+            )
+            epic_ref = f"Epic #{matched['number']} (verrijkt)"
+        else:
+            epic_titel = f"[EPIC] {res['epic_title']} (R&D #{issue_num})"
+            epic_body = (
+                f"### 🔬 Wetenschappelijk Gefundeerde Implementatie-opdracht\n"
+                f"*Automatisch gegenereerd vanuit R&D Dossier [`{dossier_pad}`](../blob/main/{dossier_pad}) (`SHA-256: {dossier_hash[:16]}...`).*\n\n"
+                f"#### Technische Instructies & Wiskundige Formules\n"
+                f"{res['epic_instructions']}\n"
+            )
+            subprocess.run(["gh", "issue", "create", "--title", epic_titel, "--body", epic_body], check=True)
+            epic_ref = epic_titel
 
     # 3. Rapporteer en sluit het oorspronkelijke [RESEARCH] Issue
     subprocess.run([
