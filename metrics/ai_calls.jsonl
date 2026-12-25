@@ -124,3 +124,6 @@
 {"ts": "2026-12-25T11:07:01.384231+00:00", "provider": "gemini", "model": "gemini-3.5-flash-lite", "task": "general", "latency_ms": 6924.4, "tokens_est": 8846, "ok": true}
 {"ts": "2026-12-25T11:15:18.607624+00:00", "provider": "gemini", "model": "gemini-3.5-flash-lite", "task": "general", "latency_ms": 7338.0, "tokens_est": 8390, "ok": true}
 {"ts": "2026-12-25T11:15:21.130056+00:00", "provider": "gemini", "model": "gemini-3.5-flash-lite", "task": "general", "latency_ms": 2511.1, "tokens_est": 8440, "ok": true}
+{"ts": "2026-12-25T11:55:52.971453+00:00", "provider": "gemini", "model": "gemini-3.5-flash-lite", "task": "general", "latency_ms": 7697.1, "tokens_est": 8775, "ok": true}
+{"ts": "2026-12-25T11:55:59.932365+00:00", "provider": "gemini", "model": "gemini-3.5-flash-lite", "task": "general", "latency_ms": 6947.6, "tokens_est": 8815, "ok": true}
+{"ts": "2026-12-25T11:56:46.893252+00:00", "provider": "openrouter", "model": "openrouter/free", "task": "general", "latency_ms": 46953.2, "tokens_est": 8819, "ok": true}
