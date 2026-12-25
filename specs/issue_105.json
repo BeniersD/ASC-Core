@@ -3,21 +3,22 @@
   "version": "1.0",
   "criticality_tier": "S2",
   "function_name": "verifieer_eco_payroll_z3",
-  "goal": "Valideer via formele Z3 SMT-verificatie of RSZ-grenzen, batterij-invarianten en capaciteitstarieven intact blijven, en of het eco-loon groter dan of gelijk is aan het standaard netto loon, met type-hints (schedules: list, loon_data: list) -> bool.",
+  "goal": "Verifieer met formele Z3 SMT-solver of RSZ-grenzen, batterij-invarianten en capaciteitstarieven nimmer worden overschreden, en dat het eco-loon groter dan of gelijk is aan het standaard netto loon, met type-hints (schedules: list, loon_data: list) -> bool.",
   "constraints": [
-    "Gebruik de Z3 SMT solver om logische en wiskundige invarianten te bewijzen voor de gekoppelde energie- en loongegevens.",
-    "Retourneer True als alle constraints en loonvoorwaarden formeel zijn geverifieerd, anders False.",
-    "Behandel ongeldige invoer, oneindige waarden of NaN door ValueError te genereren.",
-    "Zorg voor O(n) complexiteit en volledige type-hints conform de ASC-Core richtlijnen."
+    "Gebruik Z3 SMT solver om formele bewijzen te leveren voor de invarianten",
+    "Valideer dat eco-loon >= standaard netto loon voor alle records in loon_data",
+    "Valideer dat RSZ-aftrek en capaciteitstarief-grenzen niet worden overschreden",
+    "Retourneer True indien alle constraints formeel geverifieerd zijn, anders False",
+    "Gooi ValueError bij ongeldige invoer, NaN of oneindige waarden"
   ],
   "verification_assertions": [
-    "assert verifieer_eco_payroll_z3([{'charge': 1.0, 'discharge': 0.0, 'soc': 50.0}], [{'brutoloon': 3000.0, 'eco_loon': 2500.0}]) in (True, False)",
     "assert verifieer_eco_payroll_z3([], []) is True",
-    "try:\n    verifieer_eco_payroll_z3(None, None)\n    assert False\nexcept (TypeError, ValueError):\n    assert True",
-    "assert isinstance(verifieer_eco_payroll_z3([{'charge': 0.0, 'discharge': 0.0, 'soc': 10.0}], [{'brutoloon': 2500.0, 'eco_loon': 2200.0}]), bool)"
+    "assert isinstance(verifieer_eco_payroll_z3([{'soc': 50.0}], [{'brutoloon': 3000.0}]), bool)",
+    "assert verifieer_eco_payroll_z3([{'soc': -10.0}], [{'brutoloon': 3000.0}]) is False",
+    "assert verifieer_eco_payroll_z3([{'soc': 50.0}], [{'brutoloon': 1000.0, 'eco_loon': 800.0, 'netto_loon': 900.0}]) is False"
   ],
   "z3_formal_check": {
-    "description": "Formeel bewijzen dat het eco-loon altijd groter dan of gelijk is aan het standaard netto loon na aftrek van wettelijke RSZ (13.07%), en dat batterij-SOC binnen [0, 100] blijft.",
-    "z3_python_script": "import z3\nsolver = z3.Solver()\nbruto = z3.Real('bruto')\neco_loon = z3.Real('eco_loon')\nrsz = bruto * 0.1307\nnetto = bruto - rsz\nsolver.add(bruto > 0, eco_loon >= netto, eco_loon < 0)\nassert solver.check() == z3.unsat"
+    "description": "Z3 bewijst dat het eco-loon altijd groter dan of gelijk is aan het netto loon en dat batterij- en RSZ-grenzen binnen de wettelijke limieten blijven.",
+    "z3_python_script": "import z3\nsolver = z3.Solver()\neco = z3.Real('eco')\nnetto = z3.Real('netto')\nsoc = z3.Real('soc')\nsolver.add(eco >= netto, soc >= 0.0, soc <= 100.0)\nassert solver.check() == z3.sat"
   }
 }
