@@ -1,7 +1,7 @@
 {
   "gemini|general": {
     "ok": 85,
-    "fail": 8
+    "fail": 10
   },
   "mistral|general": {
     "ok": 0,
