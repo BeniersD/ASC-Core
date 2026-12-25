@@ -1,7 +1,7 @@
 {
-  "timestamp": "2026-12-25T21:23:14.189263+00:00",
+  "timestamp": "2026-12-25T21:25:07.598500+00:00",
   "suite_name": "financiele_facturatie_suite",
-  "title": "Financi\u00eble Facturatie, BTW, IBAN en Offertes Suite",
+  "title": "Financi\u00eble Facturatie & Offertes Suite",
   "included_functions": [
     "bereken_btw",
     "valideer_iban",
@@ -11,5 +11,5 @@
   ],
   "architect_model": "gemini/gemini-3.5-flash-lite",
   "integration_status": "VERIFIED",
-  "app_hash": "39ac903a51ae1cad5ea6cfa1fd9129c1982bcb3cb3ba9a7346d3d3cbf095b7c6"
+  "app_hash": "5ed535318651a4579baac4bb74aef35058112965eb6528818f4a6222fa6f5479"
 }
