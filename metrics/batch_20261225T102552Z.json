@@ -1,0 +1,20 @@
+{
+  "timestamp": "2026-12-25T10:25:52.233990+00:00",
+  "total": 1,
+  "ok": 1,
+  "escalate": 0,
+  "g0_failed": 0,
+  "no_code": 0,
+  "crashed": 0,
+  "results": [
+    {
+      "spec_path": "specs/issue_16.json",
+      "task_id": "issue_16",
+      "status": "ok",
+      "iterations": 0,
+      "error": "",
+      "failed_gates": [],
+      "last_feedback": ""
+    }
+  ]
+}
