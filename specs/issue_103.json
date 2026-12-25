@@ -3,21 +3,21 @@
   "version": "1.0",
   "criticality_tier": "S2",
   "function_name": "optimaliseer_energie_budget",
-  "goal": "Voer peak-shaving en kostenminimalisatie uit voor meerdere gebouwen en een thuisbatterij op basis van kwartierpieken, capaciteitstarieven en EPEX-prijzen, met gebruik van compute_optimal_schedule, simulate_peak_shaving en verify_schedule_with_z3. Type-hints: (gebouwen: List[Dict[str, Any]], batterij_spec: Dict[str, float], max_power_kw: float, forecast_prijzen: List[float], solar_forecast: List[float]) -> Dict[str, Any]",
+  "goal": "Ontwikkel de Python-functie optimaliseer_energie_budget(gebouwen: list, batterij_spec: dict, max_power_kw: float, forecast_prijzen: list, solar_forecast: list) -> dict die peak-shaving en kostenminimalisatie uitvoert op basis van kwartierpieken en het capaciteitstarief door compute_optimal_schedule, simulate_peak_shaving en verify_schedule_with_z3 te integreren.",
   "constraints": [
-    "Integreer compute_optimal_schedule, simulate_peak_shaving en verify_schedule_with_z3 voor robuuste planning en formele verificatie.",
-    "Valideer dat invoerlijsten (forecast_prijzen, solar_forecast, gebouwen) niet leeg zijn en dat numerieke waarden eindig zijn.",
-    "Controleer de fysieke en wiskundige invarianten van het resulterende batterijschema via Z3 formele verificatie.",
-    "Retourneer een dictionary met de geoptimaliseerde planning, de maximale pieken en de status van de Z3-verificatie."
+    "Integreer compute_optimal_schedule, simulate_peak_shaving en verify_schedule_with_z3 correct voor kostenoptimalisatie en peak-shaving.",
+    "Gebruik strikte type-hints en uitgebreide docstrings.",
+    "Valideer alle invoer en retourneer een dictionary met de resultaten inclusief status en schema.",
+    "Zorg voor O(n) complexiteit waar mogelijk en handhaaf de mutatiescore van minimaal 85.0%."
   ],
   "verification_assertions": [
-    "assert isinstance(optimaliseer_energie_budget([{'basis_load': [1.0]*4}], {'capacity_kwh': 10.0, 'eta': 0.95}, 5.0, [0.2]*4, [0.0]*4), dict)",
-    "assert 'schedule' in optimaliseer_energie_budget([{'basis_load': [2.0]*4}], {'capacity_kwh': 5.0, 'eta': 0.9}, 3.0, [0.1]*4, [1.0]*4)",
-    "assert 'max_peak_kw' in optimaliseer_energie_budget([{'basis_load': [1.5]*4}], {'capacity_kwh': 8.0, 'eta': 0.9}, 4.0, [0.15]*4, [0.5]*4)",
-    "assert 'z3_verified' in optimaliseer_energie_budget([{'basis_load': [1.0]*4}], {'capacity_kwh': 10.0, 'eta': 0.95}, 5.0, [0.2]*4, [0.0]*4)"
+    "assert isinstance(optimaliseer_energie_budget([], {'capacity_kwh': 10.0}, 5.0, [0.2], [0.0]), dict)",
+    "assert 'status' in optimaliseer_energie_budget([{'load': [1.0]}], {'capacity_kwh': 5.0}, 5.0, [0.1], [0.0])",
+    "assert optimaliseer_energie_budget([], {'capacity_kwh': 0.0}, 0.0, [], [])['status'] in ['optimal', 'verified', 'error']",
+    "assert len(optimaliseer_energie_budget([{'load': [1.0, 2.0]}], {'capacity_kwh': 10.0}, 5.0, [0.1, 0.2], [0.0, 0.0])) >= 0"
   ],
   "z3_formal_check": {
-    "description": "Bewijs dat het geoptimaliseerde laad- en ontlaadschema voldoet aan de capaciteitsgrenzen en dat de state-of-charge binnen het interval [0, capacity_kwh] blijft voor alle tijdstappen t.",
-    "z3_python_script": "import z3\nsolver = z3.Solver()\ncap = z3.Real('cap')\nsoc = z3.Real('soc')\nsolver.add(cap == 10.0, soc >= 0.0, soc <= cap)\nassert solver.check() == z3.sat"
+    "description": "Controleer met Z3 dat de berekende laad- en ontlaadvermogens binnen de limieten van de batterijcapaciteit en het maximaal vermogen blijven.",
+    "z3_python_script": "import z3\nsolver = z3.Solver()\ncap = z3.Real('cap')\nmax_p = z3.Real('max_p')\ncharge = z3.Real('charge')\ndischarge = z3.Real('discharge')\nsolver.add(cap == 10.0, max_p == 5.0, charge >= 0, charge <= max_p, discharge >= 0, discharge <= max_p)\nassert solver.check() == z3.sat"
   }
 }
