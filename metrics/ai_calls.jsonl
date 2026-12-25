@@ -122,3 +122,5 @@
 {"ts": "2026-12-25T10:18:35.367264+00:00", "provider": "gemini", "model": "gemini-2.5-flash", "task": "general", "latency_ms": 106.2, "tokens_est": 0, "ok": false, "error": "404 NOT_FOUND. {'error': {'code': 404, 'message': 'This model models/gemini-2.5-flash is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com/d"}
 {"ts": "2026-12-25T11:05:11.504456+00:00", "provider": "gemini", "model": "gemini-3.5-flash-lite", "task": "general", "latency_ms": 6660.0, "tokens_est": 8846, "ok": true}
 {"ts": "2026-12-25T11:07:01.384231+00:00", "provider": "gemini", "model": "gemini-3.5-flash-lite", "task": "general", "latency_ms": 6924.4, "tokens_est": 8846, "ok": true}
+{"ts": "2026-12-25T11:15:18.607624+00:00", "provider": "gemini", "model": "gemini-3.5-flash-lite", "task": "general", "latency_ms": 7338.0, "tokens_est": 8390, "ok": true}
+{"ts": "2026-12-25T11:15:21.130056+00:00", "provider": "gemini", "model": "gemini-3.5-flash-lite", "task": "general", "latency_ms": 2511.1, "tokens_est": 8440, "ok": true}

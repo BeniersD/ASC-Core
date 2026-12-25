@@ -1,15 +1,13 @@
 {
-  "timestamp": "2026-12-25T11:07:01.392057+00:00",
+  "timestamp": "2026-12-25T11:15:21.130938+00:00",
   "suite_name": "financiele_facturatie_suite",
-  "title": "Financi\u00eble Facturatie en Validatie Suite",
+  "title": "Financi\u00eble Facturatie en Offertes Suite",
   "included_functions": [
     "bereken_btw",
     "valideer_iban",
-    "maak_factuur_overzicht",
-    "bereken_veilige_offerte",
     "veilige_deling"
   ],
   "architect_model": "gemini/gemini-3.5-flash-lite",
   "integration_status": "VERIFIED",
-  "app_hash": "2f92ac34e71770fca3101d15eec2977723b89f6c6efa3b07a656328b55f438e8"
+  "app_hash": "1fe195e402c7586cafefd5a3203927dc52b94da5ea205287c4e45b4d8aea1e5a"
 }
