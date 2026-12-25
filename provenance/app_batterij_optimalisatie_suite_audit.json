@@ -1,0 +1,13 @@
+{
+  "timestamp": "2026-12-25T12:06:54.010606+00:00",
+  "suite_name": "batterij_optimalisatie_suite",
+  "title": "Thuisbatterij Optimalisatie en Piekbeheersing Suite",
+  "included_functions": [
+    "bereken_thuisbatterij_piekafvlakking",
+    "enforce_peak_constraints",
+    "optimaliseer_thuisbatterij_arbitrage"
+  ],
+  "architect_model": "gemini/gemini-3.5-flash-lite",
+  "integration_status": "VERIFIED",
+  "app_hash": "73723f31d57f32099343f9b2bc049a23d7bbaa1b006a3e10194b578989ed39fa"
+}
