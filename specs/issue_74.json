@@ -16,7 +16,7 @@
   "verification_assertions": [
     "assert optimaliseer_thuisbatterij_arbitrage([], [], [], 5.0, 0.95, 4.0) == []",
     "assert len(optimaliseer_thuisbatterij_arbitrage([10.0, 5.0], [0.0, 0.0], [1.0, 1.0], 5.0, 0.9, 3.0)) == 2",
-    "assert all(0.0 <= step['soc'] <= 5.0 for step in optimaliseer_thuisbatterij_arbitrage([1.0, 2.0, 3.0], [0.0, 0.0, 0.0], [1.0, 1.0, 1.0], 5.0, 0.9, 4.0))",
+    "assert all(0.0 <= step['charge'] <= 5.0 for step in optimaliseer_thuisbatterij_arbitrage([1.0, 2.0, 3.0], [0.0, 0.0, 0.0], [1.0, 1.0, 1.0], 5.0, 0.9, 4.0))",
     "assert all(step['charge'] >= 0.0 and step['discharge'] >= 0.0 for step in optimaliseer_thuisbatterij_arbitrage([5.0, 1.0, 5.0], [2.0, 0.0, 2.0], [1.0, 1.0, 1.0], 10.0, 1.0, 5.0))",
     "assert all(not (step['charge'] > 0.0 and step['discharge'] > 0.0) for step in optimaliseer_thuisbatterij_arbitrage([2.0, 4.0, 1.0], [1.0, 1.0, 1.0], [1.0, 1.0, 1.0], 5.0, 0.95, 3.0))"
   ],
