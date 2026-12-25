@@ -54,17 +54,22 @@ jobs:
           git config --global user.name "ASC-Core Architect"
           git config --global user.email "asc-architect@users.noreply.github.com"
 
-          # Stage alles (inclusief untracked) — niet alleen specs/ research/
-          git add -A
+          # Stage alleen de echte output (specs + research). Metrics zijn
+          # runtime-artifacts die andere workflows ook wijzigen — die sluiten
+          # we uit om merge-conflicten te voorkomen.
+          git add specs/ research/
 
           if git diff --cached --quiet; then
             echo "Niets te committen"
             exit 0
           fi
 
+          # Herstel metrics-wijzigingen (aangemaakt door AI-calls) — die horen
+          # niet in deze commit. Voorkomt conflict met andere workflows.
+          git checkout -- metrics/ 2>/dev/null || true
+
           git commit -m "ASC-Core Stage 1: Spec & Research voor Issue #${{ github.event.issue.number }}"
 
-          # Retry-loop voor push (voorkomt race-conditie met andere workflows)
           for i in 1 2 3 4 5; do
             if git pull --rebase origin main && git push; then
               echo "Push gelukt (poging $i)"
