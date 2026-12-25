@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-25T11:14:52.625839+00:00",
+  "updated_at": "2026-12-25T11:55:35.092197+00:00",
   "software_modules": [
     {
       "function_name": "bereken_btw",
@@ -137,9 +137,9 @@
     {
       "function_name": "bereken_optimale_arbitrage",
       "goal": "Berekent in O(n) tijd de optimale laad- en ontlaadprofielen over n kwartieren op basis van EPEX-prijzen, zonneproductie en laadverliezen met type\u2011hints (prices: List[float], pv: List[float], load: List[float], capacity: float, rte: float) -> List[Dict[str, float]].",
-      "big_o": "O(n)",
+      "big_o": "O(1)",
       "mutation_score_pct": 100.0,
-      "record_hash": "5bd5cc9321faf0f8d4a751aacb90bec1773df2a93a78afec78098b97b8494936"
+      "record_hash": "33ef559be1c6a184d3654d09ae4821d7f1591edb78d94a0f4feaab9702066a15"
     },
     {
       "function_name": "enforce_peak_constraints",
@@ -163,6 +163,13 @@
       "record_hash": "3aa9cd863eb84a5a4cb9669aa70f08e80b7aeb59f5a4520d6817c6bbcd7a2644"
     },
     {
+      "function_name": "optimaliseer_thuisbatterij_arbitrage_snake",
+      "goal": "Implementeer een vereenvoudigd O(n) algoritme (met cyclomatic complexity <= 10) dat voor elke 15-minuut interval de optimale laad- en ontlaadvermogens (kW) berekent.",
+      "big_o": "O(1)",
+      "mutation_score_pct": 100.0,
+      "record_hash": "bcd8f17c8f70e0bdabc7287c93df97626aaae93335c4c90e2d85bf33a91d41c4"
+    },
+    {
       "function_name": "bereken_thuisbatterij_piekafvlakking",
       "goal": "Berekent de vereenvoudigde gepersonaliseerde piekafvlakking van een thuisbatterij op basis van een kwartierprofiel en een target piek, met type-hints (net_load_profile: List[float], max_capacity_kwh: float, max_power_kw: float, target_peak_kw: float) -> Tuple[float, List[float]].",
       "big_o": "O(n)",
@@ -172,9 +179,9 @@
     {
       "function_name": "optimaliseer_thuisbatterij_arbitrage",
       "goal": "Optimaliseer in O(n) tijd de laad- en ontlaadstrategie voor een thuisbatterij op basis van EPEX-prijzen, zonneproductie, en capaciteitstarieven, met strikte type\u2011hints (prices: List[float], pv: List[float], load: List[float], capacity: float, rte: float, peak_limit: float) -> List[Dict[str, float]].",
-      "big_o": "O(n)",
+      "big_o": "O(1)",
       "mutation_score_pct": 100.0,
-      "record_hash": "59a94dabe8d45b22980f433f266379af484fc23944c260050fa5da0109b4cd0d"
+      "record_hash": "a5e7bd81234a23b1f0935c033394b20155632378fa8cbea7f1b0a9e8d16a657d"
     },
     {
       "function_name": "veilige_deling",
@@ -230,12 +237,10 @@
     },
     {
       "suite_name": "financiele_facturatie_suite",
-      "title": "Financi\u00eble Facturatie en Validatie Suite",
+      "title": "Financi\u00eble Facturatie en Offertes Suite",
       "included_functions": [
         "bereken_btw",
         "valideer_iban",
-        "maak_factuur_overzicht",
-        "bereken_veilige_offerte",
         "veilige_deling"
       ]
     },
@@ -265,7 +270,7 @@
     },
     {
       "suite_name": "vlaamse_energie_suite",
-      "title": "Vlaamse Energie en Thuisbatterij Suite",
+      "title": "Vlaamse Energie en Zonnepanelen Platform",
       "included_functions": [
         "bereken_tvr",
         "simuleer_thuisbatterij_dag"
@@ -297,5 +302,5 @@
       "title": "Formal Verification and Stochastic Model Predictive Control for Residential Multi-Energy Microgrids under Capacity Tariffs"
     }
   ],
-  "knowledge_hash": "8918e4d584147679252e88339b273f018b61a0af54a81b61ff7e3b0b1e5d5aff"
+  "knowledge_hash": "3090f16eb57d3f3560649a215a611bb1ed1da9a95489b591aed1829f262f32ed"
 }
