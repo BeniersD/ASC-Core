@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-25T11:55:35.092197+00:00",
+  "updated_at": "2026-12-25T11:59:52.638588+00:00",
   "software_modules": [
     {
       "function_name": "bereken_btw",
@@ -211,10 +211,14 @@
     },
     {
       "suite_name": "belgische_hr_suite",
-      "title": "Belgische HR en Loonadministratie Suite",
+      "title": "Belgische HR, Loon en Mobiliteitsvergoedingen",
       "included_functions": [
         "bereken_belastbaar_loon",
-        "bereken_vakantiegeld"
+        "bereken_vakantiegeld",
+        "bereken_fietsvergoeding",
+        "bereken_maaltijdcheques",
+        "bereken_overuren_toeslag",
+        "valideer_rijksregisternummer"
       ]
     },
     {
@@ -237,9 +241,11 @@
     },
     {
       "suite_name": "financiele_facturatie_suite",
-      "title": "Financi\u00eble Facturatie en Offertes Suite",
+      "title": "Financi\u00eble Facturatie en Offertes",
       "included_functions": [
         "bereken_btw",
+        "bereken_veilige_offerte",
+        "maak_factuur_overzicht",
         "valideer_iban",
         "veilige_deling"
       ]
@@ -252,6 +258,15 @@
         "compute_optimal_schedule",
         "simulate_peak_shaving",
         "bereken_optimale_arbitrage"
+      ]
+    },
+    {
+      "suite_name": "smart_grid_smpc_suite",
+      "title": "Smart Grid & Batterij Optimalisatie Suite",
+      "included_functions": [
+        "simuleer_thuisbatterij_dag",
+        "enforce_peak_constraints",
+        "optimize_microgrid_smpc"
       ]
     },
     {
@@ -302,5 +317,5 @@
       "title": "Formal Verification and Stochastic Model Predictive Control for Residential Multi-Energy Microgrids under Capacity Tariffs"
     }
   ],
-  "knowledge_hash": "3090f16eb57d3f3560649a215a611bb1ed1da9a95489b591aed1829f262f32ed"
+  "knowledge_hash": "6bec31ec47c1b657ddaced3e3dffd3bc7324bbd0ba92ccc1b2401c6f649073ad"
 }
