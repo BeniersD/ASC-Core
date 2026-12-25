@@ -11,12 +11,14 @@
     "RTE (round\u2011trip\u2011efficiency) moet correct worden toegepast: opgeslagen energie = charge * rte, SOC\u2011afname bij ontladen = discharge / rte.",
     "Laad uitsluitend overtollige PV\u2011energie (netto\u2011productie < 0).",
     "Ontlaad alleen wanneer de marktprijs hoger is dan *peak_limit* en er voldoende SOC beschikbaar is.",
-    "Retourneer een lege lijst als de invoerlijsten leeg zijn of ongelijke lengtes hebben."
+    "Retourneer een lege lijst als de invoerlijsten leeg zijn of ongelijke lengtes hebben.",
+    "Elke dict in de resultaatlijst moet exact de sleutels 'charge', 'discharge' en 'soc' bevatten (alle floats)."
   ],
   "verification_assertions": [
     "assert optimaliseer_thuisbatterij_arbitrage([], [], [], 5.0, 0.95, 4.0) == []",
     "assert len(optimaliseer_thuisbatterij_arbitrage([10.0, 5.0], [0.0, 0.0], [1.0, 1.0], 5.0, 0.9, 3.0)) == 2",
     "assert all(0.0 <= step['charge'] <= 5.0 for step in optimaliseer_thuisbatterij_arbitrage([1.0, 2.0, 3.0], [0.0, 0.0, 0.0], [1.0, 1.0, 1.0], 5.0, 0.9, 4.0))",
+    "assert all(0.0 <= step['soc'] <= 5.0 for step in optimaliseer_thuisbatterij_arbitrage([1.0, 2.0, 3.0], [0.0, 0.0, 0.0], [1.0, 1.0, 1.0], 5.0, 0.9, 4.0))",
     "assert all(step['charge'] >= 0.0 and step['discharge'] >= 0.0 for step in optimaliseer_thuisbatterij_arbitrage([5.0, 1.0, 5.0], [2.0, 0.0, 2.0], [1.0, 1.0, 1.0], 10.0, 1.0, 5.0))",
     "assert all(not (step['charge'] > 0.0 and step['discharge'] > 0.0) for step in optimaliseer_thuisbatterij_arbitrage([2.0, 4.0, 1.0], [1.0, 1.0, 1.0], [1.0, 1.0, 1.0], 5.0, 0.95, 3.0))"
   ],
