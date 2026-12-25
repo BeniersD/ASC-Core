@@ -161,6 +161,50 @@ def _scan_organization() -> list[Violation]:
             ))
     return violations
 
+def _scan_policy_consistency() -> list[Violation]:
+    """Controleert dat organization.json target >= de standaard tier-drempel.
+
+    quality_policy.POLICIES is de bron van waarheid (grondwet regel 2).
+    Als het globale target onder de S2-drempel zakt, is er een echte
+    inconsistentie — de meeste modules zijn S2 en zouden dan allemaal
+    reject worden zonder dat de check dat ziet.
+    """
+    violations: list[Violation] = []
+    try:
+        from factory.quality_policy import POLICIES
+    except Exception as e:
+        violations.append(Violation(
+            kind="policy_import_error",
+            location="factory/quality_policy.py",
+            detail=f"Kan POLICIES niet importeren: {e}",
+            rule="grondwet regel 2",
+        ))
+        return violations
+
+    if not ORG_FILE.exists():
+        return violations
+
+    try:
+        org = json.loads(ORG_FILE.read_text(encoding="utf-8"))
+    except Exception:
+        return violations
+
+    target = org.get("quality_policy", {}).get("target_mutation_score_pct")
+    if target is None:
+        return violations
+
+    # S2 = standaard tier; de meeste modules zijn S2
+    anchor_tier = "S2"
+    anchor_drempel = POLICIES[anchor_tier].min_mutation_score_pct
+
+    if float(target) < anchor_drempel:
+        violations.append(Violation(
+            kind="policy_inconsistent",
+            location="org/organization.json",
+            detail=f"target {target}% < S2-drempel {anchor_drempel}% (grondwet regel 2)",
+            rule="grondwet regel 2 (geen goalpost-moving)",
+        ))
+    return violations
 
 def _scan_constitution() -> list[Violation]:
     violations: list[Violation] = []
@@ -187,6 +231,7 @@ def run() -> int:
     violations.extend(_scan_constitution())
     violations.extend(_scan_workflows())
     violations.extend(_scan_organization())
+    violations.extend(_scan_policy_consistency())   # ← nieuw
 
     result = {
         "event": "constitution_check",
