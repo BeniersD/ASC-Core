@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-25T21:34:59.460673+00:00",
+  "updated_at": "2026-12-25T21:36:07.306837+00:00",
   "software_modules": [
     {
       "function_name": "bereken_btw",
@@ -250,7 +250,7 @@
     },
     {
       "suite_name": "financiele_facturatie_suite",
-      "title": "Financi\u00eble Facturatie & Offertes Suite",
+      "title": "Financi\u00eble Facturatie & Offertesuite",
       "included_functions": [
         "bereken_btw",
         "valideer_iban",
@@ -332,5 +332,5 @@
       "title": "Formal Verification and Stochastic Model Predictive Control for Residential Multi-Energy Microgrids under Capacity Tariffs"
     }
   ],
-  "knowledge_hash": "d1518a4d2ef9cb36a4789ea1eb77ca23bdbf2f5535075398c74e9410a678e578"
+  "knowledge_hash": "30594a941cf0f757f85314c114b22db61aa621d7ce1856ba130bc8f6af50c7e2"
 }
