@@ -1,0 +1,42 @@
+{
+  "timestamp": "2026-12-25T10:15:51.988489+00:00",
+  "task_id": "issue_16",
+  "criticality_tier": "S2",
+  "spec_file": "specs/issue_16.json",
+  "spec_hash": "3e9f0213bbb21402acc529449bc69b57fcd4f215e782b9fcc1b847d8149366c7",
+  "release_decision": "ADMITTED",
+  "quality_gate": {
+    "bandit_security": "PASS",
+    "ruff_quality": "PASS",
+    "mypy_types": "PASS",
+    "max_loop_depth": 0,
+    "execution_ms": 0.507,
+    "peak_memory_kb": 12.81,
+    "sonarqube_rating": "A",
+    "time_complexity": "O(1)",
+    "space_complexity": "O(1)",
+    "code_review": "Geen optimalisatie nodig, algoritme is optimaal. (Big-O: O(1) tijd / O(1) ruimte, door gemini/gemini-3.5-flash-lite)"
+  },
+  "attempts": [
+    {
+      "poging": 1,
+      "model": "gemini/gemini-3.5-flash-lite",
+      "code_hash": "1b0df1e256061ce5b525614c39991d48ed612f83efdb993e9dd655b47de96d2a",
+      "verificatie_status": "pass",
+      "devsecops_checks": {
+        "bandit_security": "PASS",
+        "ruff_quality": "PASS",
+        "mypy_types": "PASS",
+        "max_loop_depth": 0,
+        "execution_ms": 0.507,
+        "peak_memory_kb": 12.81,
+        "sonarqube_rating": "A",
+        "time_complexity": "O(1)",
+        "space_complexity": "O(1)",
+        "code_review": "Geen optimalisatie nodig, algoritme is optimaal. (Big-O: O(1) tijd / O(1) ruimte, door gemini/gemini-3.5-flash-lite)"
+      },
+      "details": "Tier S2 + DevSecOps & Big-O (O(1)) geslaagd in 0.51 ms (Rating A)."
+    }
+  ],
+  "record_hash": "1a978c5ea65db1ff8138be3d895c4a40476641645346cfcaebd81e2518f709d9"
+}
