@@ -52,12 +52,29 @@ jobs:
         run: |
           mkdir -p specs research
           git config --global user.name "ASC-Core Architect"
-          git config --global user.email "asc-architect@https://github.com"
-          if [[ -n $(git status --porcelain) ]]; then
-            git add specs/ research/
-            git commit -m "ASC-Core Stage 1: Spec & Research voor Issue #${{ github.event.issue.number }}" || echo "Niets te committen"
-            git pull --rebase origin main
-            git push
+          git config --global user.email "asc-architect@users.noreply.github.com"
+
+          # Stage alles (inclusief untracked) — niet alleen specs/ research/
+          git add -A
+
+          if git diff --cached --quiet; then
+            echo "Niets te committen"
+            exit 0
           fi
 
+          git commit -m "ASC-Core Stage 1: Spec & Research voor Issue #${{ github.event.issue.number }}"
+
+          # Retry-loop voor push (voorkomt race-conditie met andere workflows)
+          for i in 1 2 3 4 5; do
+            if git pull --rebase origin main && git push; then
+              echo "Push gelukt (poging $i)"
+              exit 0
+            fi
+            echo "Push faalde (poging $i), retry..."
+            git rebase --abort 2>/dev/null || true
+            sleep 3
+          done
+
+          echo "Push definitief gefaald na 5 pogingen"
+          exit 1
 
