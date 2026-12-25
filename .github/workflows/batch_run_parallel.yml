@@ -94,7 +94,9 @@ jobs:
         id: detect
         run: |
           mkdir -p /tmp/changed
-          CHANGED=$(git diff --name-only src/ provenance/ 2>/dev/null || true)
+          # git diff toont alleen modified tracked files. Na `git rm` zijn
+          # recreated audits untracked — die wil je ook meenemen.
+          CHANGED=$(git status --porcelain src/ provenance/ 2>/dev/null | cut -c4- || true)
           if [ -n "$CHANGED" ]; then
             echo "has_changes=true" >> $GITHUB_OUTPUT
             echo "Gewijzigd: $CHANGED"
