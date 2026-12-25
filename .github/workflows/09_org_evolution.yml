@@ -34,7 +34,7 @@ jobs:
         run: pip install groq google-genai anthropic openrouter
 
       - name: Analyseer Bedrijfsprestaties & Evolueer Rollen/Configuratie
-        run: python factory/org_evolver.py
+        run: python -m factory.org_evolver
 
       - name: Sla Nieuwe Organisatiestructuur op
         run: |

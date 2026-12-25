@@ -36,7 +36,7 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           ISSUE_TITLE: ${{ github.event.issue.title }}
           ISSUE_BODY: ${{ github.event.issue.body }}
-        run: python factory/postdoc_writer.py plan "${{ github.event.issue.number }}"
+        run: python -m factory.postdoc_writer plan "${{ github.event.issue.number }}"
       - name: Upload Paper Plan
         uses: actions/upload-artifact@v4
         with:
@@ -75,7 +75,7 @@ jobs:
           MISTRAL_API_KEY: ${{ secrets.MISTRAL_API_KEY }}
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: python factory/postdoc_writer.py section "${{ github.event.issue.number }}" "${{ matrix.section_idx }}"
+        run: python -m factory.postdoc_writer section "${{ github.event.issue.number }}" "${{ matrix.section_idx }}"
       - name: Upload Hoofdstuk Artifact
         uses: actions/upload-artifact@v4
         with:
@@ -110,13 +110,13 @@ jobs:
           merge-multiple: true
           path: papers/work_${{ github.event.issue.number }}/
       - name: Assembleer Master LaTeX Manuscript (.tex)
-        run: python factory/postdoc_writer.py assemble "${{ github.event.issue.number }}"
+        run: python -m factory.postdoc_writer assemble "${{ github.event.issue.number }}"
       - name: Adversarial Peer-Review Board (3 Referees + Rebuttal Appendix)
-        run: python factory/peer_reviewer.py "${{ github.event.issue.number }}"
+        run: python -m factory.peer_reviewer "${{ github.event.issue.number }}"
       - name: Installeer TeX Live & Compileer Self-Healing PDF
         run: |
           sudo apt-get update && sudo apt-get install -y --no-install-recommends texlive-latex-base texlive-latex-recommended texlive-latex-extra texlive-science texlive-fonts-recommended
-          python factory/compile_latex.py
+          python -m factory.compile_latex
       - name: Publiceer LaTeX (.tex) & PDF in repository
         run: |
           git config --global user.name "ASC-Core Academic Press"
@@ -154,7 +154,7 @@ jobs:
       - name: Compileer bestaande LaTeX bestanden naar PDF
         run: |
           sudo apt-get update && sudo apt-get install -y --no-install-recommends texlive-latex-base texlive-latex-recommended texlive-latex-extra texlive-science texlive-fonts-recommended
-          python factory/compile_latex.py
+          python -m factory.compile_latex
       - name: Sla gecompileerde PDF's op
         run: |
           git config --global user.name "ASC-Core Academic Press"

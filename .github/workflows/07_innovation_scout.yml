@@ -32,7 +32,7 @@ jobs:
       - name: Installeer AI SDK's
         run: pip install groq google-genai anthropic openrouter
       - name: Zoek nieuwe R&D & Productkansen
-        run: python factory/innovation_scout.py
+        run: python -m factory.innovation_scout
       - name: Sla bijgewerkte kennisgraaf op
         run: |
           git config --global user.name "ASC-Core Innovation Scout"

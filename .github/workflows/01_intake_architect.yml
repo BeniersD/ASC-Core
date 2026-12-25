@@ -41,11 +41,11 @@ jobs:
           ISSUE_BODY: ${{ github.event.issue.body }}
         run: |
           if [[ "$ISSUE_TITLE" == *"[RESEARCH]"* ]]; then
-            python factory/researcher.py
+            python -m factory.researcher
           elif [[ "$ISSUE_TITLE" == *"[EPIC]"* ]]; then
-            python factory/epic_splitter.py
+            python -m factory.epic_splitter
           else
-            python factory/architect.py
+            python -m factory.architect
           fi
 
       - name: Sla nieuwe specificaties & onderzoeksdossiers op
