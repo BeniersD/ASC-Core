@@ -1,6 +1,6 @@
 {
   "gemini|general": {
-    "ok": 89,
+    "ok": 91,
     "fail": 10
   },
   "mistral|general": {
@@ -8,7 +8,7 @@
     "fail": 4
   },
   "openrouter|general": {
-    "ok": 27,
+    "ok": 28,
     "fail": 4
   },
   "github|general": {
