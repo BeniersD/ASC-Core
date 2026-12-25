@@ -32,7 +32,12 @@ jobs:
           if [ -z "$ONLY" ]; then
             SPECS=$(ls specs/*.json | python3 -c "import sys,json; print(json.dumps(sys.stdin.read().strip().split(chr(10))))")
           else
-            SPECS=$(echo "$ONLY" | python3 -c "import sys,json; names=[x.strip() for x in sys.stdin.read().split(',') if x.strip()]; print(json.dumps([f'specs/{n}.json' for n in names]))")
+            SPECS=$(echo "$ONLY" | python3 -c "
+          import sys, json
+          names = [x.strip() for x in sys.stdin.read().split(',') if x.strip()]
+          specs = [f'specs/{n}' if n.endswith('.json') else f'specs/{n}.json' for n in names]
+          print(json.dumps(specs))
+          ")
           fi
           echo "specs=$SPECS" >> $GITHUB_OUTPUT
           echo "Gevonden: $SPECS"
@@ -105,9 +110,7 @@ jobs:
           pattern: result-*
           merge-multiple: true
           path: /tmp/results/
-        # Geen continue-on-error: download-artifact faalt alleen als er GEEN
-        # artifacts zijn, wat een geldige uitkomst is (0 workers geslaagd).
-        # De summary-stap handelt lege /tmp/results/ zelf af.
+        continue-on-error: true
 
       - name: Voeg samen tot batch-metrics
         run: |
