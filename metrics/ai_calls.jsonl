@@ -152,3 +152,5 @@
 {"ts": "2026-12-25T21:35:57.235626+00:00", "provider": "gemini", "model": "gemini-3.5-flash-lite", "task": "general", "latency_ms": 8707.3, "tokens_est": 8775, "ok": true}
 {"ts": "2026-12-25T21:36:32.370696+00:00", "provider": "openrouter", "model": "openrouter/free", "task": "general", "latency_ms": 35126.2, "tokens_est": 0, "ok": false, "error": "leeg antwoord"}
 {"ts": "2026-12-25T21:36:34.621256+00:00", "provider": "gemini", "model": "gemini-3.5-flash-lite", "task": "general", "latency_ms": 2250.1, "tokens_est": 8815, "ok": true}
+{"ts": "2026-12-25T21:37:03.224426+00:00", "provider": "gemini", "model": "gemini-3.5-flash-lite", "task": "general", "latency_ms": 6918.3, "tokens_est": 8775, "ok": true}
+{"ts": "2026-12-25T21:37:06.012847+00:00", "provider": "gemini", "model": "gemini-3.5-flash-lite", "task": "general", "latency_ms": 2777.6, "tokens_est": 8815, "ok": true}

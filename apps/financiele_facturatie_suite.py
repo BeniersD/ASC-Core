@@ -1,15 +1,12 @@
 """
-ASC-Core Integrated Application: Financiële Facturatie en Offerte Suite
+ASC-Core Integrated Application: Financiële Facturatie & Validatie Suite
 Gegenereerd & Geverifieerd door: gemini/gemini-3.5-flash-lite
 """
 
-from src.maak_factuur_overzicht import maak_factuur_overzicht
-from src.bereken_veilige_offerte import bereken_veilige_offerte
+from src.bereken_btw import bereken_btw
+from src.valideer_iban import valideer_iban
 
-def voer_suite_uit(iban: str, netto: float, btw: float, inkoop: float, verkoopprijs: float, korting: float, aantal: int) -> dict:
-    factuur = maak_factuur_overzicht(iban, netto, btw)
-    offerte = bereken_veilige_offerte(iban, inkoop, verkoopprijs, korting, aantal)
-    return {
-        "factuur_overzicht": factuur,
-        "veilige_offerte": offerte
-    }
+def voer_suite_uit(iban: str, bedrag: float, percentage: float) -> dict:
+    geldig = valideer_iban(iban)
+    btw = bereken_btw(bedrag, percentage)
+    return {"iban_geldig": geldig, "btw_bedrag": btw}
