@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-25T21:54:45.011372+00:00",
+  "updated_at": "2026-12-25T22:05:20.288852+00:00",
   "software_modules": [
     {
       "function_name": "bereken_btw",
@@ -220,13 +220,14 @@
     },
     {
       "suite_name": "belgische_hr_suite",
-      "title": "Belgische HR en Salaris Suite",
+      "title": "Belgische HR en Loonadministratie Suite",
       "included_functions": [
         "bereken_belastbaar_loon",
         "bereken_vakantiegeld",
         "bereken_fietsvergoeding",
         "bereken_maaltijdcheques",
-        "bereken_overuren_toeslag"
+        "bereken_overuren_toeslag",
+        "valideer_rijksregisternummer"
       ]
     },
     {
@@ -249,9 +250,8 @@
     },
     {
       "suite_name": "financiele_facturatie_suite",
-      "title": "Financi\u00eble Facturatie en Validatie Suite",
+      "title": "Financi\u00eble Facturatie en Offerte Suite",
       "included_functions": [
-        "valideer_rijksregisternummer",
         "valideer_iban",
         "maak_factuur_overzicht",
         "bereken_veilige_offerte",
@@ -281,9 +281,16 @@
     },
     {
       "suite_name": "smart_grid_smpc_suite",
-      "title": "Smart Grid SMPC Optimalisatie Suite",
+      "title": "Smart Grid SMPC en Batterij Optimalisatie Suite",
       "included_functions": [
-        "optimize_microgrid_smpc"
+        "optimize_microgrid_smpc",
+        "compute_optimal_schedule",
+        "simulate_peak_shaving",
+        "bereken_optimale_arbitrage",
+        "enforce_peak_constraints",
+        "optimaliseer_thuisbatterij_arbitrage_snake",
+        "bereken_thuisbatterij_piekafvlakking",
+        "optimaliseer_thuisbatterij_arbitrage"
       ]
     },
     {
@@ -302,13 +309,14 @@
     },
     {
       "suite_name": "vlaamse_energie_suite",
-      "title": "Vlaamse Energie en Thuisbatterij Suite",
+      "title": "Vlaamse Energie en Zonnepanelen Totaalplatform",
       "included_functions": [
+        "bereken_btw",
         "bereken_capaciteitstarief",
         "bereken_tvr",
         "simuleer_thuisbatterij_dag",
-        "bereken_mijnverbouwpremie_warmtepomp",
-        "bereken_thuisbatterij_piekafvlakking"
+        "valideer_ean_code",
+        "bereken_mijnverbouwpremie_warmtepomp"
       ]
     },
     {
@@ -337,5 +345,5 @@
       "title": "Formal Verification and Stochastic Model Predictive Control for Residential Multi-Energy Microgrids under Capacity Tariffs"
     }
   ],
-  "knowledge_hash": "88297be2d0ae0025676f22b04cf7d91bd94cc16d5786b87700a787df9fa1c449"
+  "knowledge_hash": "4b481b095087935ffe86fd1b5a1e5f25545e3b9bf1d584ab3659201a4071cd18"
 }
