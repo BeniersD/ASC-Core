@@ -1,0 +1,11 @@
+{
+  "timestamp": "2026-12-25T21:50:38.112314+00:00",
+  "suite_name": "installatie_validatie_suite",
+  "title": "Installatie en EAN Validatie Suite",
+  "included_functions": [
+    "valideer_ean_code"
+  ],
+  "architect_model": "gemini/gemini-3.5-flash-lite",
+  "integration_status": "VERIFIED",
+  "app_hash": "1f5037c899aee921ef89254f1439571122cfc25ce95d09421e98adf084e23663"
+}
