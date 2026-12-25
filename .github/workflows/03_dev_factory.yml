@@ -2,6 +2,11 @@ name: ASC-Core Stage 2 - Autonomous Software Factory
 
 on:
   workflow_dispatch:
+    inputs:
+      spec:
+        description: "Optioneel: specifieke spec (leeg = alle openstaande)"
+        required: false
+        type: string
   push:
     paths:
       - 'specs/**'
@@ -20,7 +25,6 @@ concurrency:
   group: asc-core-stage-2-${{ github.ref }}
   cancel-in-progress: false
 
-# Zero-paid-dependency: blokkeer stille betaalde fallbacks in de Python-kant.
 env:
   ASC_FREE_TIER_ONLY: "1"
 
@@ -40,13 +44,9 @@ jobs:
           python-version: '3.11'
 
       - name: Installeer scanners & AI SDK's (free-tier only)
-        # Wijziging: anthropic verwijderd (geen gratis tier, alleen trial-credits).
-        # Zie FREE_TIER_POLICY.md §3 "Verboden".
         run: pip install z3-solver groq google-genai openrouter bandit ruff mypy
 
       - name: Constitution check
-        # Faalt hard als de repo de grondwet schendt (continue-on-error in gates,
-        # -X theirs, verlaagde drempels). Zie AUTONOMY_BOUNDARIES.md regels 11-13.
         run: python -m factory.verify_constitution
 
       - name: Self-diagnose & spec-evolutie
@@ -57,9 +57,6 @@ jobs:
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          # Fail-soft: self_heal mag falen zonder de workflow te breken.
-          # Het is informatief en spec-evolutie valt binnen de autonomie
-          # (geen externe verplichting). Wel loggen we expliciet.
           timeout 90s python factory/self_heal.py || echo "self_heal: geen wijzigingen of timeout"
           git config --global user.name "ASC-Core Self-Heal"
           git config --global user.email "asc-heal@users.noreply.github.com"
@@ -71,23 +68,35 @@ jobs:
           fi
 
       - id: find
+        env:
+          MANUAL_SPEC: ${{ inputs.spec }}
         run: |
           python - << 'EOF'
           import os, glob, json
-          openstaand = []
-          for pad in sorted(glob.glob("specs/*.json")):
-              with open(pad, "r", encoding="utf-8") as f:
-                  data = json.load(f)
-              tid = data.get("task_id")
-              fn = data.get("function_name", tid)
-              audit_pad = f"provenance/{tid}_audit.json"
-              if os.path.exists(audit_pad) and os.path.exists(f"src/{fn}.py"):
-                  continue
-              rev = int(str(data.get("version", "1.0")).split(".")[1]) if "." in str(data.get("version", "1.0")) else 0
-              if os.path.exists(audit_pad) and rev >= 10:
-                  continue
-              openstaand.append(pad)
-          batch = openstaand[:20]
+          manual = os.environ.get("MANUAL_SPEC", "").strip()
+          if manual:
+              batch = [manual] if os.path.exists(manual) else []
+          else:
+              openstaand = []
+              for pad in sorted(glob.glob("specs/*.json")):
+                  with open(pad, "r", encoding="utf-8") as f:
+                      data = json.load(f)
+                  tid = data.get("task_id")
+                  fn = data.get("function_name", tid)
+                  audit_pad = f"provenance/{tid}_audit.json"
+                  # Skip als audit bestaat én code bestaat én ADMITTED
+                  if os.path.exists(audit_pad) and os.path.exists(f"src/{fn}.py"):
+                      try:
+                          a = json.loads(open(audit_pad, encoding="utf-8").read())
+                          if a.get("release_decision") == "ADMITTED":
+                              continue
+                      except Exception:
+                          pass
+                  rev = int(str(data.get("version", "1.0")).split(".")[1]) if "." in str(data.get("version", "1.0")) else 0
+                  if os.path.exists(audit_pad) and rev >= 10:
+                      continue
+                  openstaand.append(pad)
+              batch = openstaand[:20]
           with open(os.environ["GITHUB_OUTPUT"], "a") as out:
               out.write(f"specs={json.dumps(batch)}\n")
               out.write(f"has_work={'true' if batch else 'false'}\n")
@@ -99,10 +108,6 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
-      # Capaciteitsnoot: 20 = GitHub Free concurrency-limiet.
-      # Op public repo zijn Actions-minuten onbeperkt (prima).
-      # Op private repo: 2000 min/maand / ~10 min per run = ~10-20 runs/maand.
-      # Zie CAPACITY_MODEL.md §4 "Reserveringen" en §8 "Degrade mode".
       max-parallel: 20
       matrix:
         spec_file: ${{ fromJson(needs.discover-tasks.outputs.specs) }}
@@ -118,29 +123,34 @@ jobs:
         run: pip install z3-solver groq google-genai openrouter bandit ruff mypy
 
       - name: Preflight — quota governor
-        # Weigert de job als de vrije quota voor deze bron op is.
-        # Zie CAPACITY_MODEL.md §5 "Schalen binnen de pool".
         run: python -m factory.infra.quota_governor preflight --job parallel-developers
 
       - name: Bouw, verifieer & chaos QA — ${{ matrix.spec_file }}
-        # GEEN continue-on-error. Als de build faalt, MOET de job falen.
-        # Dit is de kernfix voor "agents draaien niet": failure wordt nu zichtbaar.
-        # Zie AUTONOMY_BOUNDARIES.md regel 12 en grondwet regel 6.
+        # Motor: batch_runner._run_one -> review_loop met 5 rollen (engineer,
+        # verifier, chaos_qa, reviewer) + skip-pad. Vervangt de oude engine.py.
         env:
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SPEC_FILE: ${{ matrix.spec_file }}
         run: |
-          # Eén orchestrator roept de rollen aan in vaste volgorde:
-          #   spec_refiner -> engineer -> verifier -> chaos_qa -> reviewer
-          # en respecteert alle gates. Geen losse chaos_qa.py meer.
-          python -m factory.run_pipeline --spec "${{ matrix.spec_file }}"
+          python -c "
+          import json, os, sys
+          from factory.network.batch_runner import _run_one
+          result = _run_one(os.environ['SPEC_FILE'], 3)
+          print(json.dumps({
+              'task_id': result.task_id,
+              'status': result.status,
+              'iterations': result.iterations,
+              'error': result.error,
+              'failed_gates': result.failed_gates,
+          }))
+          sys.exit(0 if result.status == 'ok' else 1)
+          "
 
       - name: Upload geverifieerd pakket
-        # Alleen uploaden als de job slaagde. Bij failure: geen artifact.
-        # Daarmee kan fast-release-merge geen half werk binnenhalen.
         if: success()
         uses: actions/upload-artifact@v4
         with:
@@ -169,8 +179,6 @@ jobs:
         with:
           pattern: worker-output-*
           merge-multiple: true
-        # Fail-soft: bij geen artifacts (alle workers faalden) is er niets te
-        # releasen. De merge-stap checkt dat hieronder.
         continue-on-error: true
 
       - name: Incrementele chaos QA
@@ -204,7 +212,6 @@ jobs:
 
           git fetch origin main
 
-          # Geen -X theirs. Bij conflict: stoppen en escaleren naar de Owner.
           if ! git merge origin/main --no-edit; then
             echo "::error::Merge-conflict met main. Handmatige interventie vereist."
             gh issue create \

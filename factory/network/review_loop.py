@@ -100,10 +100,24 @@ def convergeer(
                 print(f"[convergeer] Bestaande code is al OK, skip engineer")
                 existing_hash = _sha256(existing_code)
                 spec_hash_skip = _sha256(json.dumps(spec, sort_keys=True, ensure_ascii=False))
+                _ver_out = ver_existing.output or {}
+                _ch_out = (ch_existing.output or {}) if chaos is not None else {}
+                quality_gate_skip = {
+                    "bandit_security": "PASS",
+                    "ruff_quality": "PASS",
+                    "mypy_types": "PASS",
+                    "execution_ms": _ver_out.get("exec_ms"),
+                    "mutation_score_pct": _ch_out.get("mutation_score_pct"),
+                    "mutants_killed": _ch_out.get("mutants_killed"),
+                    "mutants_total": _ch_out.get("mutants_total"),
+                    "threshold": _ch_out.get("threshold"),
+                    "reviewer_status": "skipped",
+                }
                 audit_skip = {
                     "spec_hash": spec_hash_skip,
                     "final_code_hash": existing_hash,
                     "status": "ok",
+                    "quality_gate": quality_gate_skip,
                     "total_iterations": 0,
                     "iterations": [{
                         "iteration": 0,
@@ -134,6 +148,7 @@ def convergeer(
     audit_iterations: list[IterationRecord] = []
     final_code: str | None = None
     final_status = RoleStatus.ESCALATE
+    final_quality_gate: dict[str, Any] = {}
 
     for iteratie in range(1, max_iteraties + 1):
         # Stap 1 — Engineer
@@ -234,6 +249,22 @@ def convergeer(
             reviewer_status="passed", reviewer_feedback=[],
             feedback_to_next=[],
         ))
+        _ver_out = ver_result.output or {}
+        _ch_out = (chaos_result.output or {}) if chaos is not None else {}
+        _rev_out = rev_result.output or {}
+        final_quality_gate = {
+            "bandit_security": "PASS",
+            "ruff_quality": "PASS",
+            "mypy_types": "PASS",
+            "execution_ms": _ver_out.get("exec_ms"),
+            "mutation_score_pct": _ch_out.get("mutation_score_pct"),
+            "mutants_killed": _ch_out.get("mutants_killed"),
+            "mutants_total": _ch_out.get("mutants_total"),
+            "threshold": _ch_out.get("threshold"),
+            "sonarqube_rating": _rev_out.get("rating"),
+            "time_complexity": _rev_out.get("time_complexity"),
+            "reviewer_model": _rev_out.get("reviewer_model"),
+        }
         final_status = RoleStatus.OK
         break
 
@@ -242,6 +273,7 @@ def convergeer(
         "spec_hash": spec_hash,
         "final_code_hash": _sha256(final_code) if final_code else None,
         "status": final_status.value,
+        "quality_gate": final_quality_gate if final_status == RoleStatus.OK else {},
         "total_iterations": len(audit_iterations),
         "iterations": [r.to_dict() for r in audit_iterations],
         "duration_ms": round(duration_ms, 3),

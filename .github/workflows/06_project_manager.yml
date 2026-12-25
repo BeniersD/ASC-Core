@@ -50,14 +50,24 @@ jobs:
                       revisie = int(ver.split(".")[1]) if "." in ver else 0
 
               laatste = audit["attempts"][-1] if audit.get("attempts") else {}
-              q_gate = audit.get("quality_gate", {})
+              q_gate = audit.get("quality_gate", {}) or {}
+              # Nieuwe audit-stijl (batch_runner): quality_gate zit in audit of loop.iterations
+              if not q_gate:
+                  q_gate = audit.get("loop", {}).get("quality_gate", {}) or {}
+              # Modelnaam uit beide stijlen halen
+              model_naam = laatste.get("model")
+              if not model_naam:
+                  iters = audit.get("loop", {}).get("iterations", [])
+                  if iters:
+                      model_naam = iters[-1].get("engineer_model", "-")
+              model_naam = model_naam or "-"
 
               if audit.get("release_decision") == "ADMITTED":
                   bericht = (
                       f"### ✅ ASC-Core Projectmanager: Taak Opgeleverd\n\n"
                       f"* **Module:** `src/{fn}.py`\n"
                       f"* **Kwaliteit & Big-O:** Rating `{q_gate.get('sonarqube_rating', 'A')}` · `{q_gate.get('time_complexity', 'O(1)')}` · Chaos QA `{q_gate.get('mutation_score_pct', '-')}%`\n"
-                      f"* **Generator:** `{laatste.get('model', '-')}`\n"
+                      f"* **Generator:** `{model_naam}`\n"
                       f"* **Provenance Hash:** `{audit.get('record_hash')}`\n"
                   )
                   subprocess.run(["gh", "issue", "comment", issue_num, "--body", bericht])
