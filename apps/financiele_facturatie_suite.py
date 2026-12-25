@@ -1,5 +1,5 @@
 """
-ASC-Core Integrated Application: Financiële Facturatie & Offerte Suite
+ASC-Core Integrated Application: Financiële Facturatie en Offerte Suite
 Gegenereerd & Geverifieerd door: gemini/gemini-3.5-flash-lite
 """
 
@@ -11,13 +11,13 @@ from src.veilige_deling import veilige_deling
 
 def voer_suite_uit() -> dict:
     btw = bereken_btw(100.0, 21.0)
-    iban_geldig = valideer_iban("BE68539007547034")
+    iban_val = valideer_iban("BE68539007547034")
     factuur = maak_factuur_overzicht("BE68539007547034", 100.0, 21.0)
-    offerte = bereken_veilige_offerte("BE68539007547034", 80.0, 100.0, 5.0, 10)
+    offerte = bereken_veilige_offerte("BE68539007547034", 50.0, 100.0, 10.0, 10)
     deling = veilige_deling(10.0, 2.0)
     return {
         "btw": btw,
-        "iban_geldig": iban_geldig,
+        "iban_val": iban_val,
         "factuur": factuur,
         "offerte": offerte,
         "deling": deling
