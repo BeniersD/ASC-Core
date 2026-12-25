@@ -1,0 +1,38 @@
+{
+  "timestamp": "2026-12-25T11:10:47.902513+00:00",
+  "total": 3,
+  "ok": 3,
+  "escalate": 0,
+  "g0_failed": 0,
+  "no_code": 0,
+  "crashed": 0,
+  "results": [
+    {
+      "spec_path": "specs/issue_68.json",
+      "task_id": "issue_68",
+      "status": "ok",
+      "iterations": 0,
+      "error": "",
+      "failed_gates": [],
+      "last_feedback": ""
+    },
+    {
+      "spec_path": "specs/issue_72.json",
+      "task_id": "issue_72",
+      "status": "ok",
+      "iterations": 0,
+      "error": "",
+      "failed_gates": [],
+      "last_feedback": ""
+    },
+    {
+      "spec_path": "specs/issue_74.json",
+      "task_id": "issue_74",
+      "status": "ok",
+      "iterations": 0,
+      "error": "",
+      "failed_gates": [],
+      "last_feedback": ""
+    }
+  ]
+}

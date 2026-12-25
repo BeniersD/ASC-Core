@@ -37,3 +37,4 @@ def bereken_optimale_arbitrage(
         soc = max(0.0, min(capacity, soc))
         result.append({"charge": round(charge, 6), "discharge": round(discharge, 6)})
     return result
+
