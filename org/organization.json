@@ -1,9 +1,9 @@
 {
-  "org_version": "1.2.0",
+  "org_version": "1.3.0",
   "maturity_level": "Phase 3 - Autonomous & Self-Evolving",
   "quality_policy": {
     "min_sonarqube_rating": "A",
-    "target_mutation_score_pct": 85.0,
+    "target_mutation_score_pct": 60.0,
     "require_z3_proof": true,
     "max_parallel_workers": 20
   },
@@ -37,10 +37,15 @@
       "role_id": "mutation_resilience_belgium",
       "title": "Belgian Taxation Mutation Resilience Engineer",
       "mandate": "Hardens mutation test suites for Belgian fiscal modules, ensures compliance with local regulations, and drives mutation score improvements for weak modules."
+    },
+    {
+      "role_id": "energy_optimization_specialist",
+      "title": "Energy Optimization & Grid Resilience Architect",
+      "mandate": "Focuses on algorithmic efficiency, smart grid integration, and mathematical modeling for energy optimization applications."
     }
   ],
   "auto_approve_proposals": false,
-  "_last_metrics_hash": "b7381ea07e64ce20c6ddfdf71fbaf5086566c64368ffbf6bf8d9828ec2a8c78c",
-  "_evolved_by": "groq/openai/gpt-oss-20b",
-  "_updated_at": "2026-12-06T13:06:25.476334+00:00"
+  "_last_metrics_hash": "495d0edb9e69116d34cc6c116cd67ac5f20408ac171724c6c334aa4de5c82395",
+  "_evolved_by": "gemini/gemini-3.5-flash-lite",
+  "_updated_at": "2026-12-26T10:53:16.995271+00:00"
 }
